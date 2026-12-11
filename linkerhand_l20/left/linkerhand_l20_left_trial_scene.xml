@@ -1,0 +1,309 @@
+<mujoco model="linkerhand_l20_left_trial">
+  <compiler angle="radian" fusestatic="false" />
+  <asset>
+    <mesh name="hand_base_link" content_type="model/stl" file="meshes/collisions/hand_base_link.STL" />
+    <mesh name="pinky_metacarpals" content_type="model/stl" file="meshes/collisions/pinky_metacarpals.STL" />
+    <mesh name="pinky_proximal" content_type="model/stl" file="meshes/collisions/pinky_proximal.STL" />
+    <mesh name="pinky_middle" content_type="model/stl" file="meshes/collisions/pinky_middle.STL" />
+    <mesh name="pinky_distal" content_type="model/stl" file="meshes/collisions/pinky_distal.STL" />
+    <mesh name="ring_metacarpals" content_type="model/stl" file="meshes/collisions/ring_metacarpals.STL" />
+    <mesh name="ring_proximal" content_type="model/stl" file="meshes/collisions/ring_proximal.STL" />
+    <mesh name="ring_middle" content_type="model/stl" file="meshes/collisions/ring_middle.STL" />
+    <mesh name="ring_distal" content_type="model/stl" file="meshes/collisions/ring_distal.STL" />
+    <mesh name="middle_metacarpals" content_type="model/stl" file="meshes/collisions/middle_metacarpals.STL" />
+    <mesh name="middle_proximal" content_type="model/stl" file="meshes/collisions/middle_proximal.STL" />
+    <mesh name="middle_middle" content_type="model/stl" file="meshes/collisions/middle_middle.STL" />
+    <mesh name="middle_distal" content_type="model/stl" file="meshes/collisions/middle_distal.STL" />
+    <mesh name="index_metacarpals" content_type="model/stl" file="meshes/collisions/index_metacarpals.STL" />
+    <mesh name="index_proximal" content_type="model/stl" file="meshes/collisions/index_proximal.STL" />
+    <mesh name="index_middle" content_type="model/stl" file="meshes/collisions/index_middle.STL" />
+    <mesh name="index_distal" content_type="model/stl" file="meshes/collisions/index_distal.STL" />
+    <mesh name="thumb_metacarpals_base2" content_type="model/stl" file="meshes/collisions/thumb_metacarpals_base2.STL" />
+    <mesh name="thumb_metacarpals_base1" content_type="model/stl" file="meshes/collisions/thumb_metacarpals_base1.STL" />
+    <mesh name="thumb_metacarpals" content_type="model/stl" file="meshes/collisions/thumb_metacarpals.STL" />
+    <mesh name="thumb_proximal" content_type="model/stl" file="meshes/collisions/thumb_proximal.STL" />
+    <mesh name="thumb_distal" content_type="model/stl" file="meshes/collisions/thumb_distal.STL" />
+  </asset>
+  <worldbody>
+    <geom name="ground" type="plane" size="1 1 0.05" rgba="0.25 0.25 0.25 1" contype="0" conaffinity="0" />
+    <body name="fixed_wrist_mount" pos="0 0 0.5">
+      <body name="hand_base_link" pos="-0.03 0 -0.1">
+        <inertial pos="-0.0116727722939327 0.00239170872843489 0.0871762920744696" mass="0.671866708752535" fullinertia="0.00180671905057 0.00124039919691 0.000665682426496 5.54190750485e-06 8.22030747328e-05 1.72887229958e-06" />
+        <geom type="mesh" rgba="0.5 0.5 0.52 1" mesh="hand_base_link" name="col_hand_base_link" contype="1" conaffinity="1" />
+        <body name="pinky_metacarpals" pos="-0.0286705 0.0381019 0.150313">
+          <inertial pos="0.0112734 5.58797e-07 0.00220163" quat="0.36624 0.366224 -0.604885 0.604865" mass="0.00582733650408743" diaginertia="2.99768446253e-07 2.14841663491e-07 1.78666277028e-07" />
+          <joint name="pinky_mcp_roll" range="-0.17 0.17" axis="1 0 0" damping="0.005" armature="0.00001" />
+          <geom quat="1 0 0 0" type="mesh" rgba="0.15 0.15 0.15 1" mesh="pinky_metacarpals" name="col_pinky_metacarpals" contype="1" conaffinity="1" />
+          <body name="pinky_proximal" pos="0.0167698 -1.26288e-05 0">
+            <inertial pos="-0.0025992 1.80263e-05 0.022354" quat="0.707123 -0.01622 -0.0164365 0.706713" mass="0.0247531820234345" diaginertia="4.32799247606e-06 4.13013683378e-06 7.14727586043e-07" />
+            <joint name="pinky_mcp_pitch" range="0 1.4" axis="0 1 0" damping="0.005" armature="0.00001" />
+            <geom quat="1 0 0 0" type="mesh" rgba="0.5 0.5 0.52 1" mesh="pinky_proximal" name="col_pinky_proximal" contype="1" conaffinity="1" />
+            <body name="pinky_middle" pos="-0.00419455 0 0.0448194">
+              <inertial pos="-0.000210994 2.84864e-06 0.0168376" quat="0.998776 9.23956e-06 -0.049459 -6.81446e-06" mass="0.0160008586547804" diaginertia="1.58559017924e-06 1.21860544956e-06 6.43668245235e-07" />
+              <joint name="pinky_pip" range="0 1.57" axis="0 1 0" damping="0.005" armature="0.00001" />
+              <geom type="mesh" rgba="0.5 0.5 0.52 1" mesh="pinky_middle" name="col_pinky_middle" contype="1" conaffinity="1" />
+              <body name="pinky_distal" pos="0.00275562 0 0.0317024">
+                <inertial pos="-0.00808923 1.93081e-05 0.0079834" quat="0.945145 0.000823349 -0.326651 1.27452e-06" mass="0.0226269247404197" diaginertia="1.38992126453e-06 1.19045050127e-06 5.73906983133e-07" />
+                <joint name="pinky_dip" range="0 1.4" axis="0 1 0" damping="0.005" armature="0.00001" />
+                <geom quat="1 0 0 0" type="mesh" rgba="0.5 0.5 0.52 1" mesh="pinky_distal" name="col_pinky_distal" contype="1" conaffinity="1" />
+                <site name="pinky_tip" pos="0 0 0.02" size="0.003" rgba="0.9 0.2 0.2 1" />
+              </body>
+            </body>
+          </body>
+        </body>
+        <body name="ring_metacarpals" pos="-0.0322943 0.0165019 0.159311">
+          <inertial pos="0.0112734 5.58797e-07 0.00220163" quat="0.36624 0.366224 -0.604885 0.604865" mass="0.00582733650408752" diaginertia="2.99768446253e-07 2.14841663491e-07 1.78666277028e-07" />
+          <joint name="ring_mcp_roll" range="-0.17 0.17" axis="1 0 0" damping="0.005" armature="0.00001" />
+          <geom quat="1 0 0 0" type="mesh" rgba="0.15 0.15 0.15 1" mesh="ring_metacarpals" name="col_ring_metacarpals" contype="1" conaffinity="1" />
+          <body name="ring_proximal" pos="0.0167698 -1.26288e-05 0">
+            <inertial pos="-0.0025992 1.80263e-05 0.022354" quat="0.707123 -0.01622 -0.0164365 0.706713" mass="0.024753182024098" diaginertia="4.32799247606e-06 4.13013683378e-06 7.14727586043e-07" />
+            <joint name="ring_mcp_pitch" range="0 1.4" axis="0 1 0" damping="0.005" armature="0.00001" />
+            <geom quat="1 0 0 0" type="mesh" rgba="0.5 0.5 0.52 1" mesh="ring_proximal" name="col_ring_proximal" contype="1" conaffinity="1" />
+            <body name="ring_middle" pos="-0.00419455 0 0.0448194">
+              <inertial pos="-0.000210993 2.84919e-06 0.0168376" quat="0.998776 9.2774e-06 -0.049459 -6.8814e-06" mass="0.0160008604491809" diaginertia="1.58559017924e-06 1.21860544956e-06 6.43668245235e-07" />
+              <joint name="ring_pip" range="0 1.57" axis="0 1 0" damping="0.005" armature="0.00001" />
+              <geom type="mesh" rgba="0.5 0.5 0.52 1" mesh="ring_middle" name="col_ring_middle" contype="1" conaffinity="1" />
+              <body name="ring_distal" pos="0.00275562 0 0.0317024">
+                <inertial pos="-0.00808923 1.93081e-05 0.0079834" quat="0.945145 0.000823348 -0.326651 1.28025e-06" mass="0.0226269246922903" diaginertia="1.38992126453e-06 1.19045050127e-06 5.73906983133e-07" />
+                <joint name="ring_dip" range="0 1.4" axis="0 1 0" damping="0.005" armature="0.00001" />
+                <geom quat="1 0 0 0" type="mesh" rgba="0.5 0.5 0.52 1" mesh="ring_distal" name="col_ring_distal" contype="1" conaffinity="1" />
+                <site name="ring_tip" pos="0 0 0.02" size="0.003" rgba="0.9 0.2 0.2 1" />
+              </body>
+            </body>
+          </body>
+        </body>
+        <body name="middle_metacarpals" pos="-0.0345991 -0.00509806 0.163804">
+          <inertial pos="0.0112734 5.58797e-07 0.00220163" quat="0.36624 0.366224 -0.604885 0.604865" mass="0.00582733650408933" diaginertia="2.99768446253e-07 2.14841663491e-07 1.78666277028e-07" />
+          <joint name="middle_mcp_roll" range="-0.17 0.17" axis="1 0 0" damping="0.005" armature="0.00001" />
+          <geom quat="1 0 0 0" type="mesh" rgba="0.15 0.15 0.15 1" mesh="middle_metacarpals" name="col_middle_metacarpals" contype="1" conaffinity="1" />
+          <body name="middle_proximal" pos="0.0167698 -1.26288e-05 0">
+            <inertial pos="-0.0025992 1.80263e-05 0.022354" quat="0.707123 -0.01622 -0.0164365 0.706713" mass="0.0247531820241484" diaginertia="4.32799247606e-06 4.13013683378e-06 7.14727586043e-07" />
+            <joint name="middle_mcp_pitch" range="0 1.4" axis="0 1 0" damping="0.005" armature="0.00001" />
+            <geom quat="1 0 0 0" type="mesh" rgba="0.5 0.5 0.52 1" mesh="middle_proximal" name="col_middle_proximal" contype="1" conaffinity="1" />
+            <body name="middle_middle" pos="-0.00419455 0 0.0448194">
+              <inertial pos="-0.000210993 2.8491e-06 0.0168376" quat="0.998776 9.288e-06 -0.049459 -6.87134e-06" mass="0.0160008602236019" diaginertia="1.58559017924e-06 1.21860544956e-06 6.43668245235e-07" />
+              <joint name="middle_pip" range="0 1.57" axis="0 1 0" damping="0.005" armature="0.00001" />
+              <geom type="mesh" rgba="0.5 0.5 0.52 1" mesh="middle_middle" name="col_middle_middle" contype="1" conaffinity="1" />
+              <body name="middle_distal" pos="0.00275562 0 0.0317024">
+                <inertial pos="-0.00808923 1.93069e-05 0.0079834" quat="0.945145 0.00082331 -0.326651 1.2839e-06" mass="0.0226269227053856" diaginertia="1.38992126453e-06 1.19045050127e-06 5.73906983133e-07" />
+                <joint name="middle_dip" range="0 1.4" axis="0 1 0" damping="0.005" armature="0.00001" />
+                <geom quat="1 0 0 0" type="mesh" rgba="0.5 0.5 0.52 1" mesh="middle_distal" name="col_middle_distal" contype="1" conaffinity="1" />
+                <site name="middle_tip" pos="0 0 0.02" size="0.003" rgba="0.9 0.2 0.2 1" />
+              </body>
+            </body>
+          </body>
+        </body>
+        <body name="index_metacarpals" pos="-0.0298653 -0.0266981 0.159311">
+          <inertial pos="0.0112734 5.58797e-07 0.00220163" quat="0.36624 0.366224 -0.604885 0.604865" mass="0.00582733650408731" diaginertia="2.99768446253e-07 2.14841663491e-07 1.78666277028e-07" />
+          <joint name="index_mcp_roll" range="-0.17 0.17" axis="1 0 0" damping="0.005" armature="0.00001" />
+          <geom quat="1 0 0 0" type="mesh" rgba="0.15 0.15 0.15 1" mesh="index_metacarpals" name="col_index_metacarpals" contype="1" conaffinity="1" />
+          <body name="index_proximal" pos="0.0167698 -1.26288e-05 0">
+            <inertial pos="-0.0025992 1.80263e-05 0.022354" quat="0.707123 -0.01622 -0.0164365 0.706713" mass="0.0247531820236101" diaginertia="4.32799247606e-06 4.13013683378e-06 7.14727586043e-07" />
+            <joint name="index_mcp_pitch" range="0 1.4" axis="0 1 0" damping="0.005" armature="0.00001" />
+            <geom quat="1 0 0 0" type="mesh" rgba="0.5 0.5 0.52 1" mesh="index_proximal" name="col_index_proximal" contype="1" conaffinity="1" />
+            <body name="index_middle" pos="-0.00419455 0 0.0448194">
+              <inertial pos="-0.000210994 2.8485e-06 0.0168376" quat="0.998776 9.25548e-06 -0.049459 -6.8029e-06" mass="0.0160008577468544" diaginertia="1.58559017924e-06 1.21860544956e-06 6.43668245235e-07" />
+              <joint name="index_pip" range="0 1.57" axis="0 1 0" damping="0.005" armature="0.00001" />
+              <geom type="mesh" rgba="0.5 0.5 0.52 1" mesh="index_middle" name="col_index_middle" contype="1" conaffinity="1" />
+              <body name="index_distal" pos="0.00275562 0 0.0317024">
+                <inertial pos="-0.00808923 1.93081e-05 0.0079834" quat="0.945145 0.000823349 -0.326651 1.28016e-06" mass="0.0226269247920687" diaginertia="1.38992126453e-06 1.19045050127e-06 5.73906983133e-07" />
+                <joint name="index_dip" range="0 1.4" axis="0 1 0" damping="0.005" armature="0.00001" />
+                <geom quat="1 0 0 0" type="mesh" rgba="0.5 0.5 0.52 1" mesh="index_distal" name="col_index_distal" contype="1" conaffinity="1" />
+                <site name="index_tip" pos="0 0 0.02" size="0.003" rgba="0.9 0.2 0.2 1" />
+              </body>
+            </body>
+          </body>
+        </body>
+        <body name="thumb_metacarpals_base2" pos="-0.00091528 -0.0050818 0.057392">
+          <inertial pos="0.0237124 -0.00325771 -0.00179112" quat="0.510144 0.859871 0.00931554 0.0169646" mass="0.00662813193372253" diaginertia="4.4997735522e-07 4.34891593621e-07 7.46684382875e-08" />
+          <joint name="thumb_cmc_yaw" range="0 1.4" axis="-1 0 0" damping="0.005" armature="0.00001" />
+          <geom type="mesh" rgba="0.15 0.15 0.15 1" mesh="thumb_metacarpals_base2" name="col_thumb_metacarpals_base2" contype="1" conaffinity="1" />
+          <body name="thumb_metacarpals_base1" pos="0.024508 -0.002864 0.0035063" quat="0.510268 0.860015 0 0">
+            <inertial pos="0.00119726 -0.0062132 0.00980327" quat="0.969041 -0.22654 0.0902609 -0.0386243" mass="0.0305567290770997" diaginertia="4.97264508103e-06 3.91725990181e-06 2.02689041335e-06" />
+            <joint name="thumb_cmc_roll" range="0 1.22" axis="0 1 0" damping="0.005" armature="0.00001" />
+            <geom type="mesh" rgba="0.15 0.15 0.15 1" mesh="thumb_metacarpals_base1" name="col_thumb_metacarpals_base1" contype="1" conaffinity="1" />
+            <body name="thumb_metacarpals" pos="-0.0011523 -0.00048559 0.030795" quat="0.685143 -0.174866 0.174865 0.685145">
+              <inertial pos="0.00390866 -0.00101975 0.0259651" quat="0.707036 -0.0117267 -0.0117282 0.706983" mass="0.152640301269847" diaginertia="6.35727566122e-05 5.37603317514e-05 1.54100486452e-05" />
+              <joint name="thumb_cmc_pitch" range="0 0.79" axis="0 1 0" damping="0.005" armature="0.00001" />
+              <geom quat="1 0 0 0" type="mesh" rgba="0.5 0.5 0.52 1" mesh="thumb_metacarpals" name="col_thumb_metacarpals" contype="1" conaffinity="1" />
+              <body name="thumb_proximal" pos="0.0064539 0 0.055858">
+                <inertial pos="-0.00159524 -0.00137674 0.0128091" quat="0.698594 0.107705 0.0976032 0.7006" mass="0.034292001499152" diaginertia="4.09669120115e-06 3.21766659746e-06 1.45609469823e-06" />
+                <joint name="thumb_mcp" range="0 1.05" axis="0 1 0" damping="0.005" armature="0.00001" />
+                <geom quat="1 0 0 0" type="mesh" rgba="0.5 0.5 0.52 1" mesh="thumb_proximal" name="col_thumb_proximal" contype="1" conaffinity="1" />
+                <body name="thumb_distal" pos="0.0053547 0 0.034485">
+                  <inertial pos="-0.00674917 0.0014654 0.0129644" quat="0.697932 -0.139585 -0.169536 0.681663" mass="0.0271829193514191" diaginertia="1.84068624047e-06 1.75309749907e-06 5.64874934212e-07" />
+                  <joint name="thumb_dip" range="0 1.22" axis="0 1 0" damping="0.005" armature="0.00001" />
+                  <geom type="mesh" rgba="0.5 0.5 0.52 1" mesh="thumb_distal" name="col_thumb_distal" contype="1" conaffinity="1" />
+                  <site name="thumb_tip" pos="0 0 0.02" size="0.003" rgba="0.9 0.2 0.2 1" />
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <equality>
+    <joint joint1="pinky_dip" joint2="pinky_pip" polycoef="0 0.8917 0 0 0" solref="0.005 1" />
+    <joint joint1="ring_dip" joint2="ring_pip" polycoef="0 0.8917 0 0 0" solref="0.005 1" />
+    <joint joint1="middle_dip" joint2="middle_pip" polycoef="0 0.8917 0 0 0" solref="0.005 1" />
+    <joint joint1="index_dip" joint2="index_pip" polycoef="0 0.8917 0 0 0" solref="0.005 1" />
+    <joint joint1="thumb_dip" joint2="thumb_mcp" polycoef="0 1.1619 0 0 0" solref="0.005 1" />
+  </equality>
+  <option timestep="0.002" integrator="implicitfast" iterations="30" />
+  <contact>
+    <exclude body1="hand_base_link" body2="pinky_metacarpals" />
+    <exclude body1="hand_base_link" body2="pinky_proximal" />
+    <exclude body1="hand_base_link" body2="pinky_middle" />
+    <exclude body1="hand_base_link" body2="ring_metacarpals" />
+    <exclude body1="hand_base_link" body2="ring_proximal" />
+    <exclude body1="hand_base_link" body2="ring_middle" />
+    <exclude body1="hand_base_link" body2="middle_metacarpals" />
+    <exclude body1="hand_base_link" body2="middle_proximal" />
+    <exclude body1="hand_base_link" body2="middle_middle" />
+    <exclude body1="hand_base_link" body2="index_metacarpals" />
+    <exclude body1="hand_base_link" body2="index_proximal" />
+    <exclude body1="hand_base_link" body2="index_middle" />
+    <exclude body1="hand_base_link" body2="thumb_metacarpals_base2" />
+    <exclude body1="hand_base_link" body2="thumb_metacarpals_base1" />
+    <exclude body1="hand_base_link" body2="thumb_metacarpals" />
+    <exclude body1="hand_base_link" body2="thumb_proximal" />
+    <exclude body1="pinky_metacarpals" body2="pinky_proximal" />
+    <exclude body1="pinky_metacarpals" body2="ring_metacarpals" />
+    <exclude body1="pinky_metacarpals" body2="ring_proximal" />
+    <exclude body1="pinky_metacarpals" body2="ring_middle" />
+    <exclude body1="pinky_metacarpals" body2="middle_metacarpals" />
+    <exclude body1="pinky_metacarpals" body2="middle_proximal" />
+    <exclude body1="pinky_metacarpals" body2="middle_middle" />
+    <exclude body1="pinky_metacarpals" body2="index_metacarpals" />
+    <exclude body1="pinky_metacarpals" body2="index_proximal" />
+    <exclude body1="pinky_metacarpals" body2="index_middle" />
+    <exclude body1="pinky_metacarpals" body2="thumb_metacarpals_base2" />
+    <exclude body1="pinky_metacarpals" body2="thumb_metacarpals_base1" />
+    <exclude body1="pinky_metacarpals" body2="thumb_metacarpals" />
+    <exclude body1="pinky_metacarpals" body2="thumb_proximal" />
+    <exclude body1="pinky_proximal" body2="pinky_middle" />
+    <exclude body1="pinky_proximal" body2="ring_metacarpals" />
+    <exclude body1="pinky_proximal" body2="ring_proximal" />
+    <exclude body1="pinky_proximal" body2="ring_middle" />
+    <exclude body1="pinky_proximal" body2="middle_metacarpals" />
+    <exclude body1="pinky_proximal" body2="middle_proximal" />
+    <exclude body1="pinky_proximal" body2="middle_middle" />
+    <exclude body1="pinky_proximal" body2="index_metacarpals" />
+    <exclude body1="pinky_proximal" body2="index_proximal" />
+    <exclude body1="pinky_proximal" body2="index_middle" />
+    <exclude body1="pinky_proximal" body2="thumb_metacarpals_base2" />
+    <exclude body1="pinky_proximal" body2="thumb_metacarpals_base1" />
+    <exclude body1="pinky_proximal" body2="thumb_metacarpals" />
+    <exclude body1="pinky_proximal" body2="thumb_proximal" />
+    <exclude body1="pinky_middle" body2="pinky_distal" />
+    <exclude body1="pinky_middle" body2="ring_metacarpals" />
+    <exclude body1="pinky_middle" body2="ring_proximal" />
+    <exclude body1="pinky_middle" body2="ring_middle" />
+    <exclude body1="pinky_middle" body2="middle_metacarpals" />
+    <exclude body1="pinky_middle" body2="middle_proximal" />
+    <exclude body1="pinky_middle" body2="middle_middle" />
+    <exclude body1="pinky_middle" body2="index_metacarpals" />
+    <exclude body1="pinky_middle" body2="index_proximal" />
+    <exclude body1="pinky_middle" body2="index_middle" />
+    <exclude body1="pinky_middle" body2="thumb_metacarpals_base2" />
+    <exclude body1="pinky_middle" body2="thumb_metacarpals_base1" />
+    <exclude body1="pinky_middle" body2="thumb_metacarpals" />
+    <exclude body1="pinky_middle" body2="thumb_proximal" />
+    <exclude body1="ring_metacarpals" body2="ring_proximal" />
+    <exclude body1="ring_metacarpals" body2="middle_metacarpals" />
+    <exclude body1="ring_metacarpals" body2="middle_proximal" />
+    <exclude body1="ring_metacarpals" body2="middle_middle" />
+    <exclude body1="ring_metacarpals" body2="index_metacarpals" />
+    <exclude body1="ring_metacarpals" body2="index_proximal" />
+    <exclude body1="ring_metacarpals" body2="index_middle" />
+    <exclude body1="ring_metacarpals" body2="thumb_metacarpals_base2" />
+    <exclude body1="ring_metacarpals" body2="thumb_metacarpals_base1" />
+    <exclude body1="ring_metacarpals" body2="thumb_metacarpals" />
+    <exclude body1="ring_metacarpals" body2="thumb_proximal" />
+    <exclude body1="ring_proximal" body2="ring_middle" />
+    <exclude body1="ring_proximal" body2="middle_metacarpals" />
+    <exclude body1="ring_proximal" body2="middle_proximal" />
+    <exclude body1="ring_proximal" body2="middle_middle" />
+    <exclude body1="ring_proximal" body2="index_metacarpals" />
+    <exclude body1="ring_proximal" body2="index_proximal" />
+    <exclude body1="ring_proximal" body2="index_middle" />
+    <exclude body1="ring_proximal" body2="thumb_metacarpals_base2" />
+    <exclude body1="ring_proximal" body2="thumb_metacarpals_base1" />
+    <exclude body1="ring_proximal" body2="thumb_metacarpals" />
+    <exclude body1="ring_proximal" body2="thumb_proximal" />
+    <exclude body1="ring_middle" body2="ring_distal" />
+    <exclude body1="ring_middle" body2="middle_metacarpals" />
+    <exclude body1="ring_middle" body2="middle_proximal" />
+    <exclude body1="ring_middle" body2="middle_middle" />
+    <exclude body1="ring_middle" body2="index_metacarpals" />
+    <exclude body1="ring_middle" body2="index_proximal" />
+    <exclude body1="ring_middle" body2="index_middle" />
+    <exclude body1="ring_middle" body2="thumb_metacarpals_base2" />
+    <exclude body1="ring_middle" body2="thumb_metacarpals_base1" />
+    <exclude body1="ring_middle" body2="thumb_metacarpals" />
+    <exclude body1="ring_middle" body2="thumb_proximal" />
+    <exclude body1="middle_metacarpals" body2="middle_proximal" />
+    <exclude body1="middle_metacarpals" body2="index_metacarpals" />
+    <exclude body1="middle_metacarpals" body2="index_proximal" />
+    <exclude body1="middle_metacarpals" body2="index_middle" />
+    <exclude body1="middle_metacarpals" body2="thumb_metacarpals_base2" />
+    <exclude body1="middle_metacarpals" body2="thumb_metacarpals_base1" />
+    <exclude body1="middle_metacarpals" body2="thumb_metacarpals" />
+    <exclude body1="middle_metacarpals" body2="thumb_proximal" />
+    <exclude body1="middle_proximal" body2="middle_middle" />
+    <exclude body1="middle_proximal" body2="index_metacarpals" />
+    <exclude body1="middle_proximal" body2="index_proximal" />
+    <exclude body1="middle_proximal" body2="index_middle" />
+    <exclude body1="middle_proximal" body2="thumb_metacarpals_base2" />
+    <exclude body1="middle_proximal" body2="thumb_metacarpals_base1" />
+    <exclude body1="middle_proximal" body2="thumb_metacarpals" />
+    <exclude body1="middle_proximal" body2="thumb_proximal" />
+    <exclude body1="middle_middle" body2="middle_distal" />
+    <exclude body1="middle_middle" body2="index_metacarpals" />
+    <exclude body1="middle_middle" body2="index_proximal" />
+    <exclude body1="middle_middle" body2="index_middle" />
+    <exclude body1="middle_middle" body2="thumb_metacarpals_base2" />
+    <exclude body1="middle_middle" body2="thumb_metacarpals_base1" />
+    <exclude body1="middle_middle" body2="thumb_metacarpals" />
+    <exclude body1="middle_middle" body2="thumb_proximal" />
+    <exclude body1="index_metacarpals" body2="index_proximal" />
+    <exclude body1="index_metacarpals" body2="thumb_metacarpals_base2" />
+    <exclude body1="index_metacarpals" body2="thumb_metacarpals_base1" />
+    <exclude body1="index_metacarpals" body2="thumb_metacarpals" />
+    <exclude body1="index_metacarpals" body2="thumb_proximal" />
+    <exclude body1="index_proximal" body2="index_middle" />
+    <exclude body1="index_proximal" body2="thumb_metacarpals_base2" />
+    <exclude body1="index_proximal" body2="thumb_metacarpals_base1" />
+    <exclude body1="index_proximal" body2="thumb_metacarpals" />
+    <exclude body1="index_proximal" body2="thumb_proximal" />
+    <exclude body1="index_middle" body2="index_distal" />
+    <exclude body1="index_middle" body2="thumb_metacarpals_base2" />
+    <exclude body1="index_middle" body2="thumb_metacarpals_base1" />
+    <exclude body1="index_middle" body2="thumb_metacarpals" />
+    <exclude body1="index_middle" body2="thumb_proximal" />
+    <exclude body1="thumb_metacarpals_base2" body2="thumb_metacarpals_base1" />
+    <exclude body1="thumb_metacarpals_base1" body2="thumb_metacarpals" />
+    <exclude body1="thumb_metacarpals" body2="thumb_proximal" />
+    <exclude body1="thumb_proximal" body2="thumb_distal" />
+    <exclude body1="thumb_metacarpals_base2" body2="thumb_metacarpals" />
+  </contact>
+  <actuator>
+    <position name="drive_pinky_mcp_roll" joint="pinky_mcp_roll" kp="1" kv="0.03" forcelimited="true" forcerange="-0.3 0.3" />
+    <position name="drive_pinky_mcp_pitch" joint="pinky_mcp_pitch" kp="1" kv="0.03" forcelimited="true" forcerange="-1.0 1.0" />
+    <position name="drive_pinky_pip" joint="pinky_pip" kp="1" kv="0.03" forcelimited="true" forcerange="-1.0 1.0" />
+    <position name="drive_ring_mcp_roll" joint="ring_mcp_roll" kp="1" kv="0.03" forcelimited="true" forcerange="-0.3 0.3" />
+    <position name="drive_ring_mcp_pitch" joint="ring_mcp_pitch" kp="1" kv="0.03" forcelimited="true" forcerange="-1.0 1.0" />
+    <position name="drive_ring_pip" joint="ring_pip" kp="1" kv="0.03" forcelimited="true" forcerange="-1.0 1.0" />
+    <position name="drive_middle_mcp_roll" joint="middle_mcp_roll" kp="1" kv="0.03" forcelimited="true" forcerange="-0.3 0.3" />
+    <position name="drive_middle_mcp_pitch" joint="middle_mcp_pitch" kp="1" kv="0.03" forcelimited="true" forcerange="-1.0 1.0" />
+    <position name="drive_middle_pip" joint="middle_pip" kp="1" kv="0.03" forcelimited="true" forcerange="-1.0 1.0" />
+    <position name="drive_index_mcp_roll" joint="index_mcp_roll" kp="1" kv="0.03" forcelimited="true" forcerange="-0.3 0.3" />
+    <position name="drive_index_mcp_pitch" joint="index_mcp_pitch" kp="1" kv="0.03" forcelimited="true" forcerange="-1.0 1.0" />
+    <position name="drive_index_pip" joint="index_pip" kp="1" kv="0.03" forcelimited="true" forcerange="-1.0 1.0" />
+    <position name="drive_thumb_cmc_yaw" joint="thumb_cmc_yaw" kp="1" kv="0.03" forcelimited="true" forcerange="-0.3 0.3" />
+    <position name="drive_thumb_cmc_roll" joint="thumb_cmc_roll" kp="1" kv="0.03" forcelimited="true" forcerange="-1.0 1.0" />
+    <position name="drive_thumb_cmc_pitch" joint="thumb_cmc_pitch" kp="1" kv="0.03" forcelimited="true" forcerange="-1.0 1.0" />
+    <position name="drive_thumb_mcp" joint="thumb_mcp" kp="1" kv="0.03" forcelimited="true" forcerange="-1.0 1.0" />
+  </actuator>
+</mujoco>
