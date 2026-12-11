@@ -11,6 +11,7 @@ from typing import cast
 import numpy as np
 from scipy.spatial.transform import Rotation as RotLib
 
+from toporetarget.solver.coupling import JointCoupling
 from toporetarget.solver.hand import HandModelProtocol, HandSpec, ObjectAwareHandModel
 from toporetarget.solver.landmarks import MEDIAPIPE_LANDMARK_COUNT
 from toporetarget.solver.laplacian import (
@@ -216,6 +217,7 @@ class FrameOptimizer:
         self.hand = hand
         self.solver_options = solver_options
         self.nq = hand.nq
+        self.coupling = JointCoupling.from_model(hand.model) if hasattr(hand, "model") else None
         self.penetration_metric = penetration_metric
         self.frame_np_metrics: dict[str, float | int | bool] = {}
         self._shrinks_this_frame: dict[str, int] = {}
@@ -245,13 +247,19 @@ class FrameOptimizer:
     ) -> np.ndarray:
         """Run a bounded QP loop, accumulating metrics under ``metrics_key``."""
         self.register_metrics_key(metrics_key)
+        if self.coupling is not None:
+            q_current = self.coupling.project(q_current)
         for _ in range(max_iters):
             q_before = q_current.copy()
             task = build_task(q_current)
             if task is None:
                 break
 
-            result = solve_qp_task(task, self.solver_options)
+            result = (
+                solve_qp_task(task, self.solver_options)
+                if self.coupling is None
+                else self.coupling.solve_task(task, self.solver_options)
+            )
             self._shrinks_this_frame[metrics_key] += result.n_shrinks
             if not result.found:
                 self._stall_iters[metrics_key] += 1
@@ -265,7 +273,7 @@ class FrameOptimizer:
                     f"QP joint-limit KKT violation {kkt_slack:.2e} > 1e-5 "
                     "(solver jitter is ~1e-7; large slack means the step bounds are wrong)"
                 )
-            q_current = q_clipped
+            q_current = q_clipped if self.coupling is None else self.coupling.project(q_clipped)
             if np.linalg.norm(q_current - q_before) < convergence_delta:
                 break
         return q_current
@@ -519,6 +527,8 @@ class InteractionMeshHandRetargeter:
         mesh_sqp_program: MeshSqpProgram | None = None,
     ) -> np.ndarray:
         """Retarget one preprocessed landmark frame; returns its qpos."""
+        if self.runtime.optimizer.coupling is not None:
+            q_prev = self.runtime.optimizer.coupling.project(q_prev)
         if object_inputs is None:
             object_inputs = ObjectFrameInputs()
         self._sync_object_pose_for_penetration(object_inputs)

@@ -1,0 +1,150 @@
+{
+  "robot": {
+    "name": "linkerhand_l20_left",
+    "scene": "../../linkerhand_l20/left/linkerhand_l20_left_solver_scene.xml",
+    "xml": "../../linkerhand_l20/left/linkerhand_l20_left_solver_hand.xml",
+    "hand_side": "left",
+    "hand": {
+      "root_body": "hand_base_link",
+      "wrist_body": "l20_wrist",
+      "fingers": [
+        {
+          "name": "thumb",
+          "links": [
+            "thumb_metacarpals_base2",
+            "thumb_metacarpals_base1",
+            "thumb_metacarpals",
+            "thumb_proximal",
+            "thumb_distal"
+          ],
+          "joints": [
+            "thumb_cmc_yaw",
+            "thumb_cmc_roll",
+            "thumb_cmc_pitch",
+            "thumb_mcp",
+            "thumb_dip"
+          ],
+          "tip_site": "thumb_tip",
+          "keypoint_links": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "name": "index",
+          "links": [
+            "index_metacarpals",
+            "index_proximal",
+            "index_middle",
+            "index_distal"
+          ],
+          "joints": [
+            "index_mcp_roll",
+            "index_mcp_pitch",
+            "index_pip",
+            "index_dip"
+          ],
+          "tip_site": "index_tip",
+          "keypoint_links": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "middle",
+          "links": [
+            "middle_metacarpals",
+            "middle_proximal",
+            "middle_middle",
+            "middle_distal"
+          ],
+          "joints": [
+            "middle_mcp_roll",
+            "middle_mcp_pitch",
+            "middle_pip",
+            "middle_dip"
+          ],
+          "tip_site": "middle_tip",
+          "keypoint_links": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "ring",
+          "links": [
+            "ring_metacarpals",
+            "ring_proximal",
+            "ring_middle",
+            "ring_distal"
+          ],
+          "joints": [
+            "ring_mcp_roll",
+            "ring_mcp_pitch",
+            "ring_pip",
+            "ring_dip"
+          ],
+          "tip_site": "ring_tip",
+          "keypoint_links": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "pinky",
+          "links": [
+            "pinky_metacarpals",
+            "pinky_proximal",
+            "pinky_middle",
+            "pinky_distal"
+          ],
+          "joints": [
+            "pinky_mcp_roll",
+            "pinky_mcp_pitch",
+            "pinky_pip",
+            "pinky_dip"
+          ],
+          "tip_site": "pinky_tip",
+          "keypoint_links": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "collision_excluded_links": [],
+      "selfcol_links": [
+        [
+          "thumb_proximal",
+          "thumb_distal"
+        ],
+        [
+          "index_proximal",
+          "index_distal"
+        ],
+        [
+          "middle_proximal",
+          "middle_distal"
+        ],
+        [
+          "ring_proximal",
+          "ring_distal"
+        ],
+        [
+          "pinky_proximal",
+          "pinky_distal"
+        ]
+      ]
+    }
+  },
+  "hand_solver": {
+    "point_mapping": {
+      "mcp_surrogate": "link1",
+      "thumb_cmc_surrogate": "link1"
+    }
+  }
+}

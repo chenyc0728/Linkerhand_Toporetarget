@@ -11,6 +11,7 @@ from typing import Any
 import mujoco
 import numpy as np
 
+from toporetarget.solver.coupling import JointCoupling
 from toporetarget.solver.hand import WRIST_DOF, HandSpec, body_link_index
 from toporetarget.solver.qp import (
     ConstraintSet,
@@ -347,7 +348,13 @@ def optimize_window(
     """SQP-optimize one window; fidelity vs ``q_ref_window``, init from ``q_init``."""
     n_frames, nq = q_ref_window.shape
     lower, upper = joint_position_bounds(model)
+    coupling = JointCoupling.from_model(model)
+    if coupling is not None:
+        q_ref_window = q_ref_window[:, coupling.independent] @ coupling.lift.T + coupling.offset
     q_cur = np.clip(q_ref_window if q_init is None else q_init, lower, upper)
+    if coupling is not None:
+        q_cur = q_cur[:, coupling.independent] @ coupling.lift.T + coupling.offset
+    window_coupling = coupling.repeated(n_frames) if coupling is not None else None
     clamp = set(range(clamp_front)) | set(range(n_frames - clamp_back, n_frames))
 
     n_iters = 0
@@ -397,12 +404,22 @@ def optimize_window(
             ub[t * nq : (t + 1) * nq] = 0.0
         constraints = ConstraintSet.from_rows(G=np.asarray(g_rows), h=np.asarray(h_rows))
         task = QpTask(cost=cost, bounds=StepBounds(lb=lb, ub=ub), constraints=constraints)
-        result = solve_qp_task(task, _HARD_OPTS)
+        result = (
+            solve_qp_task(task, _HARD_OPTS)
+            if window_coupling is None
+            else window_coupling.solve_task(task, _HARD_OPTS)
+        )
         hard_feasible = result.found
         if not hard_feasible:
-            result = solve_qp_task(task, _HYBRID_OPTS)
+            result = (
+                solve_qp_task(task, _HYBRID_OPTS)
+                if window_coupling is None
+                else window_coupling.solve_task(task, _HYBRID_OPTS)
+            )
         dq = result.dq.reshape(n_frames, nq)
         q_cur = np.clip(q_cur + dq, lower, upper)
+        if coupling is not None:
+            q_cur = q_cur[:, coupling.independent] @ coupling.lift.T + coupling.offset
         if hard_feasible and np.abs(dq).max() < conv:
             break
     return q_cur, n_iters
@@ -428,6 +445,9 @@ def optimize_clip_sliding(
     """Fixed-size sliding-window continuation SQP over the whole clip."""
     n = len(q_ref)
     lower, upper = joint_position_bounds(model)
+    coupling = JointCoupling.from_model(model)
+    if coupling is not None:
+        q_ref = q_ref[:, coupling.independent] @ coupling.lift.T + coupling.offset
     q_opt = np.clip(q_ref, lower, upper)
     step = max(1, max_w - overlap)
     cs = 0

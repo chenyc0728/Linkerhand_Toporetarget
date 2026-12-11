@@ -323,3 +323,49 @@ URDF/MJCF 分组质量：掌部 `0.101084kg`（模型总质量的 56.0%）；四
 MuJoCo 4.1.0 编译：`nbody=24,njnt=21,nu=16,neq=5,nexclude=135`；零位 `ncon=0`。给 16 个主动关节下达各自行程中点命令，在 0.002s 时间步下运行 100 步（0.2s）：qpos/qvel 均有限、MuJoCo warning 全零、最大 DIP mimic 误差约 `0.000488rad`、最终接触数 0、最终无 actuator 力矩帽饱和。这个**短时、无物体**试验表明比例缩放后场景仍可数值运行，不证明 1.2kg 分布、驱动扭矩上限或接触任务已校准。增益/力矩帽沿用试验值，后续需在有物体和真实参考轨迹下复核。
 
 **变更边界**：本轮仅改试验 MJCF、碰撞对 CSV 和本报告；未修改原 URDF、STL、TopoRetarget 核心代码或 Wuji-MJLab，未训练。第 16、17 节记录的是更新前 0.18054kg 场景的历史试验，第 18 节为当前文件状态。
+
+## 19. P2：TopoRetarget 左手 L20 求解配置（2026-12-11）
+
+本节在用户明确要求下执行；**提交点 `75fc738` 先于 P2**，仅包含此前的试验场景、左 URDF 与审计报告/CSV，没有提交任何 mesh、MANO、GRAB 或 checkpoint。P2 新文件当前尚未提交。Wuji JSON、MJCF、场景和核心 solver 源码均未覆盖。
+
+### 新增文件与设计
+
+| 文件 | 用途 |
+|---|---|
+| `toporetarget/robots/linkerhand_l20_left.json` | 独立 robot 配置；包含五指 link/joint 顺序、`keypoint_links`、tip sites、selfcol links 和 L20 特有 point mapping |
+| `linkerhand_l20/left/linkerhand_l20_left_solver_hand.xml` | 从已验证 1.2kg 试验场景派生；保留 16 个主动驱动、5 个 equality、135 个碰撞排除、凸包引用；将直属掌部的五指 body 顺序改为 thumb→index→middle→ring→pinky，以满足 `HandSpec.check_hand_model` |
+| `linkerhand_l20/left/linkerhand_l20_left_solver_scene.xml` | 独立求解 scene：将 hand attach 到 `l20_wrist`；TopoRetarget 在运行时由 `solver/model.py:64,115` 注入 6 个虚拟腕关节；无碰撞地面；不含物体，物体仍由 solver 运行时注入 |
+
+机器人 JSON 的 `scene/xml` 用相对于 `toporetarget/robots/` 的路径，不需要改全局 Wuji 默认选择。`hand.root_body=hand_base_link`，`wrist_body=l20_wrist`。拇指按 5 link/5 joint 全列出，四指各 4 link/4 joint；`keypoint_links` 拇指 `[2,3,4]`、四指 `[1,2,3]`，使 MediaPipe 根/中/远点落在 metacarpal 或 proximal、中节、末节上。`hand_solver.point_mapping` 将 `mcp_surrogate` 和 `thumb_cmc_surrogate` 设为 `link1`，避免默认 `link2` 将 L20 根关键点移到与骨架定义不同的 link。tip site 从各 distal 碰撞 STL 的最远 z 顶部 0.5mm 顶点均值估计：四指近似 `(-0.01536,0.000054,0.02281)m`，拇指近似 `(-0.01378,-0.00110,0.03124)m`，比试验场景任意 `0 0 0.02` 更符合凸包末端；仍需实物/视觉人工检查，不是触觉接触中心标定。
+
+`collision_excluded_links=[]` 表示手—物体查询不预先剔除任何 L20 link；手自身的 135 对排除仍由手 MJCF 控制。`selfcol_links` 取五指各 `proximal` 与 `distal` 两段，因此 proxy 可覆盖跨指 distal–distal、`ring/pinky_distal ↔ thumb_proximal` 等，但也会检查跨指 proximal–proximal；并不能完整表达第 18 节的逐对接触策略，后续需在 P3/优化环节核查误约束和漏约束。
+
+### 已完成的只读接口验证
+
+在 `toporetarget` Conda 环境内：独立手 MJCF 和独立 scene 均通过 MuJoCo 4.1.0 编译；手 MJCF 为 `21 joints/16 actuators/5 equality/135 exclude/1.2kg`，关节顺序确为 thumb→index→middle→ring→pinky。`load_config()`、`HandSpec.from_config()`、`build_hand_config()` 均成功；`MuJoCoFloatingHandModel` 的 scene 注入后为 `nq=njnt=27`、`nu=22`（16 手部驱动+6 虚拟腕）、`neq=5`，动态质量 `1.25kg`（手 1.2kg+虚拟腕 0.05kg）。`HandSpec.keypoint_targets()` 形成完整 0..20 映射，`index_tip` Jacobian 形状 `(3,27)`，五个 tip site 均可读。`FingerClearance` 成功建立 10 个 proxy，对应 5 指各 proximal/distal。运行时有 MuJoCo 关于空 attach prefix 的保存提示；编译成功，未触发保存，后续若需导出 scene 再处理。
+
+### P2 验收边界与 P3 前置问题
+
+**接口层 P2 已完成；物理一致的轨迹求解尚未完成。** `HandSpec` 和 QP 当前把 21 个手指转动关节当 21 个独立优化变量，仅使用 joint limits；MJCF 的 5 条 equality 在 `mj_forward` 时只影响动力学约束力，**不会直接改写给定 qpos**。因此直接跑 GRAB 求解可产生不满足 `DIP = ratio × PIP/MCP` 的离线关节轨迹。P3 前必须在求解器约束里显式加入 5 条线性耦合、以 16 独立变量参数化，或对已有求解器提供经过验证的等价映射；不能简单依赖 MJCF equality。当前 tip site 和 palm alignment 为几何初值，质量/驱动为用户确认的比例假设，真实接触目标和 solver 的 selfcol proxy 仍待小规模验证。**本轮未运行 GRAB 求解、训练或视觉检查。**
+
+## 20. 五组 DIP 线性耦合的独立变量求解（2026-12-11，当前实现）
+
+在用户明确要求下，已实现 `toporetarget/solver/coupling.py` 的 `JointCoupling`：读取手 MJCF 编译模型中启用的线性 joint equality（`eq_obj1id/eq_obj2id/eq_data`），自动构造仿射映射 `q_full = T q_independent + b`。对左手 L20，手部 `T` 为 **21×16**，含腕的 scene 为 **27×22**（6 腕 + 16 主动）；每个被动 DIP 的行严格等于 URDF/MJCF 的比例倍数。非线性、多驱动同一关节、循环 mimic 或非 hinge joint equality 会明确报错，避免静默忽略。Wuji MJCF 没有 joint equality，返回 `None`，保留原求解路径。
+
+QP 在**独立变量**上求解，不是事后仅把 DIP 截断：将原二次目标 `(H,c)` 变换为 `(TᵀHT,Tᵀc)`，原不等式 `G dq≤h` 变换为 `(GT)du≤h`；每个全关节步长/极限（含 5 个 DIP）收缩成对应主动变量的硬上下界。由于被动关节步长/限位落实在 QP box bounds，即使物体穿透使用 hybrid slack，它们也不会被软化。求得 `du` 后按 `dq=Tdu` 还原，再投影到仿射关系，消除浮点截断误差。
+
+接入点：`solver/retargeter.py` 的 `FrameOptimizer.run_qp_loop`，覆盖骨方向 warmup 与交互网格 SQP；`retarget_frame` 先投影输入上一帧；`solver/selfcol.py` 的 `optimize_window` 与 `optimize_clip_sliding` 使用逐帧块对角 `T` 做滑窗 QP，同时投影输入参考/初始/输出轨迹。Wuji 路径无映射时调用方式不变。**这解决了原报告第 19 节所述 P3 前置耦合问题**；第 19 节保留当时的历史状态。
+
+### 数值验证
+
+- 直接 QP 断言：手模型 `T.shape=(21,16)`；令目标只推动 `index_dip`，同时将被动 DIP 步上界设为 0.02rad，求得 `index_pip≈0.0224291rad`、`index_dip≈0.0200000rad`，严格满足 `dip=0.8917×pip` 与被动关节硬界。证明不是单纯事后覆盖输出。
+- 两帧非零目标的无物体 `FrameSolver`：输出 `nq=27`，手指动作非零，逐帧 `max|q−project(q)|=0`，无结构不可行标志。空物体输入需临时在内存关闭物体 penetration；没有改默认配置。
+- 有物体短片段：从现有 `data/grab` 加载左手 `s10_apple_pass_1__00` 的前 2 帧，调用 `solve_clip`（只读，不保存结果），得到 `(2,27)` qpos、1 个物体，五组 mimic 最大误差 **0**；不是重复运行完整 GRAB demo，也未训练。
+- 自碰撞后处理：4 帧、80% 关节构型的 `optimize_trajectory`，2 次窗口迭代，输出 `(4,21)`，五组 mimic 最大误差 **0**；代理最小距离由约 −14.34mm 改善到 −5.99mm。迭代数被刻意限制，不能据此评价最终接触质量。
+- Wuji 回归静态检查：现有 Wuji 左手 MJCF `neq=0`，`JointCoupling.from_model()` 返回 `None`。原 Wuji 测试套件未运行。
+
+新增 `tests/test_joint_coupling.py`，覆盖被动硬界、非零帧输出和后处理保持耦合。当前 `toporetarget` Conda 环境未安装 `pytest`（`No module named pytest`），故没有用 pytest 执行该文件；上述同等关键断言由环境内独立只读 Python 脚本执行。未为运行测试安装依赖。尚待在可用 pytest 的 `toporetarget` 环境运行整个回归套件，并在后续真实参考轨迹上检查输出质量。当前变更未提交；原 URDF、Mesh、训练配置未改。
+
+### pytest 可用后的回归（2026-12-11）
+
+用户已在 `toporetarget` Conda 环境安装 `pytest`。本轮实际执行 `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q -p no:cacheprovider ...`；禁用自动插件的原因是环境通过 ROS 路径自动加载 `launch_testing`，但缺少其依赖 `lark`，与本项目测试无关。针对性 `test_joint_coupling.py`、`test_frame_solver.py`、`test_selfcol.py` **4/4 通过**；完整 `tests/` 为 **24 通过、1 失败**。唯一失败是原有 `test_golden.py::test_pen_clip_matches_the_golden_solve`，Wuji 右手 pen clip 的 qpos 最大偏差 `5.183e-4rad`，超过保存的 golden 阈值 `1e-4rad`；独立复跑结果完全相同。源码条件分支确认该 Wuji 模型 `neq=0`、`JointCoupling.from_model=None`，逐帧及后处理调用原 QP 路径；这提示偏差可能与现有环境/黄金文件相关，但**尚未用旧提交独立复现，不能断言为既有失败**。本轮不改 golden 数据或放宽阈值；后续若需解决，应对比同环境旧提交基线与 MuJoCo/DAQP 版本。pytest 产生的临时结果均在允许工作区内，随后已删除。

@@ -1,0 +1,13 @@
+<mujoco model="linkerhand_l20_left_solver_scene">
+  <compiler angle="radian" autolimits="true" />
+  <option timestep="0.002" integrator="implicitfast" iterations="30" />
+  <asset>
+    <model name="l20_left" file="linkerhand_l20_left_solver_hand.xml" />
+  </asset>
+  <worldbody>
+    <geom name="floor" type="plane" size="1 1 0.05" contype="0" conaffinity="0" pos="0 0 -0.1" />
+    <body name="l20_wrist" pos="0 0 0">
+      <attach model="l20_left" body="hand_base_link" prefix="" />
+    </body>
+  </worldbody>
+</mujoco>
