@@ -14,7 +14,7 @@ from scipy import sparse as sp
 from scipy.spatial.transform import Rotation as RotLib
 
 from toporetarget.solver.hand import WRIST_DOF, WRIST_ROTATION_SLICE, HandModelProtocol, ObjectAwareHandModel
-from toporetarget.solver.landmarks import MEDIAPIPE_LANDMARK_COUNT, mediapipe_chain_edges
+from toporetarget.solver.landmarks import FINGERTIP_LANDMARKS, MEDIAPIPE_LANDMARK_COUNT, mediapipe_chain_edges
 from toporetarget.solver.laplacian import LaplacianJacobians, LaplacianKeypoints
 from toporetarget.solver.settings import HandRetargetConfig
 
@@ -628,6 +628,11 @@ class MeshSqpProgramSpec:
     penetration: PenetrationSpec
     wrist_zero: WristZeroSpec
     pose_prior: BoneDirSpec | None
+    tip_contact_weight: float = 0.0
+    patch_contact_weight: float = 0.0
+    tip_contact_distance_m: float = 0.001
+    tip_contact_visual_fidelity_m: float = 0.003
+    tip_contact_visual_p95_max_m: float = 0.006
 
 
 @dataclass(frozen=True)
@@ -642,6 +647,45 @@ class MeshSqpProgramInput:
     landmarks: np.ndarray
     q_lb: np.ndarray
     q_ub: np.ndarray
+    tip_contact_targets: dict[int, float] | None = None
+    contact_patch_targets: dict[int, np.ndarray] | None = None
+
+
+def build_contact_patch_cost(hand, targets: dict[int, np.ndarray] | None, *, weight: float, nq: int) -> CostTerm | None:
+    """Pull active robot distal surfaces toward source contact patches in object space."""
+    if not targets or weight <= 0 or not hasattr(hand, "robot_distal_patch_rows"):
+        return None
+    terms = []
+    for _, residual, jacobian in hand.robot_distal_patch_rows(targets):
+        if residual.shape != (3,) or jacobian.shape != (3, nq):
+            raise ValueError("distal patch residual/Jacobian shape mismatch")
+        terms.append(CostTerm(H=weight * jacobian.T @ jacobian, c=weight * jacobian.T @ residual))
+    return CostTerm.sum(terms, nq=nq) if terms else None
+
+
+def build_tip_contact_cost(
+    hand, targets: dict[int, float] | None, *, weight: float, target_distance_m: float,
+    max_visual_gap_m: float, max_visual_p95_m: float, nq: int
+) -> CostTerm | None:
+    """Attract active tip sites to their nearest object surface without tangential pulling."""
+    if not targets or weight <= 0 or not hasattr(hand, "robot_tip_surface_rows"):
+        return None
+    rows = []
+    residuals = []
+    source_gaps = {FINGERTIP_LANDMARKS.index(landmark): gap for landmark, gap in targets.items()}
+    indices = list(source_gaps)
+    for index, phi, jacobian in hand.robot_tip_surface_rows(
+        indices, max_visual_gap_m=max_visual_gap_m, max_visual_p95_m=max_visual_p95_m
+    ):
+        if jacobian.shape != (nq,):
+            raise ValueError(f"tip contact Jacobian for finger {index} has shape {jacobian.shape}")
+        rows.append(jacobian)
+        residuals.append(phi - max(target_distance_m, source_gaps[index]))
+    if not rows:
+        return None
+    J = np.vstack(rows)
+    r = np.asarray(residuals)
+    return CostTerm(H=weight * (J.T @ J), c=weight * (J.T @ r))
 
 
 @dataclass
@@ -675,6 +719,18 @@ class MeshSqpProgram:
                 laplacian_cost,
                 build_temporal_smoothness_cost(inputs.q_current, inputs.q_prev, weight=self.spec.smooth_weight),
                 self.pose_prior_term(inputs),
+                build_tip_contact_cost(
+                    self.hand,
+                    inputs.tip_contact_targets,
+                    weight=self.spec.tip_contact_weight,
+                    target_distance_m=self.spec.tip_contact_distance_m,
+                    max_visual_gap_m=self.spec.tip_contact_visual_fidelity_m,
+                    max_visual_p95_m=self.spec.tip_contact_visual_p95_max_m,
+                    nq=self.nq,
+                ),
+                build_contact_patch_cost(
+                    self.hand, inputs.contact_patch_targets, weight=self.spec.patch_contact_weight, nq=self.nq
+                ),
                 build_wrist_zero_cost(inputs.q_current, self.spec.wrist_zero),
                 build_psd_jitter_cost(self.nq),
             ],

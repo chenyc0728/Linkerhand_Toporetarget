@@ -280,6 +280,7 @@ class SelfColConfig:
     lam_smooth: float = 2.5
     dq_max: float = 0.1
     tol: float = 0.0005
+    exact_clearance_m: float = 0.0
 
     def __post_init__(self) -> None:
         _check_nonneg("selfcol.margin", self.margin)
@@ -290,8 +291,32 @@ class SelfColConfig:
         _check_nonneg("selfcol.lam_smooth", self.lam_smooth)
         _check_positive("selfcol.dq_max", self.dq_max)
         _check_nonneg("selfcol.tol", self.tol)
+        _check_nonneg("selfcol.exact_clearance_m", self.exact_clearance_m)
         if self.overlap >= self.max_window:
             raise ValueError("selfcol.overlap must be smaller than selfcol.max_window")
+
+
+@dataclass
+class TipContactConfig:
+    """Attract robot tip sites to object surface where source fingertips are close."""
+
+    enabled: bool = False
+    source_distance_m: float = 0.005
+    source_inside_m: float = 0.010
+    weight: float = 10000.0
+    patch_weight: float = 0.0
+    target_distance_m: float = 0.001
+    visual_fidelity_m: float = 0.003
+    visual_p95_max_m: float = 0.006
+
+    def __post_init__(self) -> None:
+        _check_nonneg("tip_contact.source_distance_m", self.source_distance_m)
+        _check_nonneg("tip_contact.source_inside_m", self.source_inside_m)
+        _check_nonneg("tip_contact.weight", self.weight)
+        _check_nonneg("tip_contact.patch_weight", self.patch_weight)
+        _check_nonneg("tip_contact.target_distance_m", self.target_distance_m)
+        _check_nonneg("tip_contact.visual_fidelity_m", self.visual_fidelity_m)
+        _check_nonneg("tip_contact.visual_p95_max_m", self.visual_p95_max_m)
 
 
 @dataclass
@@ -309,6 +334,7 @@ class HandRetargetConfig:
     wrist: WristConfig = field(default_factory=WristConfig)
     point_mapping: PointMappingConfig = field(default_factory=PointMappingConfig)
     selfcol: SelfColConfig = field(default_factory=SelfColConfig)
+    tip_contact: TipContactConfig = field(default_factory=TipContactConfig)
 
     def __post_init__(self) -> None:
         if self.penetration.enabled_any:

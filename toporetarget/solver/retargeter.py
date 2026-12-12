@@ -13,7 +13,7 @@ from scipy.spatial.transform import Rotation as RotLib
 
 from toporetarget.solver.coupling import JointCoupling
 from toporetarget.solver.hand import HandModelProtocol, HandSpec, ObjectAwareHandModel
-from toporetarget.solver.landmarks import MEDIAPIPE_LANDMARK_COUNT
+from toporetarget.solver.landmarks import FINGERTIP_LANDMARKS, MEDIAPIPE_LANDMARK_COUNT
 from toporetarget.solver.laplacian import (
     Connections,
     LaplacianKeypoints,
@@ -25,6 +25,7 @@ from toporetarget.solver.laplacian import (
 from toporetarget.solver.model import MuJoCoFloatingHandModel
 from toporetarget.solver.qp import (
     BoneDirSpec,
+    ConstraintSet,
     LaplacianCostSpec,
     MeshSqpProgram,
     MeshSqpProgramInput,
@@ -43,7 +44,7 @@ from toporetarget.solver.qp import (
     solve_qp_task,
 )
 from toporetarget.solver.sampling import sample_uniform_object_points_from_mesh
-from toporetarget.solver.selfcol import FingerClearance
+from toporetarget.solver.selfcol import ExactDistalClearance, FingerClearance
 from toporetarget.solver.settings import HandRetargetConfig
 
 _NON_THUMB_MCP_MP: frozenset[int] = frozenset({5, 9, 13, 17})
@@ -325,6 +326,8 @@ class FramePointSetup:
     source_keypoints: np.ndarray
     object_points: np.ndarray | None = None
     object_frame: ObjectFrameTransform | None = None
+    tip_contact_targets: dict[int, float] | None = None
+    contact_patch_targets: dict[int, np.ndarray] | None = None
 
 
 @dataclass(frozen=True)
@@ -465,12 +468,24 @@ def build_mesh_sqp_program(runtime: RetargetRuntime) -> MeshSqpProgram:
             floating_base=cfg.model.floating_base,
         )
 
+    proxy_clearance = FingerClearance(runtime.spec, cfg.selfcol, runtime.nq)
+    exact_clearance = (
+        ExactDistalClearance(runtime.spec, cfg.selfcol, runtime.nq)
+        if runtime.spec.distal_collision_pairs()
+        else None
+    )
+
+    def finger_clearance(q: np.ndarray) -> ConstraintSet:
+        if exact_clearance is None:
+            return proxy_clearance(q)
+        return ConstraintSet.stack([proxy_clearance(q), exact_clearance(q)])
+
     return MeshSqpProgram(
         hand=runtime.hand,
         point_mapper=runtime.point_mapper,
         nq=runtime.nq,
         n_keypoints=runtime.n_keypoints,
-        finger_clearance=FingerClearance(runtime.spec, cfg.selfcol, runtime.nq),
+        finger_clearance=finger_clearance,
         spec=MeshSqpProgramSpec(
             laplacian=LaplacianCostSpec(
                 weight=cfg.mesh.laplacian_weight,
@@ -485,6 +500,11 @@ def build_mesh_sqp_program(runtime: RetargetRuntime) -> MeshSqpProgram:
             ),
             wrist_zero=_wrist_zero_spec(runtime),
             pose_prior=pose_prior,
+            tip_contact_weight=cfg.tip_contact.weight if cfg.tip_contact.enabled else 0.0,
+            patch_contact_weight=cfg.tip_contact.patch_weight if cfg.tip_contact.enabled else 0.0,
+            tip_contact_distance_m=cfg.tip_contact.target_distance_m,
+            tip_contact_visual_fidelity_m=cfg.tip_contact.visual_fidelity_m,
+            tip_contact_visual_p95_max_m=cfg.tip_contact.visual_p95_max_m,
         ),
     )
 
@@ -506,7 +526,7 @@ class InteractionMeshHandRetargeter:
 
     def _sync_object_pose_for_penetration(self, object_inputs: ObjectFrameInputs) -> None:
         """Update the object-aware hand state the penetration queries read."""
-        if not self.runtime.config.penetration.enabled_any:
+        if not (self.runtime.config.penetration.enabled_any or self.runtime.config.tip_contact.enabled):
             return
         if not isinstance(self.runtime.hand, ObjectAwareHandModel) or not self.runtime.hand.has_object:
             return
@@ -525,6 +545,8 @@ class InteractionMeshHandRetargeter:
         q_ub: np.ndarray | None = None,
         warmup_program: WarmupProgram | None = None,
         mesh_sqp_program: MeshSqpProgram | None = None,
+        source_surface_targets: dict[int, float] | None = None,
+        source_contact_patches: dict[int, np.ndarray] | None = None,
     ) -> np.ndarray:
         """Retarget one preprocessed landmark frame; returns its qpos."""
         if self.runtime.optimizer.coupling is not None:
@@ -541,7 +563,10 @@ class InteractionMeshHandRetargeter:
             warmup_program = warmup_program or default_warmup
             mesh_sqp_program = mesh_sqp_program or default_mesh_sqp
 
-        points = self.setup_frame_points(landmarks, object_inputs)
+        points = self.setup_frame_points(
+            landmarks, object_inputs, source_surface_targets=source_surface_targets,
+            source_contact_patches=source_contact_patches,
+        )
         topology = self.setup_frame_laplacian(points)
 
         self.runtime.optimizer.begin_frame()
@@ -574,6 +599,9 @@ class InteractionMeshHandRetargeter:
         self,
         landmarks: np.ndarray,
         object_inputs: ObjectFrameInputs | None = None,
+        *,
+        source_surface_targets: dict[int, float] | None = None,
+        source_contact_patches: dict[int, np.ndarray] | None = None,
     ) -> FramePointSetup:
         """Build the frame point inputs the topology and optimization stages consume."""
         if object_inputs is None:
@@ -584,12 +612,31 @@ class InteractionMeshHandRetargeter:
             object_frame = ObjectFrameTransform(R_inv=object_inputs.frame[0], t_obj=object_inputs.frame[1])
             object_points = object_inputs.local
 
+        tip_contact_targets = None
+        tip_cfg = self.runtime.config.tip_contact
+        if tip_cfg.enabled and isinstance(self.runtime.hand, MuJoCoFloatingHandModel):
+            source_gaps = self.runtime.hand.source_tip_surface_distances(
+                landmarks[list(FINGERTIP_LANDMARKS)],
+                near_m=tip_cfg.source_distance_m,
+                inside_m=tip_cfg.source_inside_m,
+            )
+            tip_contact_targets = {FINGERTIP_LANDMARKS[index]: gap for index, gap in source_gaps.items()}
+            if source_surface_targets:
+                # Explicit surface annotations override the point-based source gap.
+                tip_contact_targets.update(source_surface_targets)
+            if source_contact_patches and tip_cfg.patch_weight > 0:
+                # A source surface patch supersedes the sparse fingertip target.
+                for index in source_contact_patches:
+                    tip_contact_targets.pop(FINGERTIP_LANDMARKS[index], None)
+
         return FramePointSetup(
             landmarks=landmarks,
             object_inputs=object_inputs,
             source_keypoints=self.runtime.point_mapper.source_keypoints(landmarks),
             object_points=object_points,
             object_frame=object_frame,
+            tip_contact_targets=tip_contact_targets,
+            contact_patch_targets=source_contact_patches if tip_cfg.enabled and tip_cfg.patch_weight > 0 else None,
         )
 
     def setup_frame_laplacian(self, points: FramePointSetup) -> FrameTopology:
@@ -693,6 +740,8 @@ class InteractionMeshHandRetargeter:
                     landmarks=points.landmarks,
                     q_lb=q_lb,
                     q_ub=q_ub,
+                    tip_contact_targets=points.tip_contact_targets,
+                    contact_patch_targets=points.contact_patch_targets,
                 )
             ),
         )
@@ -725,8 +774,8 @@ def build_prepared_retargeter(config: HandRetargetConfig, assets: RetargeterAsse
     cfg.revalidate_after_override()
 
     object_meshes = [Path(path) for path in assets.object_mesh_paths]
-    if cfg.penetration.enabled_any and not object_meshes:
-        raise ValueError("object meshes are required when penetration is enabled")
+    if (cfg.penetration.enabled_any or cfg.tip_contact.enabled) and not object_meshes:
+        raise ValueError("object meshes are required when penetration or tip contact is enabled")
     for object_mesh in object_meshes:
         if not object_mesh.exists():
             raise FileNotFoundError(f"object mesh not found: {object_mesh}")
@@ -734,8 +783,15 @@ def build_prepared_retargeter(config: HandRetargetConfig, assets: RetargeterAsse
     retargeter = InteractionMeshHandRetargeter(cfg, assets.hand)
     q_lb = retargeter.runtime.q_lb.copy()
     q_ub = retargeter.runtime.q_ub.copy()
-    if cfg.penetration.enabled_any and object_meshes and isinstance(retargeter.runtime.hand, ObjectAwareHandModel):
-        retargeter.runtime.hand.inject_object_meshes([str(path) for path in object_meshes])
+    if (cfg.penetration.enabled_any or cfg.tip_contact.enabled) and object_meshes and isinstance(
+        retargeter.runtime.hand, ObjectAwareHandModel
+    ):
+        if isinstance(retargeter.runtime.hand, MuJoCoFloatingHandModel):
+            retargeter.runtime.hand.inject_object_meshes(
+                [str(path) for path in object_meshes], source_tip_probes=cfg.tip_contact.enabled
+            )
+        else:
+            retargeter.runtime.hand.inject_object_meshes([str(path) for path in object_meshes])
         q_lb = retargeter.runtime.hand.q_lb.copy()
         q_ub = retargeter.runtime.hand.q_ub.copy()
 

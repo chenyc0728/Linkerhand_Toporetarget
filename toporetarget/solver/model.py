@@ -10,6 +10,9 @@ from typing import Any
 
 import mujoco
 import numpy as np
+from scipy.spatial import cKDTree
+from scipy.spatial.transform import Rotation as RotLib
+import trimesh
 
 from toporetarget.config import COLLISION_SIDECAR
 from toporetarget.solver.hand import WRIST_DOF, HandPenetrationContact, HandSpec
@@ -241,9 +244,11 @@ class ObjectCollisionModel:
     obj_geom_ids: list[int]
 
 
-def inject_object_collision_model(hand: HandSpec, mesh_paths: Sequence[str]) -> ObjectCollisionModel:
+def inject_object_collision_model(
+    hand: HandSpec, mesh_paths: Sequence[str], *, source_tip_probes: bool = False
+) -> ObjectCollisionModel:
     """Compile the hand's scene with one mocap collision body per object."""
-    spec = _load_object_spec(hand, mesh_paths)
+    spec = _load_object_spec(hand, mesh_paths, source_tip_probes=source_tip_probes)
     return _compile_and_cache(spec, hand)
 
 
@@ -252,6 +257,37 @@ def set_object_poses(data, positions: np.ndarray, quats_xyzw: np.ndarray) -> Non
     for k, (pos, quat_xyzw) in enumerate(zip(positions, quats_xyzw, strict=True)):
         data.mocap_pos[k] = pos
         data.mocap_quat[k] = [quat_xyzw[3], quat_xyzw[0], quat_xyzw[1], quat_xyzw[2]]
+
+
+def collision_surface_visual_error_p95(mesh_path: str | Path, visual_tree: cKDTree) -> float:
+    """Area-sampled collision surface deviation from the visible mesh's vertices."""
+    sidecar = Path(mesh_path).with_name(COLLISION_SIDECAR)
+    if not sidecar.exists():
+        return 0.0
+    parts = json.loads(sidecar.read_text()).get("geoms", [])
+    meshes = []
+    for part in parts:
+        kind = part.get("type")
+        if kind == "mesh" and "file" in part:
+            mesh = trimesh.load_mesh(sidecar.parent / part["file"], process=False)
+        elif kind == "box":
+            mesh = trimesh.creation.box(extents=2 * np.asarray(part["size"][:3], dtype=float))
+        elif kind == "cylinder":
+            size = np.asarray(part["size"], dtype=float)
+            mesh = trimesh.creation.cylinder(radius=size[0], height=2 * size[1], sections=32)
+        else:
+            return float("inf")
+        if "pos" in part or "quat" in part:
+            transform = np.eye(4)
+            quat = np.asarray(part.get("quat", [1, 0, 0, 0]), dtype=float)
+            transform[:3, :3] = RotLib.from_quat(quat[[1, 2, 3, 0]]).as_matrix()
+            transform[:3, 3] = part.get("pos", [0, 0, 0])
+            mesh.apply_transform(transform)
+        meshes.append(mesh)
+    if not meshes:
+        return float("inf")
+    sampled, _ = trimesh.sample.sample_surface(trimesh.util.concatenate(meshes), 5000, seed=0)
+    return float(np.percentile(visual_tree.query(sampled)[0], 95))
 
 
 def query_hand_penetration(
@@ -328,13 +364,23 @@ def collect_hand_collision_geoms(model, wrist_body: str) -> list[int]:
     return geom_ids
 
 
-def _load_object_spec(hand: HandSpec, mesh_paths: Sequence[str]):
+def _load_object_spec(hand: HandSpec, mesh_paths: Sequence[str], *, source_tip_probes: bool = False):
     """Load the hand's scene and bolt on one mocap body per object, with its geoms."""
     spec = mujoco.MjSpec.from_file(str(hand.scene_xml))
     apply_standard_hand_injections(spec, hand)
     _enable_hand_collision_geoms(spec.body(hand.wrist_body), hand.collision_excluded_links)
     for k, mesh_path in enumerate(mesh_paths):
         _build_mocap_object_geom(spec, mesh_path, k)
+    if source_tip_probes:
+        for index in range(5):
+            body = spec.worldbody.add_body()
+            body.name = f"source_tip_probe{index}"
+            body.mocap = True
+            geom = body.add_geom()
+            geom.name = f"source_tip_probe_geom{index}"
+            geom.type = mujoco.mjtGeom.mjGEOM_SPHERE
+            geom.size = [1e-6, 0, 0]
+            geom.contype = geom.conaffinity = 0
     return spec
 
 
@@ -447,6 +493,11 @@ class MuJoCoFloatingHandModel:
         self._pen_fromto_buf = np.zeros(6)
         self._hand_col_geom_ids: list[int] = []
         self._obj_geom_ids: list[int] = []
+        self._source_tip_geom_ids: list[int] = []
+        self._source_tip_mocap_ids: list[int] = []
+        self._obj_visual_trees: list[cKDTree] = []
+        self._obj_geom_index: dict[int, int] = {}
+        self._obj_visual_error_p95_m: list[float] = []
 
     def forward(self, q: np.ndarray) -> None:
         """Set qpos and run forward kinematics."""
@@ -482,9 +533,9 @@ class MuJoCoFloatingHandModel:
         q[WRIST_DOF:] = (self.q_lb[WRIST_DOF:] + self.q_ub[WRIST_DOF:]) / 2.0
         return q
 
-    def inject_object_meshes(self, mesh_paths: Sequence[str]) -> None:
+    def inject_object_meshes(self, mesh_paths: Sequence[str], *, source_tip_probes: bool = False) -> None:
         """Rebuild the model with the objects' collision geometry for distance queries."""
-        collision_model = inject_object_collision_model(self.spec, mesh_paths)
+        collision_model = inject_object_collision_model(self.spec, mesh_paths, source_tip_probes=source_tip_probes)
         self.model = collision_model.model
         self.data = collision_model.data
 
@@ -494,7 +545,131 @@ class MuJoCoFloatingHandModel:
 
         self._hand_col_geom_ids = collision_model.hand_col_geom_ids
         self._obj_geom_ids = collision_model.obj_geom_ids
+        self._obj_visual_trees = []
+        self._obj_geom_index = {}
+        self._obj_visual_error_p95_m = []
+        self._source_tip_geom_ids = []
+        self._source_tip_mocap_ids = []
+        if source_tip_probes:
+            self._obj_visual_trees = [
+                cKDTree(np.asarray(trimesh.load_mesh(path, process=False).vertices)) for path in mesh_paths
+            ]
+            self._obj_visual_error_p95_m = [
+                collision_surface_visual_error_p95(path, tree)
+                for path, tree in zip(mesh_paths, self._obj_visual_trees, strict=True)
+            ]
+            self._obj_geom_index = {
+                geom_id: int(self.model.body_mocapid[self.model.geom_bodyid[geom_id]])
+                for geom_id in self._obj_geom_ids
+            }
+            for index in range(5):
+                body_id = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_BODY, f"source_tip_probe{index}")
+                geom_id = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_GEOM, f"source_tip_probe_geom{index}")
+                self._source_tip_mocap_ids.append(int(self.model.body_mocapid[body_id]))
+                self._source_tip_geom_ids.append(geom_id)
         self.has_object = True
+
+    def source_tip_surface_distances(self, points: np.ndarray, *, near_m: float, inside_m: float) -> dict[int, float]:
+        """Signed source fingertip gaps to the nearest object collision surface."""
+        if not self._source_tip_geom_ids or not self._obj_geom_ids:
+            return {}
+        if points.shape != (5, 3):
+            raise ValueError(f"source tip points must be (5, 3), got {points.shape}")
+        for index, point in enumerate(points):
+            self.data.mocap_pos[self._source_tip_mocap_ids[index]] = point
+        mujoco.mj_forward(self.model, self.data)
+        distances: dict[int, float] = {}
+        fromto = np.zeros(6)
+        for index, geom_id in enumerate(self._source_tip_geom_ids):
+            best_phi = np.inf
+            found = False
+            for obj_geom_id in self._obj_geom_ids:
+                phi = mujoco.mj_geomDistance(self.model, self.data, geom_id, obj_geom_id, 0.1, fromto)
+                if abs(phi) < abs(best_phi):
+                    best_phi = float(phi)
+                    found = True
+            if found and -inside_m <= best_phi <= near_m:
+                distances[index] = best_phi
+        return distances
+
+    def robot_tip_surface_rows(
+        self, indices: Sequence[int], *, max_visual_gap_m: float, max_visual_p95_m: float
+    ) -> list[tuple[int, float, np.ndarray]]:
+        """Signed nearest-object distance and joint Jacobian of active robot tip sites."""
+        if not indices:
+            return []
+        site_ids = [self._site_ids[self.spec.tip_sites[index]] for index in indices]
+        for index, site_id in zip(indices, site_ids, strict=True):
+            self.data.mocap_pos[self._source_tip_mocap_ids[index]] = self.data.site_xpos[site_id]
+        mujoco.mj_forward(self.model, self.data)
+        rows: list[tuple[int, float, np.ndarray]] = []
+        fromto = np.zeros(6)
+        for index, site_id in zip(indices, site_ids, strict=True):
+            best_phi = np.inf
+            best_fromto = None
+            best_obj_geom = None
+            for obj_geom_id in self._obj_geom_ids:
+                phi = mujoco.mj_geomDistance(
+                    self.model, self.data, self._source_tip_geom_ids[index], obj_geom_id, 0.1, fromto
+                )
+                if abs(phi) < abs(best_phi):
+                    best_phi = float(phi)
+                    best_fromto = fromto.copy()
+                    best_obj_geom = obj_geom_id
+            if best_fromto is None or best_obj_geom is None or best_phi >= 0.1:
+                continue
+            obj_index = self._obj_geom_index[best_obj_geom]
+            if self._obj_visual_error_p95_m[obj_index] > max_visual_p95_m:
+                continue
+            quat = self.data.mocap_quat[obj_index]
+            local = RotLib.from_quat(quat[[1, 2, 3, 0]]).inv().apply(
+                best_fromto[3:] - self.data.mocap_pos[obj_index]
+            )
+            if self._obj_visual_trees[obj_index].query(local)[0] > max_visual_gap_m:
+                continue
+            diff = best_fromto[:3] - best_fromto[3:]
+            norm = float(np.linalg.norm(diff))
+            if norm < 1e-10:
+                continue
+            normal = (1.0 if best_phi >= 0 else -1.0) * diff / norm
+            jacobian = self.get_body_jacp_by_id(-(site_id + 1))
+            rows.append((index, best_phi, normal @ jacobian))
+        return rows
+
+    def robot_distal_patch_rows(self, targets: dict[int, np.ndarray]) -> list[tuple[int, np.ndarray, np.ndarray]]:
+        """Closest distal-surface point and Jacobian toward explicit object contact patches.
+
+        ``targets`` are in the solver's palm frame. Existing source-tip probe spheres
+        act only as distance-query targets and have no physical contact mask.
+        """
+        if not targets or not self._source_tip_geom_ids:
+            return []
+        for index, point in targets.items():
+            if index not in range(len(self.spec.fingers)) or np.asarray(point).shape != (3,):
+                raise ValueError(f"invalid distal patch target for finger {index}")
+            self.data.mocap_pos[self._source_tip_mocap_ids[index]] = point
+        mujoco.mj_forward(self.model, self.data)
+        rows = []
+        for index, point in targets.items():
+            body = self.model.body(self.spec.fingers[index].links[-1]).id
+            geoms = [
+                geom for geom in self._hand_col_geom_ids if self.model.geom_bodyid[geom] == body
+            ]
+            best = (float("inf"), None)
+            for geom in geoms:
+                fromto = np.zeros(6)
+                phi = mujoco.mj_geomDistance(
+                    self.model, self.data, geom, self._source_tip_geom_ids[index], 0.1, fromto
+                )
+                if abs(phi) < best[0]:
+                    best = (abs(phi), fromto.copy())
+            if best[1] is None:
+                continue
+            witness = best[1][:3]
+            jacp = np.zeros((3, self.model.nv))
+            mujoco.mj_jac(self.model, self.data, jacp, None, witness, body)
+            rows.append((index, witness - np.asarray(point), jacp[:, :self.nq].copy()))
+        return rows
 
     def set_object_poses(self, positions: np.ndarray, quats_xyzw: np.ndarray) -> None:
         """Set the object mocap poses; call before ``forward`` / distance queries."""

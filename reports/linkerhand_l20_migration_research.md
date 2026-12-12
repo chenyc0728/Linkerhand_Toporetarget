@@ -369,3 +369,366 @@ QP 在**独立变量**上求解，不是事后仅把 DIP 截断：将原二次�
 ### pytest 可用后的回归（2026-12-11）
 
 用户已在 `toporetarget` Conda 环境安装 `pytest`。本轮实际执行 `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q -p no:cacheprovider ...`；禁用自动插件的原因是环境通过 ROS 路径自动加载 `launch_testing`，但缺少其依赖 `lark`，与本项目测试无关。针对性 `test_joint_coupling.py`、`test_frame_solver.py`、`test_selfcol.py` **4/4 通过**；完整 `tests/` 为 **24 通过、1 失败**。唯一失败是原有 `test_golden.py::test_pen_clip_matches_the_golden_solve`，Wuji 右手 pen clip 的 qpos 最大偏差 `5.183e-4rad`，超过保存的 golden 阈值 `1e-4rad`；独立复跑结果完全相同。源码条件分支确认该 Wuji 模型 `neq=0`、`JointCoupling.from_model=None`，逐帧及后处理调用原 QP 路径；这提示偏差可能与现有环境/黄金文件相关，但**尚未用旧提交独立复现，不能断言为既有失败**。本轮不改 golden 数据或放宽阈值；后续若需解决，应对比同环境旧提交基线与 MuJoCo/DAQP 版本。pytest 产生的临时结果均在允许工作区内，随后已删除。
+
+## 21. P3：左手 L20 小规模 GRAB 数值 PoC（2026-12-11）
+
+**执行范围**：在提交 P2 `f330917` 后，只用现有 GRAB canonical 数据做两组各 20 帧的无渲染离线求解；L20 与 Wuji 左手使用相同 clip/帧窗。脚本 `reports/run_linkerhand_l20_poc.py`、`reports/analyze_linkerhand_l20_poc.py`；结果、日志和机器可读 `metrics.json` 位于 `output/linkerhand_l20_poc/`。求解和后处理通过两个独立 tmux 会话运行，均退出码 0。未启动训练、长序列、批量搜索或视觉检查。
+
+选择：`s10_apple_pass_1__00` 帧 `[0,20)` 为非接触接口窗口；其元数据的 contact 主要为右手，因此不能用于评价左手抓握。`s10_bowl_pass_1__00` 帧 `[70,90)` 为左手接触窗口；同一窗口的两种机器人结果均有 100% 手—物体接触帧。两个窗口各 0.4s，均为 50Hz。比较只用于定位本机实现差距，Wuji 与 L20 的机械可达性不同，不能把 Wuji 误差当统一硬件验收线。
+
+| 指标 | 苹果无接触：L20 / Wuji | 碗接触：L20 / Wuji | 判读 |
+|---|---:|---:|---|
+| 求解 qpos 维度 | 27 / 26 | 27 / 26 | 6D 虚拟腕 + 21/20 手关节 |
+| L20 mimic 最大误差 | 0 / 不适用 | 0 / 不适用 | **通过**，含后处理结果 |
+| 关节限位越界数 | 0 / 0 | 0 / 0 | **通过** |
+| 关节状态接近限位占比（距端点≤1% 行程） | 13.81% / 0% | **16.90% / 0.75%** | L20 多个 MCP roll 或小指 pitch 饱和，需映射/工作空间复核 |
+| 指尖误差均值 mm | 29.11 / 35.84 | **17.52 / 7.89** | 接触窗口 L20 明显较高，不能视为目标质量通过 |
+| 指尖误差最大值 mm | 46.30 / 47.16 | 28.60 / 21.35 | L20 最差点仍有厘米级偏差 |
+| 手—物体接触帧率 | 0% / 0% | 100% / 100% | 接触发生；不代表接触点正确或稳定抓握 |
+| 手—物体最大穿透 mm | 0 / 0 | 1.0009 / 1.0012 | 接近求解配置 1mm 容差，两者相近 |
+| warmup+s2 停滞/收缩次数 | 0 / 0 | 0 / 0 | QP 在这些帧内无结构失败 |
+| selfcol 日志最小代理距离 mm（后） | +4.27 / +6.19 | +4.07 / +2.47 | 仅代表配置的代理 link，不能代表全部保留碰撞对 |
+| 求解耗时（日志总量） | 0.6s / 0.5s | 0.7s / 0.6s | 单机小样本，不可外推训练吞吐 |
+| selfcol 窗口迭代 | 8 / 0 | 8 / 1 | L20 小样本触及本配置 `max_iters=8`，代理偏保守或目标冲突待核 |
+
+碗接触 L20 的各指平均指尖误差约：拇指 6.47、食指 **27.13**、中指 17.12、无名指 13.96、小指 22.92mm。物体接触 link 计数：`index_middle`、`index_distal`、`middle_distal` 各 20 帧，`thumb_distal` 2 帧；Wuji 左手主要为食指中节/末节各 20 帧。L20 的 `index_mcp_roll` 和 `pinky_mcp_roll` 在碗窗口均 20/20 帧接近限位，`ring_mcp_roll` 15/20、`pinky_mcp_pitch` 16/20；这与固定的左手 URDF 行程/关键点映射相关，不足以单独判定硬件无法完成动作。
+
+**重要碰撞漏检**：在两组 L20 输出的全部 90 个按第 18 节必须保留的 distal 相关 link 对上，用原始凸 mesh 的 `mj_geomDistance` 对每帧做小规模数值核查。苹果窗口最小距离 **+9.47mm**，无负距；碗窗口 `thumb_distal ↔ index_middle` 在 **18/20 帧**负距，最深 **−2.258mm**。该 pair 应按用户规则保留接触，不得被 exclude。当前 `robot.hand.selfcol_links` 只有每指 proximal/distal，**未包含 `index_middle`**，因此 `selfcol_phi_after_m≥0` 并不覆盖此处真实几何穿透。场景接触过滤本身没有忽略该 pair；问题在 solver 自碰撞代理与后处理的覆盖范围。未来需要使约束覆盖所有应保留的 distal–other pair，并避免非 distal 的过度约束，再对相同 20 帧复测。
+
+**P3 结论**：**接口/可运行性门通过**：完整数据链、物体注入、QP、mimic、后处理、结果/诊断写出均可执行；**接触质量门未通过**：有 18/20 帧的应保留 distal–middle 几何重叠，加上碗窗口 L20 平均指尖误差约为 Wuji 的 2.22 倍且多关节限位占用。下一项优先任务是在独立 L20 配置/求解器中建立与第 18 节一致的 pair-specific 自碰撞约束，并复测碗窗口；随后校准 tip site/point mapping 与手掌对齐，分析高食指误差和 MCP roll 限位占用。此结论只适用于上述两段 20 帧，**不能外推所有 GRAB 动作或实机抓取**。本轮不据数值断言视觉/真实抓握效果；仍需用户人工视觉检查。
+
+## 19. 末节非相邻碰撞约束与同窗口复测（后续更新）
+
+用户人工检查指出 `thumb_distal ↔ index_middle` 轻微穿插。`HandSpec.distal_collision_pairs()` 现按五指链生成 90 个末节到非直接相邻 link 的保留对；同指直接相邻的 `*_middle ↔ *_distal` 跳过。`solver/selfcol.py` 的 `ExactDistalClearance` 读取真实凸网格的 `mj_geomDistance`，对接近的保留对建立距离 Jacobian 约束；`solver/retargeter.py:build_mesh_sqp_program()` 将它和原胶囊代理约束一起送入 S2。滑窗后处理仅在实际穿透超过 0.1 mm 时启动，且若任何真实网格对恶化超过 1 µm 就回退。Wuji 配置未启用这项特性。
+
+同一 `s10_bowl_pass_1__00` 帧 `[70,90)`、20 帧、50 Hz 的无渲染复测：原 P3 的 `thumb_distal ↔ index_middle` 最深约 **2.258 mm**、18/20 帧；新增约束并将 L20 `selfcol.tol=0`、`penetration.tolerance=0.00055 m` 后，该对最深 **0.0185 mm**、7/20 帧。其余 89 对无负间距；手—物体最大穿透 **0.9671 mm**，未超过原 1 mm 验收尺度。指尖平均误差 **18.178 mm**（拇/食/中/无名/小指分别 7.00/27.11/18.84/13.96/23.98 mm）；S2 停滞 0/20，mimic 最大误差 0，关节限位越界 0。0.0185 mm 是数值残留，不能宣称严格零接触。诊断文件：`output/linkerhand_l20_poc/s10_bowl_pass_1__00_f70_90_linkerhand_l20_left_final_diagnostics.npz`。
+
+物体约束权衡经同窗口只读参数复测确认：默认物体容差 1 mm 时最大物体穿透 1.382 mm；0.8 mm 时 1.212 mm；0.6 mm 时 1.013 mm；0.55 mm 时 0.967 mm。完全关闭 hybrid 时 20/20 帧 S2 停滞、指尖均误差 28.95 mm，因此未采用。只收紧 `linkerhand_l20_left.json` 的物体容差，不改 Wuji 默认。针对性 `pytest`（joint coupling、selfcol、frame solver，含 `thumb_distal ↔ index_middle` 等保留对覆盖测试）5/5 通过。
+
+### 关键点映射与指尖位置数值校准
+
+当前映射：拇指 `keypoint_links=[2,3,4]`，其余四指 `[1,2,3]`，MCP/CMC surrogate 为 `link1`；五个 tip site 取各末节凸包远端顶点均值。这符合当前拓扑且 site 位于末节几何附近。对同 20 帧把 GRAB 指尖经输入 wrist pose 反变换，再投影到各末节局部坐标；目标点相对当前 tip site 的中位偏移约为：拇指 `(3.0,1.4,5.3)` mm、食指 `(2.9,25.2,-8.9)` mm、中指 `(-10.0,11.4,10.8)` mm、无名指 `(4.8,-12.9,-0.8)` mm、小指 `(0.8,-14.6,-19.7)` mm。后三个较大的侧向/纵向偏移不能作为 site 修正量直接写入 MJCF：那会将 site 移离真实末节几何，把运动学/形态误差伪装成标定。保留现有几何 site 与拓扑映射，将食指等高误差列为待做的实物触觉中心/指尖测量、掌坐标对齐和跨动作验证；仅凭一个碗片段无法唯一辨识 site 与关节映射。用户已表示 roll 限位可暂缓，本次不调整关节限位。
+
+### 论文能量项与 L20 优先级核对（2026-12-12）
+
+用户明确将手—物交互保真置于骨架方向拟合之前，接受本窗口 0.967 mm 的最大穿透。代码中的对应关系如下：`E_bone` 在 warmup 由 `qp.py:build_bone_dir_cost()` 形成，S2 中作为 `pose_prior.bone_dir_weight=0.1` 的弱先验；`E_im` 在 `MeshSqpProgram.build_task()` 经 `build_laplacian_cost()` 形成，默认 `mesh.laplacian_weight=500`；`E_reg` 是 `build_temporal_smoothness_cost()`，默认权重 2.5；distance-aware weights 在 `retargeter.py:build_laplacian_topology()` 调用 `laplacian.py:calculate_laplacian_matrix()`，默认 `mode=exp, exp_decay_k=30`。因此四项已经存在，L20 继承的 S2 设置也已将交互项作为主要目标。不同项的残差和单位不同，**不能仅比较 500 与 0.1 的数值**来证明真实损失贡献；应增设逐帧分项能量和手—物相对几何误差诊断后再调权重。
+
+关键概念修正：`E_bone` 是骨段**方向**余弦误差，指尖位置误差只能作整体运动学指标，不能直接当成 `E_bone`。distance-aware weights 根据源点距离衰减图边的影响，**不保证无穿透**；穿透由 `build_penetration_constraints()` 的几何不等式、hybrid slack 和独立碰撞指标控制。当前 0.967 mm 只是这个 20 帧碗片段的测量值，不能作为其他动作的自动保证。按用户的优先级，本轮保持 L20 `E_im`、`E_bone` 和距离权重不变，保留已验证的 0.55 mm 物体约束容差；下一轮调权重须同时报告交互网格残差、接触对/距离、最大穿透、自碰撞、指尖误差和停滞次数，防止只改善单一指标。
+
+## 20. 跨 GRAB 动作的短片段复测（2026-12-12）
+
+在当前 L20 左手配置上选取四种不同物体/动作。选择方法：对含左手的候选 GRAB clip，按左手五个指尖到物体中心的 20 帧平均最短距离筛选接触较近窗口；此距离只是窗口筛选指标，并非真实表面接触判断。每段仅取 20 帧、原始 50 Hz，无渲染、无训练；使用同一 `selfcol.tol=0`、`penetration.tolerance=0.00055 m` 配置。
+
+| Clip / 帧区间 | 指尖均误差 | 手—物体最大穿透 | 90 个保留末节对最小间距 | S2 停滞 | 限位越界 |
+|---|---:|---:|---:|---:|---:|
+| `s1_cubemedium_lift__00` `[460,480)` | 18.73 mm | 0.921 mm | +9.02 mm | 0/20 | 0 |
+| `s6_cubesmall_lift__00` `[320,340)` | 20.22 mm | 0.666 mm | +11.98 mm | 0/20 | 0 |
+| `s10_phone_lift__00` `[470,490)` | 18.55 mm | 0.826 mm | +9.35 mm | 0/20 | 0 |
+| `s10_cup_drink_2__00` `[260,280)` | 15.19 mm | 0.679 mm | +10.16 mm | 0/20 | 0 |
+
+四段的 mimic 最大误差均为 0，保留末节对负间距帧数均为 0。逐帧 `link_object_contact` 的窗口比例均为 100%，但 `materialize.py:FloatingSceneFK` 给物体 geom 设置了 **2 mm contact margin**，该 mask 只表示 MuJoCo 接触候选，并不能证明真实抓握、受力闭合或任务成功。四段中 `index_mcp_roll` 在 1% 限位带内分别为 20/20、20/20、19/20、20/20 帧；`pinky_mcp_roll` 同样频繁贴限，符合此前待处理的拓扑/映射风险。当前仅能判断这四个短窗口的数值穿透均低于用户接受的碗窗口 0.967 mm；不代表整个 clip 都满足，也不能由接触标记推断交互成功。尚缺逐帧 `E_im` 残差、相对接触几何和实物触觉/视觉验证。
+
+复现（在项目根目录，使用已有 `toporetarget` Conda Python；所有缓存与输出留在工作区内；运行超过预期时请放入 tmux）：
+
+```bash
+cd /home/chenyc/codes/toporetarget
+export PYTHONPATH="$PWD" XDG_CACHE_HOME="$PWD/.cache" TMPDIR="$PWD" PYTHONDONTWRITEBYTECODE=1
+PY=/home/chenyc/.conda/envs/toporetarget/bin/python
+$PY reports/run_linkerhand_l20_poc.py --clip s1_cubemedium_lift__00 --start 460 --frames 20 --robot linkerhand_l20_left --tag _multi
+$PY reports/run_linkerhand_l20_poc.py --clip s6_cubesmall_lift__00 --start 320 --frames 20 --robot linkerhand_l20_left --tag _multi
+$PY reports/run_linkerhand_l20_poc.py --clip s10_phone_lift__00 --start 470 --frames 20 --robot linkerhand_l20_left --tag _multi
+$PY reports/run_linkerhand_l20_poc.py --clip s10_cup_drink_2__00 --start 260 --frames 20 --robot linkerhand_l20_left --tag _multi
+$PY reports/analyze_linkerhand_l20_poc.py --tag _multi --output output/linkerhand_l20_poc/multiclip_metrics.json
+```
+
+用户人工视觉检查可运行以下命令（本轮仅用 `--dry-run` 验证四个结果可加载，未打开 viewer）：
+
+```bash
+$PY -m toporetarget view --viewer mujoco --data data/grab --result \
+  output/linkerhand_l20_poc/s1_cubemedium_lift__00_f460_480_linkerhand_l20_left_multi.npz \
+  output/linkerhand_l20_poc/s6_cubesmall_lift__00_f320_340_linkerhand_l20_left_multi.npz \
+  output/linkerhand_l20_poc/s10_phone_lift__00_f470_490_linkerhand_l20_left_multi.npz \
+  output/linkerhand_l20_poc/s10_cup_drink_2__00_f260_280_linkerhand_l20_left_multi.npz
+```
+
+统计文件：`output/linkerhand_l20_poc/multiclip_metrics.json`；每段另有 `*_multi.npz` 和 `*_multi_diagnostics.npz` 可供用户人工检查。`reports/analyze_linkerhand_l20_poc.py` 现从 `HandSpec` 生成的实际 90 对读取 MuJoCo 网格距离，并支持 `--tag` 只分析本组输出。原始 GRAB、URDF 和 Mesh 均未修改。
+
+## 21. 用户视觉反馈后的接触与指尖复核（2026-12-12）
+
+用户在 viser 中观察到小方块 lift、杯子 drink 有明显手—物脱离，提示上一节的 `link_object_contact` 100% 不能作抓握成功证据。`viewer.py:load_hand_result()` 从诊断侧车读取 `mediapipe_landmarks_w` 作为 `landmarks_w`；viser `scene.add_point_cloud("/world/source/.../keypoints")` 将其绘为蓝色。因此**蓝点是原始 GRAB/MANO 源手关键点，不是 L20 求解后的关键点**。蓝点与 L20 指尖间距反映源手与机器人之间的实际关键点误差。
+
+使用同一四段 20 帧原样运行 `wujihand2_left`，与 L20 原设置相比，五指平均指尖误差如下：
+
+Wuji 使用自身默认配置（含 1 mm 物体穿透容差），L20 使用独立配置；此表用于量级参照，不是仅改变机器人几何的受控消融。
+
+| 窗口 | Wuji 左手 | L20 原设置 | L20 当前候选 |
+|---|---:|---:|---:|
+| 中方块 lift | 8.80 mm | 18.73 mm | 17.03 mm |
+| 小方块 lift | 10.24 mm | 20.22 mm | 18.61 mm |
+| 手机 lift | 9.60 mm | 18.55 mm | 14.05 mm |
+| 杯子 drink | 6.52 mm | 15.19 mm | 13.18 mm |
+| 碗 pass `[70,90)` | 旧对照见第 18 节 | 18.18 mm | 16.37 mm |
+
+只将 S2 `pose_prior.bone_dir_weight` 从 0.1 降到 0，四段误差分别变为 19.13、20.75、18.79、15.29 mm；除杯子外均变差，故**不降低 `E_bone`**。只将 L20 胶囊代理 `selfcol.margin` 从 1 mm 降到 0，四段变为 16.91、18.62、13.94、13.10 mm，表明膨胀的胶囊代理确实过于保守。单独去掉膨胀在碗窗口使物体最大穿透升到 1.160 mm。经同窗口检查，将 L20 `penetration.tolerance` 收紧至 0.25 mm，并为 90 个真实凸网格距离约束设置 0.1 mm 的**数值目标间距**后，碗窗口最大物体穿透 0.960 mm、末节对最小间距 **+0.033 mm**、指尖误差 16.37 mm、S2 停滞 0。四个其他窗口的最大物体穿透分别 0.561、0.376、0.461、0.360 mm，末节对最小间距分别 +9.554、+13.180、+7.213、+9.626 mm，均无停滞或 mimic/限位越界。L20 JSON 现采用该候选值；Wuji JSON 与其默认求解权重未变。`selfcol.exact_clearance_m` 是补偿 SQP 有限收敛误差的几何间距目标，不代表硬件安全间距。
+
+为核查真正的指尖接触，新增 `reports/analyze_fingertip_object_gap.py`：从保存的 scene qpos 计算**机器人 tip site 到物体碰撞几何的有符号距离**，并用同一物体几何计算源手蓝色指尖点的距离；另统计 distal 碰撞网格到物体的距离。判定近接触的阈值为 2 mm，不使用带 margin 的 MuJoCo contact mask。主要源指尖和求解后 site 的窗口中位距离如下：
+
+| 窗口 / 主要源指尖 | 源蓝点→物体 | Wuji tip site→物体 | L20 原设置→物体 | L20 当前候选→物体 |
+|---|---:|---:|---:|---:|
+| 中方块 / 食指 | −6.3 mm | +3.0 mm | +1.3 mm | +1.8 mm |
+| 小方块 / 拇指 | +2.8 mm | +0.9 mm | +1.3 mm | +1.2 mm |
+| 手机 / 拇指 | −2.7 mm | +1.2 mm | +1.1 mm | +1.3 mm |
+| 杯子 / 食指 | −1.7 mm | +2.9 mm | **+6.6 mm** | **+4.6 mm** |
+| 碗 / 食指 | +0.5 mm | 待测 | +6.1 mm | **+5.8 mm** |
+
+负源距离说明源关键点位于所用凸碰撞几何内部；绝对值不能解释为软组织压缩量。**杯子和碗的 L20 tip site 仍未贴到物体，当前候选不满足用户的视觉接触质量目标。** distal 凸网格可能接触物体，但 tip site 与网格接触区相距数毫米，因此“有末节几何接触”与“指尖接触”不能混同。局部接触 witness 复核：碗的食指凸网格接触点中位 `(-17.0,2.5,22.2)` mm，而现有 site `(-15.4,0.1,22.8)` mm；杯子的接触点约 `(-7.2,-5.1,18.2)` mm。同一个固定 site 无法同时对齐两种接触区域，不能凭单个 clip 直接移动 site。下一阶段应明确指腹接触面/触觉中心，再在源指尖确实靠近物体时增加显式的 tip-to-object 近接触目标，并以跨物体指尖表面距离和 E_im 残差验收。
+
+复现命令（项目根目录；长时间运行建议 tmux；目前 L20 JSON 即候选参数）：
+
+```bash
+export PYTHONPATH="$PWD" XDG_CACHE_HOME="$PWD/.cache" TMPDIR="$PWD" PYTHONDONTWRITEBYTECODE=1
+PY=/home/chenyc/.conda/envs/toporetarget/bin/python
+$PY reports/run_linkerhand_l20_poc.py --clip s10_cup_drink_2__00 --start 260 --frames 20 --robot both --tag _current
+$PY reports/analyze_fingertip_object_gap.py output/linkerhand_l20_poc/*_current.npz --output output/linkerhand_l20_poc/current_gap.json
+$PY -m toporetarget view --viewer viser --data data/grab --result output/linkerhand_l20_poc/*_candidate.npz
+```
+
+复现四段 Wuji 对照时，逐条使用第 20 节的 `--clip`、`--start`、`--frames 20` 参数，将 `--robot` 改为 `wujihand2_left`、`--tag` 改为 `_wuji_compare`；L20 当前默认配置对应 `--robot linkerhand_l20_left --tag _candidate`。交互几何审计可对两组结果一起执行：
+
+```bash
+$PY reports/analyze_fingertip_object_gap.py \
+  output/linkerhand_l20_poc/*_candidate.npz \
+  output/linkerhand_l20_poc/*_wuji_compare.npz \
+  --output output/linkerhand_l20_poc/fingertip_object_gap_compare.json
+```
+
+本轮四段 Wuji 结果后缀为 `_wuji_compare`；L20 候选结果后缀为 `_candidate`。上面的 viser 命令供用户人工检查；本轮只用 `--dry-run` 确认五个候选结果可加载，未打开 viewer。几何距离均基于凸碰撞网格，视觉网格与碰撞网格的表面差异也可能影响肉眼判断。若今后使用 MuJoCo viewer，可按用户偏好将 headlight ambient 设为 `[1,1,1]`；本轮未改渲染设置。针对性 pytest 6/6 通过。`git diff --check` 通过；Wuji-MJLab 仓库无改动，TopoRetarget 有本轮及前轮尚未提交的改动，未提交 checkpoint/MANO/GRAB/Mesh。以上结论只适用于五个短窗口，不代表完整序列成功。
+
+## 22. 显式源指尖近接触目标与指腹接触区复核（2026-12-12，后续更新）
+
+用户在 viser 复核后指出 Wuji 左手也有浮空，要求建立源指尖近接触时的显式指尖—物体目标。静态代码核对：`wujihand2_left.json`、`wujihand2_right.json` 都没有 `hand_solver` 覆盖块，均继承 `defaults.json` 的同一组求解权重；不能据此认定权重专为右手配置。左/右机器人模型、腕对齐和源手轨迹仍有差异，不能仅用权重排除其他左手特有问题。
+
+同一碗 `[70,90)` 旧 Wuji 左手结果的食指 tip site 到物体碰撞表面中位距离为 **8.92 mm**（20 帧均不在 2 mm 内），也印证用户看到的左手浮空并非 L20 独有；该 Wuji 末节碰撞 witness 到碗视觉网格顶点中位约 1.14 mm，与 L20 末节的 22.86 mm 位置不同，说明两者的脱离原因不能简单合并为同一个权重问题。
+
+已新增可配置 `tip_contact` S2 目标，默认关闭、仅在 L20 左手 JSON 中启用。`model.py:MuJoCoFloatingHandModel` 在求解模型内加入不参与物理接触的五个源指尖 mocap 探针；每帧用 `mj_geomDistance` 测源指尖到物体碰撞表面的有符号距离。只有源指尖距离在 `[-10,+5] mm` 内才激活对应指尖。S2 新增权重 `10000` 的机器人 tip site 最近物体表面距离目标，期望距离 `+1 mm`；采用当前机器人 site 的最近表面与距离 Jacobian，避免固定追逐源手在物体上的 witness 点而跨越物体。现有 `E_im`、`E_bone`、平滑、手—物穿透和末节自碰撞约束仍保留。此项是接触吸引的**软目标**，不能替代硬件抓取稳定性验证。
+
+最初用固定源 witness 的目标在杯子上缩小间距，但把碗窗口最大手—物穿透推到约 1.5–3 mm；完全硬化物体约束又导致 S2 20/20 帧停滞，因此两者均未采用。进一步按物体原始视觉网格的顶点近邻审计：碗窗口食指 distal 的物体碰撞 witness 距视觉表面顶点中位 **22.86 mm**，杯子仅 **1.00 mm**。该碗凸碰撞侧车在当前接触区形成明显的“幽灵表面”；基于它吸引 tip 会把手带向错误位置。新增两层保守门槛：当前碰撞 witness 距视觉网格顶点不超过 **3 mm**；对一个物体的碰撞网格表面作固定种子面积采样，视觉顶点距离的 p95 不超过 **6 mm**。碗为 **8.03 mm**，自动不施加指尖接触目标；杯子 **4.31 mm**、手机 **3.41 mm**，可施加。这个顶点近邻检验是表面保真度的近似指标，不能代替精确三角面距离或实物测量。
+
+同一五段 20 帧、50 Hz 的最终 L20 配置（`tip_contact.enabled=true`）与启用前候选结果比较：
+
+| Clip | 启用前指尖均误差 | 启用后指尖均误差 | 启用后物体最大穿透 | 保留末节对最小间距 | 主要源接触指尖 tip site→碰撞表面中位距离（前→后） |
+|---|---:|---:|---:|---:|---:|
+| 碗 pass `[70,90)` | 16.37 mm | 16.37 mm | 0.960 mm | +0.033 mm | 食指 5.79→5.79 mm（门槛禁用） |
+| 杯子 drink `[260,280)` | 13.18 mm | 12.75 mm | 0.533 mm | +9.599 mm | 食指 4.57→2.65 mm |
+| 手机 lift `[470,490)` | 14.05 mm | 13.29 mm | 0.86 mm | +7.243 mm | 拇指 1.34→1.30 mm |
+| 中方块 lift `[460,480)` | 17.03 mm | 17.25 mm | 0.65 mm | +9.578 mm | 食指 1.85→1.77 mm |
+| 小方块 lift `[320,340)` | 18.61 mm | 18.66 mm | 0.27 mm | +13.186 mm | 拇指 1.25→1.03 mm |
+
+五段 S2 停滞均为 0；mimic 与关节限位无越界。这里的表面距离基于物体**碰撞几何**；用户仍需在 viser 结合原始视觉网格判断任务可行性，尤其杯子 2.65 mm 仍有可见脱离风险。中/小方块的整体指尖均误差略变差，说明接触优先级与全手骨架拟合存在实际权衡。碗窗口接触改善的前置条件是修正或替换其不准确的碰撞侧车；不能靠调 `E_bone` 或继续提高接触目标权重解决。
+
+指腹区域复核：当前 `index_tip` site 局部坐标约 `(-15.36,0.05,22.81) mm`。碗的食指 distal 碰撞 witness 局部中位 `(-17.04,2.48,22.19) mm`，杯子启用目标后的中位约 `(-9.58,-4.63,20.05) mm`；不同物体接触在末节表面不同区域，固定单点 site 无法同时代表整片指腹。**未移动 site、URDF 或 Mesh**。下一步若需进一步改善应在允许的工作区内建立多点指腹接触代理或实物触觉中心标定，再针对杯子、碗的视觉表面间距和力闭合验收。
+
+可复现（项目根目录；长任务用 tmux，输出与缓存留在工作区）：
+
+```bash
+export PYTHONPATH="$PWD" XDG_CACHE_HOME="$PWD/.cache" TMPDIR="$PWD" PYTHONDONTWRITEBYTECODE=1
+PY=/home/chenyc/.conda/envs/toporetarget/bin/python
+$PY reports/run_linkerhand_l20_poc.py --clip s10_cup_drink_2__00 --start 260 --frames 20 --robot linkerhand_l20_left --tag _tipgate
+$PY reports/run_linkerhand_l20_poc.py --clip s10_bowl_pass_1__00 --start 70 --frames 20 --robot linkerhand_l20_left --tag _tipgate
+$PY reports/analyze_fingertip_object_gap.py output/linkerhand_l20_poc/*_tipgate.npz --output output/linkerhand_l20_poc/tipgate_gap.json
+$PY -m toporetarget view --viewer viser --data data/grab --result output/linkerhand_l20_poc/*_tipgate.npz
+```
+
+`reports/analyze_fingertip_object_gap.py` 现在同时输出机器人 tip site、源指尖、distal 碰撞网格与物体的距离、末节局部接触 witness，以及物体碰撞 witness 到视觉顶点的距离。五段对应 `_tipgate` 结果在 `output/linkerhand_l20_poc/`；本轮只做数值和 viewer `--dry-run` 加载检查，不进行视觉判断。针对性测试 7/7 通过；本节为增量更新，前面章节中 0.55 mm/0.25 mm 及 tip_contact 关闭的结果均是历史阶段值。
+
+完整 `tests/` 复测为 **27 通过、1 失败**。唯一失败仍是先前已记录的 Wuji 右手 golden 比对：最大 qpos 偏差 `5.183e-4 rad`，阈值 `1e-4 rad`；本轮未见新增失败，也未改 golden 文件。项目和报告改动尚未提交，Wuji-MJLab 工作区状态为空。
+
+## 23. 多指近接触与替换杯子片段（2026-12-12，最新配置）
+
+用户指出 `cup_drink` 源蓝点本身未形成预期握持，且两个方块窗口的中指相对蓝点/物体偏远。此处优先用逐帧几何核查，不把蓝点的 viser 点云视觉大小当真实接触。原五段 20 帧中，小方块源手中指指尖到方块碰撞表面中位 **8.62 mm**（范围 7.89–9.60 mm），中方块 **6.51 mm**（5.51–11.40 mm）；原 5 mm 启用门槛使中指大多不参与显式目标。L20 中指对应间距分别 **13.06 mm、19.89 mm**。四方块无独立碰撞侧车，使用其物体网格作 MuJoCo 凸几何；这些数值与用户视觉判断不完全等价，但明确表明原门槛排除了近物中指。
+
+新策略只针对 L20 左手：`tip_contact.source_distance_m` 由 5 mm 扩至 **10 mm**；对源指尖在 1–10 mm 的情况，机器人 tip site 的目标间距保留源指尖原间距；对源指尖已在表面或内部的情况，仍以 **+1 mm** 为目标。`qp.py:build_tip_contact_cost()` 现在依据每指源距离构造该残差。这样不把仍有 8 mm 间距的源中指错误地强拉到物体表面。Wuji 配置与权重保持不变。相比前一节的 5 mm 版本，同一窗口结果：
+
+| 窗口 | L20 中指 site→物体中位距离 | 中指位置均误差 | 全手指尖均误差 | 最大物体穿透 |
+|---|---:|---:|---:|---:|
+| 小方块 `[320,340)`，旧门槛 | 13.06 mm | 6.0 mm | 18.66 mm | 0.27 mm |
+| 小方块 `[320,340)`，新门槛 | **9.0 mm** | **3.9 mm** | **17.76 mm** | 0.00 mm |
+| 中方块 `[460,480)`，旧门槛 | 19.89 mm | 13.5 mm | 17.25 mm | 0.65 mm |
+| 中方块 `[460,480)`，新门槛 | **8.1 mm** | **5.0 mm** | **15.66 mm** | 0.74 mm |
+
+两段仍非中指真实接触（距离均超过 2 mm），但中指与源目标的偏差显著减小。中方块的食指均误差约 8.7→9.6 mm，说明存在手指间权衡；小指仍有较大残差，不能据此声称全手形态已匹配。碗窗口因物体碰撞表面质量门槛未激活目标，维持 16.37 mm 指尖均误差、0.96 mm 最大物体穿透与 +0.033 mm 最小末节对间距。其余五段最深物体穿透均不超过 0.77 mm；六段均无 S2 停滞、mimic 或关节限位越界，90 个保留末节对间距均为正。
+
+替换杯子作为多指接触评估片段：`s5_cubelarge_inspect_1__00` 左手 `[90,110)`。选取依据是源左手蓝点到大方块视觉网格顶点的中位距离：拇/食/中/无名/小指约 **1.9/0.9/12.4/5.7/3.1 mm**，比杯子窗口更适合核对多指近物；选取过程未以 L20 求解结果筛选。该窗口的已保存几何审计以凸碰撞模型得到源中位距离约 **1.9/−0.3/12.4/5.6/2.9 mm**。Wuji 左手全手指尖均误差 **8.80 mm**；L20 5 mm 版本 **14.80 mm**，10 mm 版本 **14.60 mm**。L20 无名指 site→物体中位距离 **9.8→6.3 mm**，小指 **11.9→10.2 mm**；食指约 1.1→1.0 mm。Wuji 左手虽然全手指尖误差更低，其拇指、无名指 tip site 到物体表面中位仍约 7.8、12.2 mm，说明仅用全手指尖位置误差仍不足以评价多指交互。当前 L20 新版本物体最大穿透 0.51 mm、末节对最小间距 +9.05 mm、S2 停滞 0。
+
+`linkerhand_l20_left.json` 现采用 10 mm 门槛和源间距保留目标。复现（项目根目录，已有 Conda Python；运行与缓存均在工作区）：
+
+```bash
+export PYTHONPATH="$PWD" XDG_CACHE_HOME="$PWD/.cache" TMPDIR="$PWD" PYTHONDONTWRITEBYTECODE=1
+PY=/home/chenyc/.conda/envs/toporetarget/bin/python
+$PY reports/run_linkerhand_l20_poc.py --clip s6_cubesmall_lift__00 --start 320 --frames 20 --robot linkerhand_l20_left --tag _near10
+$PY reports/run_linkerhand_l20_poc.py --clip s1_cubemedium_lift__00 --start 460 --frames 20 --robot linkerhand_l20_left --tag _near10
+$PY reports/run_linkerhand_l20_poc.py --clip s5_cubelarge_inspect_1__00 --start 90 --frames 20 --robot both --tag _near10
+$PY reports/analyze_fingertip_object_gap.py output/linkerhand_l20_poc/*_near10.npz --output output/linkerhand_l20_poc/near10_gap.json
+$PY -m toporetarget view --viewer viser --data data/grab --result output/linkerhand_l20_poc/*_near10.npz
+```
+
+注意：已有 Wuji 大方块对照输出后缀 `_wuji`，上述 `--robot both` 会另写一份同窗口 Wuji `_near10` 输出；Wuji 的 `tip_contact` 默认关闭，`--tag` 仅决定文件名。数值结果已经保存，未打开 viewer。针对性测试 **8/8 通过**；完整测试 **28 通过、1 项既有 Wuji golden 偏差失败**，与上一节同一偏差 `5.183e-4 rad`。
+
+测试补充：已安装 pytest 的环境中运行针对性与相关回归为 4/4 通过；完整测试 24/25 通过，唯一 Wuji golden 比对差 `5.183e-4rad`、阈值 `1e-4rad`，详见第 20 节。PoC 之后未修改求解器核心或原 URDF/Mesh。Git 终检见本轮最终执行记录。
+
+### P3 文件与 Git 终检
+
+`linkerhand` 分支最新提交 `f330917`（P2 求解配置和精确 mimic 映射），满足用户要求的“先提交当前版本，再做 P3”。P3 之后仅报告被修改、两个 `reports/` PoC 脚本为新增未跟踪文件；`output/linkerhand_l20_poc/` 下数值结果和日志受现有忽略规则保护。起初就存在、未入库的 `linkerhand_l20/left/meshes/` 与 `linkerhand_l20/right/` 保持未跟踪，未修改/提交大文件。Wuji-MJLab Git status 为空。P3 的脚本和报告更新尚未提交，等待审阅。
+## 24. GRAB 原始手指表面接触审计（2026-12-12）
+
+**结论（已确认）：现有 `tip_contact` 的触发依据与接触区域不匹配。** `retargeter.py:setup_frame_points()` 只检查 21 关键点里的五个指尖；`qp.py:build_tip_contact_cost()` 再把机器人 tip site 到物体的目标距离设为 `max(1 mm, 源指尖距离)`。当 MANO 中指末节表面接近方块而指尖关键点仍离方块约 7–9 mm 时，中指不会被要求贴近表面。canonical `motions/*.npz` 只保留关键点，没有逐指接触标签；导入阶段 `import_hoi.py:hand_points()` 曾重建 778 顶点，但仅用于整手接触片段提取。
+
+新增只读审计脚本 `reports/audit_grab_finger_contact.py`。它从原始 GRAB 录制重建左手 MANO 顶点，以 MANO skinning 最大权重把非掌部顶点归到五指，在物体局部坐标查询原始物体接触网格的 50,000 个固定表面采样与原始顶点。canonical 50 Hz 时间映射到最近的 120 Hz 原帧，最大时间量化误差约 4.2 ms；网格采样距离是表面距离的近似上界，**不是**有符号穿透深度。原始 GRAB 和 MANO 缓存没有修改。
+
+| 窗口（20 帧） | MANO 拇指 ≤2/≤5 mm | MANO 食指 ≤2/≤5 mm | MANO 中指 ≤2/≤5 mm | L20 中指末节 ≤5 mm | 中指末节间距中位数 |
+|---|---:|---:|---:|---:|---:|
+| `s6_cubesmall_lift__00 [320,340)` | 20/20 | 0/0（最短 18.73 mm） | 0/16（4.12–5.55 mm） | 8/20 | 5.27 mm |
+| `s1_cubemedium_lift__00 [460,480)` | 0/15 | 20/20 | 0/11（3.82–9.56 mm） | 1/20 | 6.15 mm |
+
+两个窗口中，中指距离物体最近的 MANO 顶点均由中指远节骨骼（MANO joint 6）主导。故“中指指腹/远节近接触”是有数据依据的；但在所测原始网格上没有任何一帧进入 **2 mm**，不能把这 40 帧称为已证实的中指物理接触。小方块场景原始食指明显不参与，原始拇指贴近、中指约 4–5 mm；仅复制原始间距也不能保证 L20 形成力闭合。视觉上的贴合与源网格的 4–5 mm 数值差异需要人工核对原始网格、MANO 拟合与物体姿态。
+
+**后续求解建议（待验证）：** 逐帧从 MANO 指腹/远节表面生成五指接触意图，而非只看指尖关键点。对持续多帧进入约 5 mm 且其它对指已贴近物体的中指，允许“抓取闭合”模式把 L20 **末节碰撞表面或标定指腹**目标压到约 +0.5–1 mm；其余手指继续追踪源间距。目标须使用实际碰撞/指腹 witness 的 Jacobian，不能直接把 tip site 强拉到表面（tip site 与指腹不重合，可能造成穿透）。保留手—物穿透上限、自碰撞非负间距和 16 变量 mimic 耦合，并逐帧报告源接触意图保留率、L20 中指间距、其它手指变化以及最深穿透。由于原始中指并未达到严格接触阈值，此闭合目标属于**为任务成功加入的抓取先验**，需要在配置中显式区分于原始接触复现。
+
+复现只读审计：
+
+```bash
+cd /home/chenyc/codes/toporetarget
+PYTHONDONTWRITEBYTECODE=1 XDG_CACHE_HOME=$PWD/.cache TMPDIR=$PWD /home/chenyc/.conda/envs/toporetarget/bin/python reports/audit_grab_finger_contact.py s6_cubesmall_lift__00 320
+PYTHONDONTWRITEBYTECODE=1 XDG_CACHE_HOME=$PWD/.cache TMPDIR=$PWD /home/chenyc/.conda/envs/toporetarget/bin/python reports/audit_grab_finger_contact.py s1_cubemedium_lift__00 460
+```
+
+## 25. 中指源表面近接触目标：同窗口无渲染对照（2026-12-12）
+
+**实验范围：** 对第 24 节同一批两个 20 帧窗口，在 L20 左手 PoC 中读取原始 MANO 逐指表面距离。仅当中指远节相关表面距物体 ≤6 mm、且源拇指或食指距物体 ≤2 mm 时，把中指当前 S2 `tip_contact` 目标改为 +1 mm；其余手指的目标和权重保持原配置。小方块 20/20 帧激活，中方块 17/20 帧激活。此目标是**实验性闭合先验**，不是原始数据中已证实的中指物理接触。代码通过 `retarget_hand(..., source_surface_targets=...)` 显式传入，默认调用与 Wuji 均不变；PoC 开关在 `reports/run_linkerhand_l20_poc.py`。
+
+| 窗口 / 指标 | 原配置 `_near10` | 近接触闭合 `_surfaceclose` |
+|---|---:|---:|
+| 小方块：L20 中指末节距物体中位数 | 5.272 mm | **0.055 mm** |
+| 小方块：中指末节 ≤2 / ≤5 mm | 0 / 8 帧 | **17 / 20 帧** |
+| 小方块：拇指末节 ≤2 / ≤5 mm | 18 / 20 帧 | 16 / 20 帧 |
+| 小方块：拇指距离中位变化 / 最大增幅 | — | +0.026 / +0.035 mm |
+| 小方块：最深手物穿透 | 0 mm（最小间距 +0.287 mm） | 0.252 mm |
+| 中方块：L20 中指末节距物体中位数 | 6.152 mm | **1.313 mm** |
+| 中方块：中指末节 ≤2 / ≤5 mm | 0 / 1 帧 | **15 / 17 帧** |
+| 中方块：食指末节 ≤2 / ≤5 mm | 20 / 20 帧 | 20 / 20 帧 |
+| 中方块：食指距离中位变化 / 最大增幅 | — | −0.005 / +0.003 mm |
+| 中方块：最深手物穿透 | 0.744 mm | 0.744 mm |
+
+两段实验日志中的末节自碰撞均为 0 mm 最大穿透，清理阶段均无需调整。小方块拇指 `≤2 mm` 帧数减少 2 帧，但每帧距离最大只增加 **0.035 mm**，是阈值边界跨越；其全部 20 帧仍在 5 mm 内。中方块食指 20/20 帧保留在 2 mm 内。L20 中指贴近物体的数值目标因此在这两个窗口中得到明显改善，其他主要接触的几何间距没有实质恶化。小方块出现 0.252 mm 穿透；它处于当前容差量级，但不能据此断言力闭合或真实硬件抓取成功。更保守的 +2 mm 目标使小方块中指中位间距变为 0.714 mm、中方块变为 2.188 mm，拇指 `≤2 mm` 帧数仍为 16；没有明显优势。
+
+**限制及下一步：** 当前 QP 吸引的是机器人 tip site，评价的是末节碰撞网格；小方块 tip site 中位数为 2.058 mm，末节表面为 0.055 mm，说明两者不同位。此 PoC 仅证明“源远节近接触触发的中指闭合”可改善两段数值间距，尚未建立稳定的指腹接触区或力闭合。下一轮应把目标直接写在 L20 标定指腹/末节碰撞 witness 上，核对接触法向及可用关节力矩，并扩大到更多含中指接触的 clip；需要用户人工视觉检查指腹方向。此处不把实验开关写进 L20 默认 JSON。
+
+复现命令（输出到 `output/linkerhand_l20_poc/`，无渲染）：
+
+```bash
+cd /home/chenyc/codes/toporetarget
+export PYTHONDONTWRITEBYTECODE=1 XDG_CACHE_HOME=$PWD/.cache TMPDIR=$PWD
+/home/chenyc/.conda/envs/toporetarget/bin/python reports/run_linkerhand_l20_poc.py --clip s6_cubesmall_lift__00 --start 320 --frames 20 --robot linkerhand_l20_left --tag _surfaceclose --mano-middle-close
+/home/chenyc/.conda/envs/toporetarget/bin/python reports/run_linkerhand_l20_poc.py --clip s1_cubemedium_lift__00 --start 460 --frames 20 --robot linkerhand_l20_left --tag _surfaceclose --mano-middle-close
+```
+
+针对性 `tests/test_tip_contact.py tests/test_retarget_smoke.py`：**4/4 通过**。原始 GRAB、MANO 缓存、URDF、Mesh 均未修改；本实验没有训练。较长的重定向命令在 tmux 中运行，数值分析未打开任何画面。
+
+## 26. L20 映射关键点可视化工具（2026-12-12）
+
+新增 `reports/view_l20_keypoints.py`，在现有 viser 结果场景里同时显示原始 MANO 蓝色 21 点，以及求解器实际使用的 L20 21 个对应点：绿色为 `hand_base_link` body 原点，黄色为 15 个手指 body 原点，洋红色为五个 `*_tip` site。每个 L20 点附有 MediaPipe 序号和 body/site 名称；GUI 可分别切换源关键点、L20 点和标签。L20 的 `point_mapping` 在本配置为 `link1` 且 MCP 表面偏移为零，因此这些 body/site 坐标与 `PointMapper` 的实际位置一致。标记点并非 mesh 几何中心；五个 tip site 也尚未标定为触觉指腹中心。
+
+脚本支持 `--dry-run --frame N` 输出全部 21 点的世界坐标而不启动 viser。已对小方块 `_surfaceclose` 结果进行此数值加载检查，并在 tmux 中完成 5 秒 viser 启动冒烟检查；未打开或观看画面。用户可用下列命令自行观察拇指 tip site、拇指末节网格及物体表面的关系：
+
+后续按用户要求，同一脚本又加入**原始 MANO 左手 778 顶点网格**的半透明青色叠层，可在 GUI 中单独开关。脚本读取原始 GRAB 拟合参数，对原始 120 Hz MANO 顶点执行与 canonical 21 点相同的 50 Hz 线性重采样、坐标旋转和初始物体 XY 平移；逐帧网格对应蓝点。小方块与中方块两个窗口的重建 MANO 关键点相对已保存蓝点最大差均约 **0.0001 mm**，说明时间和坐标变换对齐。增加 MANO 网格后的 viser 启动亦通过 tmux 中的 5 秒冒烟检查，未查看画面。
+
+```bash
+cd /home/chenyc/codes/toporetarget
+PYTHONDONTWRITEBYTECODE=1 XDG_CACHE_HOME=$PWD/.cache TMPDIR=$PWD /home/chenyc/.conda/envs/toporetarget/bin/python reports/view_l20_keypoints.py --result output/linkerhand_l20_poc/s6_cubesmall_lift__00_f320_340_linkerhand_l20_left_surfaceclose.npz --port 8080
+```
+
+## 27. 人工视觉复核后重设接触评估基准（2026-12-12）
+
+用户在同时显示原始 MANO 网格、蓝色关键点、L20 网格及映射点后给出以下**人工视觉检查结论**，优先于之前基于稀疏点距离作出的接触推断：`cubesmall_lift` 的源 MANO 本身未正常接触，`cup_drink` 的源拇指不接触，二者停止用于接触保留验收；`cubemedium_lift` 前半段仅食指接触，中指不接触，不能强制中指闭合；`phone_lift` 是拇指+食指接触的可用对照；`bowl_pass` 的 MANO 拇指在碗内、食指在碗外，但 L20 食指进入碗内、中指在碗外；`cubelarge_inspect` 的源四指在物体上，L20 小指部分帧脱离。用户还观察到 L20 手掌/拇指相对 MANO 更长，四指长度较近；`*_tip` site 的位置大致合理，先前拇指浮空主要受源数据影响。上述形态判断来自人工视觉，未由本代理通过图片验证或做量化尺寸标定。
+
+**第 24–25 节的小方块“中指强制闭合”实验不再作为有效接触保留证据，也不进入默认配置。** `--mano-middle-close` 仍只是显式开启的历史 PoC 开关；本节及后续的正常 PoC 均不使用。下一阶段以原始 MANO **确有接触的指腹/关节区域**为优先目标，保留手物穿透抑制；几何明显不可达的源点不要求一一重合。微小浮空只在经过源接触确认后才考虑修复。
+
+### 已有窗口：源指别接触与 L20 保留情况
+
+源距离使用第 24 节原始 MANO 顶点到原始物体网格的近似表面距离；`≤2 mm` 仅作数值近接触指标，是否真实接触以用户人工视觉复核为准。L20 使用末节碰撞体到物体碰撞体的 MuJoCo 有符号距离；两种距离定义不同，不能把绝对值直接相减。
+
+| 窗口（20 帧） | 源 MANO `≤2 mm` 帧数：拇/食/中/无/小 | L20 末节 `≤2 mm` 帧数：拇/食/中/无/小 | 主要观察 |
+|---|---|---|---|
+| `s10_bowl_pass_1__00 [70,90)` | 20/20/0/0/0 | 1/20/20/0/0 | 接触手指从食指外侧错配为中指外侧；食指进入碗内 |
+| `s10_phone_lift__00 [470,490)` | 20/20/0/0/0 | 20/20/0/0/0 | 拇、食指接触手指集合保持；用户视觉评价良好 |
+| `s5_cubelarge_inspect_1__00 [90,110)` | 20/20/20/20/20 | 20/20/20/20/1 | 小指丢失，L20 小指末节间距中位数 6.03 mm |
+
+大方块小指 MCP roll 在该窗口多个帧处于下限 `−0.17 rad`，而 PIP 仅在行程约 49–64%，提示横向可达性比屈曲行程更值得检查；自碰撞清理阶段 `selfcol_phi_after_m` 最小约 +3.99 mm、零调整，**不支持**“是后处理自碰撞约束把小指推开”这一解释。卷入 QP 内部的接触约束是否限制其横移仍待单独验证。原始 MANO 拇指与大方块有穿透，用户认为其棱边抓握不适合作当前优先问题。
+
+碗场景存在独立的物体碰撞代理误差：其 16 个凸部件相对视觉网格的面积采样 p95 偏差约 **8.03 mm**，超过当前 `tip_contact.visual_p95_max_m=6 mm`，因此 `robot_tip_surface_rows()` 对碗的 tip 接触目标会跳过。L20 食指末节到碰撞代理约 −20 mm，但对应物体碰撞 witness 距可见网格中位约 **22.86 mm**；这不是可见碗壁的可信穿透量。实际诊断的手物最大穿透约 0.96 mm，过滤了这种代理偏差。第 80 帧，源食指的最近接触顶点由 MANO 食指中节骨骼主导，物体局部半径约 70.7 mm；L20 食指末节的最近碰撞 witness 位于局部半径约 49 mm，支持用户观察的“食指跑到碗内”。碗应保留为有价值的**接触区域/内外侧**案例，但不能仅靠当前碰撞代理的最近表面距离优化。
+
+### 新候选窗口：原始多指稳定近接触
+
+对已有 GRAB clip 先按 metadata 左手接触计数筛选，再对 8 个不同对象的代表窗口做原始 MANO 顶点近接触扫描。其中两段原始多指近接触稳定，已用**未启用中指强制闭合**的当前 L20 配置做 20 帧无渲染 PoC：
+
+| 窗口 | 源 MANO `≤2 mm`：拇/食/中/无/小 | L20 末节 `≤2 mm`：拇/食/中/无/小 | L20 末节 `≤5 mm`：拇/食/中/无/小 | 手物最大穿透 |
+|---|---|---|---|---:|
+| `s7_cubelarge_lift__00 [536,556)` | 20/20/20/20/7 | 1/20/20/10/11 | 13/20/20/19/17 | 0.513 mm |
+| `s7_cylinderlarge_lift__00 [569,589)` | 20/20/20/20/0 | 10/18/16/20/0 | 20/20/20/20/14 | 0.310 mm |
+
+两段 `selfcol_phi_after_m` 最小均约 +4.09 mm，没有自碰撞清理位移。`cylinderlarge_lift` 适合作多指接触保留的下一项人工视觉检查；`cubelarge_lift` 可检查拇指约 4.51 mm 中位浮空与小指接触。两段的 viser MANO 重建与蓝点最大误差分别约 0.0000、0.0001 mm。**尚未经用户人工视觉认可，不把数值近接触自动当作数据质量合格。** 其余抽样窗口中有仅单指接近或无近接触者，说明不能只凭 clip 名称或 metadata 的整手接触帧数选评估片段。
+
+人工检查命令（使用第 26 节脚本，选择一个结果运行）：
+
+```bash
+cd /home/chenyc/codes/toporetarget
+export PYTHONDONTWRITEBYTECODE=1 XDG_CACHE_HOME=$PWD/.cache TMPDIR=$PWD
+/home/chenyc/.conda/envs/toporetarget/bin/python reports/view_l20_keypoints.py --result output/linkerhand_l20_poc/s7_cylinderlarge_lift__00_f569_589_linkerhand_l20_left_contactaudit.npz --port 8080
+/home/chenyc/.conda/envs/toporetarget/bin/python reports/view_l20_keypoints.py --result output/linkerhand_l20_poc/s7_cubelarge_lift__00_f536_556_linkerhand_l20_left_contactaudit.npz --port 8080
+```
+
+两个 viser 命令分别运行，前一个退出后再运行后一个，避免端口冲突。本轮没有根据画面作任何判断、没有训练，也没有修改 URDF、Mesh 或 L20 默认求解配置。
+
+## 28. 接触区域与棱边保持 PoC；bowl 的 CoACD 复核（2026-12-12）
+
+用户人工确认 `s7_cylinderlarge_lift__00 [569,589)` 原始交互合理：MANO 拇指在顶端、食指在侧面、中指和无名指在底边，小指从接触逐步脱离。用户指出 L20 指尖与物体有小间隙，并担忧抓棱边时接触滑到侧面。以下数值判断仅辅助其视觉检查。
+
+### 原因定位
+
+`reports/analyze_contact_patch.py` 在原始 GRAB 的 MANO 778 顶点中，按最大 skinning 权重分指，取每指距离物体视觉网格最近的表面 patch，并与 L20 distal 碰撞 witness 的物体局部坐标比较。同窗口 MANO 近接触（≤2 mm）为拇/食/中/无名各 20/20 帧，小指 0/20。第 579 帧四个接触的最近源顶点分别归属 MANO 远节骨骼 15/3/6/12。其接触 patch 在物体局部坐标中分别位于 z≈−60 mm、+17 mm、+60 mm、+59 mm，符合顶端、侧面、底边的分布。
+
+但 MANO 的**五个指尖关键点**到物体的间距中位数为拇/食/中/无/小 **8.19/3.82/6.66/17.75/8.44 mm**。因此，源接触发生在远节指腹/侧面，而非指定 fingertip 顶点。原先只靠 `tip_contact` 把 L20 tip site 引向最近碰撞表面的策略，既可能漏掉真实接触，也不能锁定原始棱边 patch。E_im 的全局交互网格项仍有用，但在这段结果里没有单独保住接触位置：基线四指的源 patch 与 L20 最近接触 patch 距离中位分别约 **8.78/8.13/10.82/2.76 mm**。
+
+### 可选接触 patch 目标
+
+新增一个默认权重为 **0** 的可选 S2 二次项 `tip_contact.patch_weight`。仅当源 MANO 指别表面距物体视觉网格 ≤2 mm 时，`reports/audit_grab_finger_contact.py:source_finger_contact_patches()` 输出该帧**物体局部**的源接触位置。`run.py` 随物体位姿变换到掌坐标；`model.py:robot_distal_patch_rows()` 用 L20 distal 碰撞网格对该 patch 的最近 witness 和 MuJoCo 点 Jacobian 构造 3D 误差；`qp.py:build_contact_patch_cost()` 在原 E_im、E_bone、平滑和已有穿透/自碰撞约束上加软目标。该指原有稀疏 tip site 目标在同帧让位给表面 patch。求解仍通过已有 16 独立变量 mimic 映射。**不是**把没有源接触的小指或中指强行贴到物体上；未传入 patch 时所有默认路径不变。
+
+| 20 帧窗口 / 指标 | 原配置 | patch 权重 1000，穿透容差 0.1 mm |
+|---|---:|---:|
+| cylinderlarge：L20 拇/食/中/无名 distal ≤2 mm 帧数 | 10/18/16/20 | **19/20/20/20** |
+| cylinderlarge：四指接触 patch 偏移中位 mm | 8.78/8.13/10.82/2.76 | **8.34/6.25/10.31/2.81** |
+| cylinderlarge：食指接触 patch 物体局部 z | +25.07 mm | **+22.64 mm**（源 +17.04 mm） |
+| cylinderlarge：手物最大穿透 | 0.310 mm | **0.302 mm** |
+| cylinderlarge：最小自碰撞余隙 | +4.09 mm | +4.10 mm |
+| phone_lift：拇/食 distal ≤2 mm 帧数 | 20/20 | 20/20 |
+| phone_lift：拇/食 patch 偏移中位 mm | 12.06/16.41 | **9.27/14.00** |
+| phone_lift：手物最大穿透 | 0.767 mm | **0.421 mm** |
+
+权重 500/1000/2000 和一次更严格穿透容差的**小范围诊断**表明：单独增大 patch 权重会把 cylinderlarge 最大穿透从 0.31 推到约 0.42–0.51 mm；权重 1000 加 `penetration.tolerance=0.0001` 后回到 0.302 mm。patch 位置偏移仍有约 6–10 mm，且无名指偏移略增 0.05 mm；不能宣称棱边接触已完全保住，也不能由几何贴近推断物理抓取稳定。当前实验配置不写入 L20 默认 JSON，待用户人工观察后再决定是否继续。针对性测试 `tests/test_tip_contact.py tests/test_retarget_smoke.py tests/test_joint_coupling.py` **7/7 通过**。
+
+完整测试在本轮为 **41 通过、1 失败**：唯一失败仍是既有 Wuji pen golden 测试，最大 qpos 差 `5.183e-4 rad`，高于该测试 `1e-4 rad` 阈值；与第 23 节报告的失败数值相同。未为本次 PoC 改写 golden。所有实验输出、CoACD 试验资产与报告位于 TopoRetarget 工作区；Wuji-MJLab 仓库无改动。
+
+可复现候选与 viser（分别运行）：
+
+```bash
+cd /home/chenyc/codes/toporetarget
+export PYTHONDONTWRITEBYTECODE=1 XDG_CACHE_HOME=$PWD/.cache TMPDIR=$PWD
+/home/chenyc/.conda/envs/toporetarget/bin/python reports/run_linkerhand_l20_poc.py --clip s7_cylinderlarge_lift__00 --start 569 --frames 20 --robot linkerhand_l20_left --tag _patch1000_pen01 --mano-contact-patches --patch-weight 1000 --set penetration.tolerance=0.0001
+/home/chenyc/.conda/envs/toporetarget/bin/python reports/view_l20_keypoints.py --result output/linkerhand_l20_poc/s7_cylinderlarge_lift__00_f569_589_linkerhand_l20_left_patch1000_pen01.npz --port 8080
+```
+
+### bowl 碰撞代理：已是 CoACD，增细分解试验未解决碗内假碰撞
+
+`import_hoi.py` 默认 `collision=convex` 实际调用 `objects.py:fit_convex_sidecar()` 的 **CoACD**，而不是把整个 bowl 简单取单一凸包；已有 `data/grab/assets/bowl/collision.json` 含 16 个凸部件。原代理 collision→visual 表面 p95 偏差约 **8.03 mm**，高于 `tip_contact` 的 6 mm 保真度门槛。
+
+在 `reports/bowl_coacd_trials/threshold002_parts64/` 隔离复制碗 mesh，并以 `threshold=0.02,max_parts=64` 重新分解，成功编译 64 个部件，p95 降至 **5.79 mm**。但把**同一** bowl_pass L20 轨迹放在新代理下复查，食指 distal 到代理的间距中位仍是 **−20.47 mm**、原始接触 patch 与机器人最近代理 witness 相差约 **27.97 mm**，与 16 部件版本相同。更细的 CoACD 虽改善总体表面统计，碗开口内部仍表现出局部假碰撞；当前不能替换默认代理，否则会把此数值当作真实接触。此试验未覆盖原资产。下一步需要专门处理碗的空腔与内外表面分层，并以“空腔不被碰撞体填充、内外壁误差、MuJoCo 编译/运行成本”为验收条件。

@@ -54,6 +54,7 @@ def test_frame_solver_and_selfcol_keep_all_five_relations(l20_hand):
     config = build_hand_config(load_config(CONFIG))
     config.penetration.enabled_warmup = False
     config.penetration.enabled_s2 = False
+    config.tip_contact.enabled = False
     session = FrameSolver.from_paths(config, l20_hand)
     hand_model = session.retargeter.runtime.hand
     coupling = JointCoupling.from_model(hand_model.model)

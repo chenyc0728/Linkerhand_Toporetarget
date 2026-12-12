@@ -153,6 +153,48 @@ def proxy_pairs(finger_of: Sequence[int]) -> list[tuple[int, int]]:
     return [(i, j) for i, j in itertools.combinations(range(len(finger_of)), 2) if finger_of[i] != finger_of[j]]
 
 
+def distal_mesh_pairs(model, hand: HandSpec) -> list[tuple[int, int]]:
+    """Resolve the configured distal/nonadjacent link pairs to actual collision meshes."""
+    geoms: dict[str, list[int]] = {}
+    for name in hand.link_names:
+        body = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, name)
+        geoms[name] = [
+            i for i in range(model.ngeom)
+            if int(model.geom_bodyid[i]) == body and model.geom_type[i] == mujoco.mjtGeom.mjGEOM_MESH
+        ]
+    pairs = []
+    for left, right in hand.distal_collision_pairs():
+        if not geoms[left] or not geoms[right]:
+            raise ValueError(f"distal collision pair {left!r}, {right!r} has no mesh geometry")
+        pairs.extend(itertools.product(geoms[left], geoms[right]))
+    return pairs
+
+
+def exact_mesh_min_phi(model, data, pairs: Sequence[tuple[int, int]], *, distmax: float = 0.05) -> float:
+    """Signed minimum gap over every required distal-to-link mesh pair."""
+    if not pairs:
+        return distmax
+    fromto = np.zeros(6)
+    return min(float(mujoco.mj_geomDistance(model, data, a, b, distmax, fromto)) for a, b in pairs)
+
+
+def build_exact_mesh_constraints(model, data, pairs: Sequence[tuple[int, int]], spec: SelfColSpec) -> ConstraintSet:
+    """Linearize real convex-mesh distances for close distal/nonadjacent pairs."""
+    rows: list[np.ndarray] = []
+    limits: list[float] = []
+    for a, b in pairs:
+        if np.linalg.norm(data.geom_xpos[a] - data.geom_xpos[b]) - model.geom_rbound[a] - model.geom_rbound[b] >= spec.query_band:
+            continue
+        phi, fromto = proxy_distance(model, data, a, b, distmax=spec.distmax)
+        if phi >= spec.query_band or np.linalg.norm(fromto) < 1e-9:
+            continue
+        rows.append(-proxy_jacobian(model, data, a, b, phi, fromto) / spec.row_scale)
+        limits.append((phi + spec.tol) / spec.row_scale)
+    if not rows:
+        return ConstraintSet.none()
+    return ConstraintSet.from_rows(G=np.asarray(rows), h=np.asarray(limits))
+
+
 @dataclass(frozen=True)
 class SelfColSpec:
     """Finger self-collision constraint parameters."""
@@ -209,6 +251,26 @@ class FingerClearance:
         self.data.qpos[:] = q[self.offset :]
         mujoco.mj_forward(self.model, self.data)
         cset = build_self_constraints(self.model, self.data, self.proxy_gids, self.finger_of, self.spec)[0]
+        if cset.G is None:
+            return cset
+        return ConstraintSet.from_rows(G=np.hstack([np.zeros((len(cset.G), self.offset)), cset.G]), h=cset.h)
+
+
+class ExactDistalClearance:
+    """Per-frame constraints for the retained distal-to-nonadjacent mesh pairs."""
+
+    def __init__(self, hand: HandSpec, config: SelfColConfig, nq: int) -> None:
+        self.model = mujoco.MjModel.from_xml_path(str(hand.hand_xml))
+        self.data = mujoco.MjData(self.model)
+        self.pairs = distal_mesh_pairs(self.model, hand)
+        # A small positive target gap compensates for finite SQP convergence error.
+        self.spec = SelfColSpec(tol=-config.exact_clearance_m, row_scale=1.0)
+        self.offset = nq - self.model.nq
+
+    def __call__(self, q: np.ndarray) -> ConstraintSet:
+        self.data.qpos[:] = q[self.offset :]
+        mujoco.mj_forward(self.model, self.data)
+        cset = build_exact_mesh_constraints(self.model, self.data, self.pairs, self.spec)
         if cset.G is None:
             return cset
         return ConstraintSet.from_rows(G=np.hstack([np.zeros((len(cset.G), self.offset)), cset.G]), h=cset.h)
@@ -335,6 +397,7 @@ def optimize_window(
     *,
     q_init: np.ndarray | None = None,
     spec: SelfColSpec,
+    exact_pairs: Sequence[tuple[int, int]] = (),
     clearance: ObjectClearance | None = None,
     frame_offset: int = 0,
     w_fid: float = 1.0,
@@ -367,7 +430,12 @@ def optimize_window(
                 continue
             data.qpos[:] = q_cur[t]
             mujoco.mj_forward(model, data)
-            self_set = build_self_constraints(model, data, proxy_gids, finger_of, spec)[0]
+            self_set = ConstraintSet.stack(
+                [
+                    build_self_constraints(model, data, proxy_gids, finger_of, spec)[0],
+                    build_exact_mesh_constraints(model, data, exact_pairs, spec),
+                ]
+            )
             if self_set.G is not None:
                 worst_self = min(worst_self, float(self_set.h.min()) * spec.row_scale)
             csets = [self_set]
@@ -433,6 +501,7 @@ def optimize_clip_sliding(
     q_ref: np.ndarray,
     *,
     spec: SelfColSpec,
+    exact_pairs: Sequence[tuple[int, int]] = (),
     clearance: ObjectClearance | None = None,
     w_fid: float = 1.0,
     lam_smooth: float = 2.5,
@@ -455,7 +524,12 @@ def optimize_clip_sliding(
     total_iters = 0
     while cs < n:
         ce = min(cs + max_w, n)
-        colliding = any(cap_min_phi(model, data, proxy_gids, finger_of, q_opt[t]) < 0 for t in range(cs, ce))
+        colliding = False
+        for t in range(cs, ce):
+            proxy_gap = cap_min_phi(model, data, proxy_gids, finger_of, q_opt[t])
+            if proxy_gap < 0 or exact_mesh_min_phi(model, data, exact_pairs) < 0:
+                colliding = True
+                break
         if colliding:
             q_w, it = optimize_window(
                 model,
@@ -465,6 +539,7 @@ def optimize_clip_sliding(
                 q_ref[cs:ce],
                 q_init=q_opt[cs:ce],
                 spec=spec,
+                exact_pairs=exact_pairs,
                 clearance=clearance,
                 frame_offset=cs,
                 w_fid=w_fid,
@@ -525,6 +600,15 @@ def _link_positions(model, data, bids: list[int], q: np.ndarray) -> np.ndarray:
     return np.array([data.xpos[b] for b in bids])
 
 
+def _exact_mesh_trajectory_gap(model, data, pairs: Sequence[tuple[int, int]], traj: np.ndarray) -> np.ndarray:
+    out = np.empty(len(traj))
+    for frame, q in enumerate(traj):
+        data.qpos[:] = q
+        mujoco.mj_forward(model, data)
+        out[frame] = exact_mesh_min_phi(model, data, pairs)
+    return out
+
+
 def optimize_trajectory(
     q_ref: np.ndarray,
     *,
@@ -541,28 +625,50 @@ def optimize_trajectory(
         radius_mode=cfg.radius_mode,
     )
     finger_of = [index for index, finger in enumerate(hand.selfcol_links) for _ in finger]
+    exact_pairs = distal_mesh_pairs(model, hand)
     data = mujoco.MjData(model)
+    coupling = JointCoupling.from_model(model)
+    if coupling is not None:
+        q_ref = q_ref[:, coupling.independent] @ coupling.lift.T + coupling.offset
     n = len(q_ref)
 
     phi_before = _mesh_pen(model, data, link_geoms, finger_of, q_ref)
+    exact_before = None
+    if exact_pairs:
+        exact_before = _exact_mesh_trajectory_gap(model, data, exact_pairs, q_ref)
+        phi_before = np.minimum(phi_before, exact_before)
     t0 = time.perf_counter()
-    q_clean, n_win, iters = optimize_clip_sliding(
-        model,
-        data,
-        gids,
-        finger_of,
-        q_ref,
-        spec=SelfColSpec(tol=cfg.tol),
-        clearance=clearance,
-        lam_smooth=cfg.lam_smooth,
-        dq_max=cfg.dq_max,
-        max_w=cfg.max_window,
-        overlap=cfg.overlap,
-        edge_pad=2,
-        max_iters=cfg.max_iters,
-    )
+    if exact_before is not None and np.min(exact_before) >= -max(cfg.tol, 1e-4):
+        # The mesh pairs are already within numerical contact tolerance.
+        # A proxy-only cleanup can otherwise push real fingertips into one another.
+        q_clean, n_win, iters = q_ref.copy(), 0, 0
+    else:
+        q_clean, n_win, iters = optimize_clip_sliding(
+            model,
+            data,
+            gids,
+            finger_of,
+            q_ref,
+            spec=SelfColSpec(tol=cfg.tol),
+            exact_pairs=exact_pairs,
+            clearance=clearance,
+            lam_smooth=cfg.lam_smooth,
+            dq_max=cfg.dq_max,
+            max_w=cfg.max_window,
+            overlap=cfg.overlap,
+            edge_pad=2,
+            max_iters=cfg.max_iters,
+        )
+    exact_regression_reverted = False
+    if exact_before is not None:
+        exact_after = _exact_mesh_trajectory_gap(model, data, exact_pairs, q_clean)
+        if np.any(exact_after < exact_before - 1e-6):
+            q_clean = q_ref.copy()
+            exact_regression_reverted = True
     solve_s = time.perf_counter() - t0
     phi_after = _mesh_pen(model, data, link_geoms, finger_of, q_clean)
+    if exact_pairs:
+        phi_after = np.minimum(phi_after, _exact_mesh_trajectory_gap(model, data, exact_pairs, q_clean))
 
     drift = (
         np.concatenate(
@@ -580,6 +686,7 @@ def optimize_trajectory(
         "n": n,
         "windows": n_win,
         "iters": iters,
+        "exact_regression_reverted": exact_regression_reverted,
         "solve_s": solve_s,
         "phi_before": phi_before,
         "phi_after": phi_after,

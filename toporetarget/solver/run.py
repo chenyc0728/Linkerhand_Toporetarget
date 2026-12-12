@@ -76,6 +76,9 @@ def solve_clip(
     clip: CanonicalClip,
     cfg: HandRetargetConfig,
     hand: HandSpec,
+    *,
+    source_surface_targets: list[dict[int, float]] | None = None,
+    source_contact_patches: list[dict[int, np.ndarray]] | None = None,
 ) -> tuple[np.ndarray, list[np.ndarray], list[dict[str, Any]], FrameSolver, np.ndarray, np.ndarray]:
     """Solve one hand of a clip frame by frame, against all of the clip's objects."""
     track = build_retarget_track(
@@ -94,7 +97,17 @@ def solve_clip(
     qpos = np.empty((clip.n_frames, solver.nq), dtype=np.float64)
     metrics: list[dict[str, Any]] = []
     for frame in tqdm(range(clip.n_frames), desc=f"{LOG_PREFIX} {clip.clip_id} {clip.side}"):
-        qpos[frame] = solver.step_palm(track.landmarks[frame], object_position[frame], object_quaternion[frame])
+        patches_palm = None
+        if source_contact_patches is not None:
+            patches_palm = {
+                index: RotLib.from_quat(object_quaternion[frame, 0]).apply(local_point) + object_position[frame, 0]
+                for index, local_point in source_contact_patches[frame].items()
+            }
+        qpos[frame] = solver.step_palm(
+            track.landmarks[frame], object_position[frame], object_quaternion[frame],
+            source_surface_targets=None if source_surface_targets is None else source_surface_targets[frame],
+            source_contact_patches=patches_palm,
+        )
         metrics.append(dict(solver.retargeter.runtime.optimizer.frame_np_metrics))
     return qpos, object_points_local, metrics, solver, object_position, object_quaternion
 
@@ -156,6 +169,8 @@ def retarget_hand(
     end: int | None = None,
     max_frames: int | None = None,
     overrides: Sequence[str] = (),
+    source_surface_targets: list[dict[int, float]] | None = None,
+    source_contact_patches: list[dict[int, np.ndarray]] | None = None,
 ) -> Path:
     """Solve the robot config's hand of one canonical clip and write its result."""
     motion = config_section(config, "motion")
@@ -181,6 +196,11 @@ def retarget_hand(
 
     clip = load_canonical_clip(paths, hand, start=start, end=end, max_frames=max_frames)
     cfg = build_hand_config(config, overrides)
+    if source_surface_targets is not None and len(source_surface_targets) != clip.n_frames:
+        raise ValueError("source_surface_targets must contain one entry per solved frame")
+    if source_contact_patches is not None:
+        if len(source_contact_patches) != clip.n_frames or len(clip.object_meshes) != 1:
+            raise ValueError("source_contact_patches require one entry per frame and exactly one object")
 
     compound = [
         name
@@ -198,7 +218,10 @@ def retarget_hand(
     )
 
     solve_start = time.perf_counter()
-    qpos, object_points_local, metrics, solver, object_position, object_quaternion = solve_clip(clip, cfg, hand)
+    qpos, object_points_local, metrics, solver, object_position, object_quaternion = solve_clip(
+        clip, cfg, hand, source_surface_targets=source_surface_targets,
+        source_contact_patches=source_contact_patches,
+    )
     solve_time = time.perf_counter() - solve_start
     if qpos.shape[1] != hand.nq:
         raise RuntimeError(f"solver returned nq={qpos.shape[1]}, expected {hand.nq}")

@@ -138,13 +138,31 @@
           "pinky_proximal",
           "pinky_distal"
         ]
-      ]
+      ],
+      "selfcol_distal_nonadjacent": true
     }
   },
   "hand_solver": {
     "point_mapping": {
       "mcp_surrogate": "link1",
       "thumb_cmc_surrogate": "link1"
+    },
+    "selfcol": {
+      "tol": 0.0,
+      "margin": 0.0,
+      "exact_clearance_m": 0.0001
+    },
+    "penetration": {
+      "tolerance": 0.00025
+    },
+    "tip_contact": {
+      "enabled": true,
+      "source_distance_m": 0.01,
+      "source_inside_m": 0.01,
+      "target_distance_m": 0.001,
+      "visual_fidelity_m": 0.003,
+      "visual_p95_max_m": 0.006,
+      "weight": 10000.0
     }
   }
 }

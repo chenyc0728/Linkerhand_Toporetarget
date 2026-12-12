@@ -69,6 +69,7 @@ class HandSpec:
     palm_align: np.ndarray
     collision_excluded_links: frozenset[str]
     selfcol_links: tuple[tuple[str, ...], ...]
+    selfcol_distal_nonadjacent: bool = False
 
     def __post_init__(self) -> None:
         if self.side not in SIDES:
@@ -131,6 +132,19 @@ class HandSpec:
         """Each finger's root landmark -> the finger's ``"link2"`` surrogate link."""
         pairs = zip(self.fingers, MEDIAPIPE_FINGER_CHAINS, strict=True)
         return {chain[1]: finger.surrogate_link for finger, chain in pairs}
+
+    def distal_collision_pairs(self) -> tuple[tuple[str, str], ...]:
+        """Every distal-vs-other link pair except its own directly adjacent segment."""
+        if not self.selfcol_distal_nonadjacent:
+            return ()
+        pairs: set[tuple[str, str]] = set()
+        for finger in self.fingers:
+            distal = finger.links[-1]
+            adjacent = finger.links[-2]
+            for other in self.link_names:
+                if other not in (distal, adjacent):
+                    pairs.add(tuple(sorted((distal, other))))
+        return tuple(sorted(pairs))
 
     @property
     def mano_alignment(self) -> np.ndarray:
@@ -223,6 +237,7 @@ class HandSpec:
             palm_align=np.asarray(palm_align, dtype=np.float64),
             collision_excluded_links=frozenset(str(x) for x in excluded),
             selfcol_links=tuple(tuple(str(x) for x in group) for group in selfcol),
+            selfcol_distal_nonadjacent=bool(block.get("selfcol_distal_nonadjacent", False)),
         )
         spec.check_hand_model(mujoco.MjModel.from_xml_path(str(hand_path)))
         return spec
@@ -249,6 +264,7 @@ class HandSpec:
             "palm_align": self.palm_align.tolist(),
             "collision_excluded_links": sorted(self.collision_excluded_links),
             "selfcol_links": [list(group) for group in self.selfcol_links],
+            "selfcol_distal_nonadjacent": self.selfcol_distal_nonadjacent,
         }
 
     def to_json(self) -> str:
