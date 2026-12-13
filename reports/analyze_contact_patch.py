@@ -41,8 +41,16 @@ def analyze(path: Path, *, mesh_override: Path | None = None) -> dict:
     source = json.loads((ROOT / "data/grab/motions" / f"{clip}.meta.json").read_text())["source"]
     recording = reader("grab").load(RAW, source["unit"])
     raw_mesh = reader("grab").load_mesh(RAW, source["object_ids"][0])
-    samples, _ = trimesh.sample.sample_surface(raw_mesh, 50000, seed=0)
+    samples, sample_faces = trimesh.sample.sample_surface(raw_mesh, 50000, seed=0)
     tree = cKDTree(np.concatenate((raw_mesh.vertices, samples)))
+    surface_tree = cKDTree(samples)
+
+    def bowl_layer(point: np.ndarray) -> str:
+        _, sample_index = surface_tree.query(point)
+        near = samples[sample_index]
+        normal = raw_mesh.face_normals[sample_faces[sample_index]]
+        radial_dot = float(np.dot(normal[:2], near[:2]) / max(np.linalg.norm(near[:2]), 1e-9))
+        return "inner" if radial_dot < -0.2 else "outer" if radial_dot > 0.2 else "rim_or_base"
     rows = np.rint((recording.times[source["source_frames"][0]] + frame_ids / 50.0) * source["source_fps"]).astype(int)
     _, vertices = hand_points(recording.hands["left"], "left", rows, str(MANO))
     raw_poses = recording.object_poses[source["object_ids"][0]][rows]
@@ -51,7 +59,8 @@ def analyze(path: Path, *, mesh_override: Path | None = None) -> dict:
     fk = FloatingSceneFK(hand, meshes, contact_margin_m=0.0)
     model = fk.model
     output = {name: {"source_gap": [], "robot_gap": [], "patch_offset": [],
-                     "source_patch": [], "robot_patch": [], "source_bone": []} for name in FINGERS}
+                     "source_patch": [], "robot_patch": [], "source_bone": [],
+                     "source_layer": [], "robot_layer": []} for name in FINGERS}
     for t, q in enumerate(qpos):
         local_mano = (vertices[t] - raw_poses[t, :3, 3]) @ raw_poses[t, :3, :3]
         fk.set_frame(q[:3], q[3:7], q[7:], poses[t])
@@ -64,7 +73,9 @@ def analyze(path: Path, *, mesh_override: Path | None = None) -> dict:
             best_vertex = int(np.argmin(distances))
             source_patch = np.asarray(tree.data[sample_ids[best_vertex]])
             source_gap = float(distances[best_vertex])
-            body = model.body(finger.links[-1]).id
+            source_bone = int(assignment[vertex_ids[best_vertex]])
+            segment = bones.index(source_bone)
+            body = model.body(finger.links[finger.keypoint_links[segment]]).id
             best_phi = np.inf
             best_fromto = None
             for geom in range(model.ngeom):
@@ -84,19 +95,31 @@ def analyze(path: Path, *, mesh_override: Path | None = None) -> dict:
             row["patch_offset"].append(float(np.linalg.norm(source_patch - robot_patch)))
             row["source_patch"].append(source_patch.tolist())
             row["robot_patch"].append(robot_patch.tolist())
-            row["source_bone"].append(int(assignment[vertex_ids[best_vertex]]))
+            row["source_bone"].append(source_bone)
+            if source["object_ids"][0] == "bowl":
+                row["source_layer"].append(bowl_layer(source_patch))
+                row["robot_layer"].append(bowl_layer(robot_patch))
     summary = {"result": path.name, "frames": len(qpos), "fingers": {}}
     for name, row in output.items():
         near = np.asarray(row["source_gap"]) <= 0.002
         summary["fingers"][name] = {
             "source_near_2mm_frames": int(near.sum()),
-            "source_nearest_bones": sorted(set(row["source_bone"])),
+            "source_nearest_bones": [int(bone) for bone in sorted(set(row["source_bone"]))],
             "source_gap_median_mm": round(1000 * float(np.median(row["source_gap"])), 3),
-            "robot_distal_gap_median_mm": round(1000 * float(np.median(row["robot_gap"])), 3),
+            "robot_matched_segment_gap_median_mm": round(1000 * float(np.median(row["robot_gap"])), 3),
             "contact_patch_offset_median_mm": round(1000 * float(np.median(np.asarray(row["patch_offset"])[near])), 3) if near.any() else None,
             "source_patch_median_object_m": np.median(np.asarray(row["source_patch"])[near], axis=0).round(5).tolist() if near.any() else None,
             "robot_patch_median_object_m": np.median(np.asarray(row["robot_patch"])[near], axis=0).round(5).tolist() if near.any() else None,
         }
+        if row["source_layer"]:
+            summary["fingers"][name]["source_layer_counts"] = {
+                layer: sum(value == layer and selected for value, selected in zip(row["source_layer"], near, strict=True))
+                for layer in ("inner", "outer", "rim_or_base")
+            }
+            summary["fingers"][name]["robot_layer_counts"] = {
+                layer: sum(value == layer and selected for value, selected in zip(row["robot_layer"], near, strict=True))
+                for layer in ("inner", "outer", "rim_or_base")
+            }
     return summary
 
 
@@ -105,4 +128,5 @@ if __name__ == "__main__":
     parser.add_argument("result", type=Path)
     parser.add_argument("--mesh-override", type=Path, help="Trial object mesh with sibling collision.json")
     args = parser.parse_args()
-    print(json.dumps(analyze(args.result, mesh_override=args.mesh_override), indent=2))
+    print(json.dumps(analyze(args.result, mesh_override=args.mesh_override), indent=2,
+                     default=lambda value: value.item() if isinstance(value, np.generic) else str(value)))

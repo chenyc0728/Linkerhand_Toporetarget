@@ -1,7 +1,8 @@
-"""Show L20 mapped points and the original MANO hand mesh in viser.
+"""Show L20 mapped points and a source hand surface in viser.
 
 Example:
     python reports/view_l20_keypoints.py --result output/linkerhand_l20_poc/CLIP.npz
+    python reports/view_l20_keypoints.py --source-mano-proxy --result output/pen_spin_groups/results/...
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from toporetarget.datasets.mano_model import ManoModel
 from toporetarget.datasets.readers import reader
 from toporetarget.solver.hand import HandSpec
 from toporetarget.viewer import BrowserViewer, clip_id_of, load_clip, playback_model, set_frame
+from source_mano_proxy import ManoKeypointProxy
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "toporetarget/robots/linkerhand_l20_left.json"
@@ -89,6 +91,7 @@ class L20KeypointViewer(BrowserViewer):
         self.robot_labels = []
         self.mano_vertices = args.mano_vertices
         self.mano_faces = args.mano_faces
+        self.source_surface_label = args.source_surface_label
         self.mano_mesh = None
         super().__init__({clip_id_of(result): [result]}, args)
 
@@ -105,8 +108,17 @@ class L20KeypointViewer(BrowserViewer):
         self.show_robot_points.on_update(lambda _: self._apply_visibility())
         self.show_point_labels.on_update(lambda _: self._apply_visibility())
         with self.server.gui.add_folder("Source MANO mesh"):
-            self.show_mano_mesh = self.server.gui.add_checkbox("Show translucent MANO mesh", initial_value=True)
-            self.server.gui.add_markdown("Cyan mesh: original fitted MANO left hand, aligned to the blue source landmarks.")
+            self.show_mano_mesh = self.server.gui.add_checkbox(
+                f"Show {self.source_surface_label}", initial_value=True)
+            if self.args.source_mano_proxy:
+                self.server.gui.add_markdown(
+                    "Cyan: estimated MANO-template surface driven by the blue captured keypoints. "
+                    "The pen capture has no original MANO pose or mesh; this surface is not ground truth."
+                )
+            else:
+                self.server.gui.add_markdown(
+                    "Cyan: original fitted MANO left hand, aligned to the blue GRAB source landmarks."
+                )
         self.show_mano_mesh.on_update(lambda _: self._apply_visibility())
 
     def _load(self, index: int) -> None:
@@ -171,23 +183,37 @@ class L20KeypointViewer(BrowserViewer):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--result", type=Path, required=True, help="L20 left retarget result .npz")
+    parser.add_argument("--data", type=Path, help="Canonical dataset root for an isolated collision asset variant")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--frame", type=int, default=0, help="Frame printed in --dry-run mode")
     parser.add_argument("--dry-run", action="store_true", help="Print point coordinates without opening viser")
     parser.add_argument("--raw", type=Path, default=DEFAULT_RAW, help="Read-only original GRAB dataset root")
     parser.add_argument("--mano-dir", type=Path, default=DEFAULT_MANO, help="Read-only MANO model directory")
+    parser.add_argument("--source-mano-proxy", action="store_true",
+                        help="Estimate a MANO-template surface from source 21 keypoints (pen capture has no MANO mesh)")
     args = parser.parse_args()
     args.result = args.result.resolve()
-    clip = load_clip([args.result])
+    clip = load_clip([args.result], args.data)
     if len(clip.hands) != 1 or clip.hands[0].robot_name != "linkerhand_l20_left":
         parser.error("--result must contain one linkerhand_l20_left hand")
     spec = HandSpec.from_config(load_config(CONFIG))
-    args.mano_vertices, args.mano_faces, max_error = reconstruct_mano(
-        clip, args.result, args.raw, args.mano_dir
-    )
-    print(f"[MANO] {len(args.mano_vertices)} frames, {len(args.mano_vertices[0])} vertices/frame; "
-          f"max mesh-keypoint alignment error {1000*max_error:.4f} mm")
+    if args.source_mano_proxy:
+        if clip.hands[0].side != "left" or clip.hands[0].landmarks_w is None:
+            parser.error("--source-mano-proxy needs one left hand with 21 source keypoints")
+        proxy = ManoKeypointProxy(ManoModel.load("left", args.mano_dir))
+        args.mano_vertices = proxy.sequence(clip.hands[0].landmarks_w)
+        args.mano_faces = proxy.faces
+        args.source_surface_label = "estimated MANO-template source surface"
+        print(f"[source proxy] {len(args.mano_vertices)} frames, {len(args.mano_vertices[0])} vertices/frame; "
+              "estimated from captured 21 keypoints, not an original MANO mesh")
+    else:
+        args.mano_vertices, args.mano_faces, max_error = reconstruct_mano(
+            clip, args.result, args.raw, args.mano_dir
+        )
+        args.source_surface_label = "original fitted MANO source mesh"
+        print(f"[MANO] {len(args.mano_vertices)} frames, {len(args.mano_vertices[0])} vertices/frame; "
+              f"max mesh-keypoint alignment error {1000*max_error:.4f} mm")
     if args.dry_run:
         if not 0 <= args.frame < clip.n_frames:
             parser.error(f"--frame must be in [0, {clip.n_frames})")
@@ -197,7 +223,6 @@ def main() -> None:
         for name, point in zip(names, points, strict=True):
             print(f"{name:28s} {point[0]: .6f} {point[1]: .6f} {point[2]: .6f}")
         return
-    args.data = None
     args.play = False
     args.loop = True
     args.show_object = True

@@ -10,6 +10,7 @@ import trimesh
 from toporetarget.datasets.import_hoi import hand_points
 from toporetarget.datasets.mano_model import ManoModel
 from toporetarget.datasets.readers import reader
+from toporetarget.solver.contact_patch import ContactPatch
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = Path('/home/chenyc/Documents/grab')
@@ -49,14 +50,16 @@ def source_finger_surface_distances(clip_id: str, start: int, frames: int):
 
 
 def source_finger_contact_patches(clip_id: str, start: int, frames: int,
-                                  threshold_m: float = 0.002) -> list[dict[int, np.ndarray]]:
+                                  threshold_m: float = 0.002,
+                                  with_segments: bool = False) -> list[dict[int, np.ndarray | ContactPatch]]:
     """Object-local nearest visual-surface patch for genuinely near MANO fingers."""
     base = ROOT / 'data/grab/motions' / clip_id
     meta = json.loads(base.with_suffix('.meta.json').read_text())['source']
     recording = reader('grab').load(RAW, meta['unit'])
     mesh = reader('grab').load_mesh(RAW, meta['object_ids'][0])
-    samples, _ = trimesh.sample.sample_surface(mesh, 50000, seed=0)
+    samples, sample_faces = trimesh.sample.sample_surface(mesh, 50000, seed=0)
     tree = cKDTree(np.concatenate((mesh.vertices, samples)))
+    surface_tree = cKDTree(samples)
     assignment = np.argmax(ManoModel.load('left', MANO).weights, axis=1)
     rows = np.rint((recording.times[meta['source_frames'][0]] +
                     (start + np.arange(frames)) / 50.0) * meta['source_fps']).astype(int)
@@ -67,11 +70,23 @@ def source_finger_contact_patches(clip_id: str, start: int, frames: int,
         local = (vertices[t] - poses[t, :3, 3]) @ poses[t, :3, :3]
         active = {}
         for index, bones in enumerate(FINGERS.values()):
-            mask = np.isin(assignment, bones)
-            distance, sample = tree.query(local[mask])
+            vertex_ids = np.flatnonzero(np.isin(assignment, bones))
+            distance, sample = tree.query(local[vertex_ids])
             nearest = int(np.argmin(distance))
             if distance[nearest] <= threshold_m:
-                active[index] = np.asarray(tree.data[sample[nearest]]).copy()
+                point = np.asarray(tree.data[sample[nearest]]).copy()
+                if not with_segments:
+                    active[index] = point
+                    continue
+                bone = int(assignment[vertex_ids[nearest]])
+                _, face_sample = surface_tree.query(point)
+                normal = np.asarray(mesh.face_normals[sample_faces[face_sample]]).copy()
+                layer = None
+                if meta['object_ids'][0] == 'bowl':
+                    near = samples[face_sample]
+                    radial = float(np.dot(normal[:2], near[:2]) / max(np.linalg.norm(near[:2]), 1e-9))
+                    layer = 'inner' if radial < -0.2 else 'outer' if radial > 0.2 else 'rim'
+                active[index] = ContactPatch(point, bones.index(bone), normal, layer, bone)
         output.append(active)
     return output
 

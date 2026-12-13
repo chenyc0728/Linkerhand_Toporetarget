@@ -652,14 +652,25 @@ class MeshSqpProgramInput:
 
 
 def build_contact_patch_cost(hand, targets: dict[int, np.ndarray] | None, *, weight: float, nq: int) -> CostTerm | None:
-    """Pull active robot distal surfaces toward source contact patches in object space."""
+    """Pull source-matched robot segments toward their object contact patches."""
     if not targets or weight <= 0 or not hasattr(hand, "robot_distal_patch_rows"):
         return None
     terms = []
-    for _, residual, jacobian in hand.robot_distal_patch_rows(targets):
+    from toporetarget.solver.contact_patch import ContactPatch
+    for index, residual, jacobian in hand.robot_distal_patch_rows(targets):
         if residual.shape != (3,) or jacobian.shape != (3, nq):
             raise ValueError("distal patch residual/Jacobian shape mismatch")
         terms.append(CostTerm(H=weight * jacobian.T @ jacobian, c=weight * jacobian.T @ residual))
+        target = targets[index]
+        if isinstance(target, ContactPatch) and target.normal is not None:
+            normal = np.array(target.normal, dtype=float, copy=True)
+            normal /= max(np.linalg.norm(normal), 1e-12)
+            side = float(normal @ residual)
+            # Only penalize crossing to the opposite side of the source surface.
+            if side < -0.0005:
+                row = normal @ jacobian
+                terms.append(CostTerm(H=4 * weight * np.outer(row, row),
+                                      c=4 * weight * row * (side + 0.0005)))
     return CostTerm.sum(terms, nq=nq) if terms else None
 
 

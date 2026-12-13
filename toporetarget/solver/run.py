@@ -30,6 +30,7 @@ from toporetarget.config import (
 )
 from toporetarget.dataset import CanonicalDataset
 from toporetarget.solver.clip import CanonicalClip, build_retarget_track, load_canonical_clip, resolve_clip_paths
+from toporetarget.solver.contact_patch import ContactPatch
 from toporetarget.solver.hand import WRIST_DOF, HandSpec
 from toporetarget.solver.landmarks import FINGERTIP_LANDMARKS
 from toporetarget.solver.materialize import FloatingSceneFK
@@ -99,10 +100,18 @@ def solve_clip(
     for frame in tqdm(range(clip.n_frames), desc=f"{LOG_PREFIX} {clip.clip_id} {clip.side}"):
         patches_palm = None
         if source_contact_patches is not None:
-            patches_palm = {
-                index: RotLib.from_quat(object_quaternion[frame, 0]).apply(local_point) + object_position[frame, 0]
-                for index, local_point in source_contact_patches[frame].items()
-            }
+            rotation = RotLib.from_quat(object_quaternion[frame, 0])
+            patches_palm = {}
+            for index, target in source_contact_patches[frame].items():
+                if isinstance(target, ContactPatch):
+                    patches_palm[index] = ContactPatch(
+                        rotation.apply(target.point) + object_position[frame, 0],
+                        target.segment,
+                        None if target.normal is None else rotation.apply(target.normal),
+                        target.layer, target.source_bone,
+                    )
+                else:
+                    patches_palm[index] = rotation.apply(target) + object_position[frame, 0]
         qpos[frame] = solver.step_palm(
             track.landmarks[frame], object_position[frame], object_quaternion[frame],
             source_surface_targets=None if source_surface_targets is None else source_surface_targets[frame],

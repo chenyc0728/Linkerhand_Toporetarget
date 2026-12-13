@@ -16,6 +16,7 @@ import trimesh
 
 from toporetarget.config import COLLISION_SIDECAR
 from toporetarget.solver.hand import WRIST_DOF, HandPenetrationContact, HandSpec
+from toporetarget.solver.contact_patch import ContactPatch
 
 
 def _set_zero_joint_damping(joint) -> None:
@@ -636,7 +637,7 @@ class MuJoCoFloatingHandModel:
             rows.append((index, best_phi, normal @ jacobian))
         return rows
 
-    def robot_distal_patch_rows(self, targets: dict[int, np.ndarray]) -> list[tuple[int, np.ndarray, np.ndarray]]:
+    def robot_distal_patch_rows(self, targets: dict[int, np.ndarray | ContactPatch]) -> list[tuple[int, np.ndarray, np.ndarray]]:
         """Closest distal-surface point and Jacobian toward explicit object contact patches.
 
         ``targets`` are in the solver's palm frame. Existing source-tip probe spheres
@@ -644,14 +645,23 @@ class MuJoCoFloatingHandModel:
         """
         if not targets or not self._source_tip_geom_ids:
             return []
-        for index, point in targets.items():
+        for index, target in targets.items():
+            point = target.point if isinstance(target, ContactPatch) else target
             if index not in range(len(self.spec.fingers)) or np.asarray(point).shape != (3,):
                 raise ValueError(f"invalid distal patch target for finger {index}")
             self.data.mocap_pos[self._source_tip_mocap_ids[index]] = point
         mujoco.mj_forward(self.model, self.data)
         rows = []
-        for index, point in targets.items():
-            body = self.model.body(self.spec.fingers[index].links[-1]).id
+        for index, target in targets.items():
+            point = target.point if isinstance(target, ContactPatch) else target
+            finger = self.spec.fingers[index]
+            if isinstance(target, ContactPatch):
+                if target.segment not in (0, 1, 2):
+                    raise ValueError(f"invalid contact segment {target.segment}")
+                link = finger.links[finger.keypoint_links[target.segment]]
+            else:
+                link = finger.links[-1]
+            body = self.model.body(link).id
             geoms = [
                 geom for geom in self._hand_col_geom_ids if self.model.geom_bodyid[geom] == body
             ]

@@ -1,0 +1,122 @@
+[
+  {
+    "asset": "/home/chenyc/codes/toporetarget/data/grab/assets/bowl",
+    "parts": 16,
+    "cavity_probes": 1280,
+    "cavity_false_fill": 303,
+    "cavity_min_clearance_mm": -9.116569663020337,
+    "inner_wall_error": {
+      "n": 1662,
+      "median_mm": 4.275924025627001,
+      "p95_mm": 8.673863133529203,
+      "max_mm": 11.441606940699387
+    },
+    "outer_wall_error": {
+      "n": 1578,
+      "median_mm": 0.8129325472894124,
+      "p95_mm": 0.8214728496231684,
+      "max_mm": 2.423605413774917
+    },
+    "object_only_compile_s": 0.009828872978687286,
+    "object_probe_query_s": 0.0772809674963355,
+    "full_scene_compile_s": 0.07849410874769092,
+    "full_scene_20_frame_queries_s": 0.004070114344358444,
+    "full_scene_20_frame_query_range_s": [
+      0.004038287792354822,
+      0.004311047960072756
+    ],
+    "object_geoms": 16,
+    "finger_geoms": 5,
+    "distance_calls": 1600
+  },
+  {
+    "asset": "/home/chenyc/codes/toporetarget/reports/bowl_coacd_trials/threshold002_parts64",
+    "parts": 64,
+    "cavity_probes": 1280,
+    "cavity_false_fill": 99,
+    "cavity_min_clearance_mm": -2.6546571885182773,
+    "inner_wall_error": {
+      "n": 1662,
+      "median_mm": 1.8549693474466609,
+      "p95_mm": 4.511681193803175,
+      "max_mm": 5.481726812265402
+    },
+    "outer_wall_error": {
+      "n": 1578,
+      "median_mm": 0.8134082717531863,
+      "p95_mm": 0.820973869723853,
+      "max_mm": 2.858480679940345
+    },
+    "object_only_compile_s": 0.011006392072886229,
+    "object_probe_query_s": 0.20300955278798938,
+    "full_scene_compile_s": 0.08551863394677639,
+    "full_scene_20_frame_queries_s": 0.016458075027912855,
+    "full_scene_20_frame_query_range_s": [
+      0.01643610280007124,
+      0.01755567081272602
+    ],
+    "object_geoms": 64,
+    "finger_geoms": 5,
+    "distance_calls": 6400
+  },
+  {
+    "asset": "/home/chenyc/codes/toporetarget/reports/bowl_shell_trials/sector16_slice6",
+    "parts": 96,
+    "cavity_probes": 1280,
+    "cavity_false_fill": 0,
+    "cavity_min_clearance_mm": 0.17722847771393815,
+    "inner_wall_error": {
+      "n": 1662,
+      "median_mm": 0.9786437639738761,
+      "p95_mm": 1.8087913785134744,
+      "max_mm": 2.63982949744773
+    },
+    "outer_wall_error": {
+      "n": 1578,
+      "median_mm": 0.000997937647174945,
+      "p95_mm": 0.001005805103152251,
+      "max_mm": 0.09722266739809951
+    },
+    "object_only_compile_s": 0.011277305893599987,
+    "object_probe_query_s": 0.2944196732714772,
+    "full_scene_compile_s": 0.11327713774517179,
+    "full_scene_20_frame_queries_s": 0.02336402516812086,
+    "full_scene_20_frame_query_range_s": [
+      0.023166215978562832,
+      0.024973073042929173
+    ],
+    "object_geoms": 96,
+    "finger_geoms": 5,
+    "distance_calls": 9600
+  },
+  {
+    "asset": "/home/chenyc/codes/toporetarget/reports/bowl_shell_trials/sector16_slice8",
+    "parts": 128,
+    "cavity_probes": 1280,
+    "cavity_false_fill": 0,
+    "cavity_min_clearance_mm": 0.8231185230728016,
+    "inner_wall_error": {
+      "n": 1662,
+      "median_mm": 0.7706012452875322,
+      "p95_mm": 1.448829299300541,
+      "max_mm": 1.7966527072841076
+    },
+    "outer_wall_error": {
+      "n": 1578,
+      "median_mm": 0.0009981460764948188,
+      "p95_mm": 0.0010087034378478707,
+      "max_mm": 0.17480444672266054
+    },
+    "object_only_compile_s": 0.014799604192376137,
+    "object_probe_query_s": 0.3877301891334355,
+    "full_scene_compile_s": 0.080867491196841,
+    "full_scene_20_frame_queries_s": 0.016081612091511488,
+    "full_scene_20_frame_query_range_s": [
+      0.016005741897970438,
+      0.018006647005677223
+    ],
+    "object_geoms": 128,
+    "finger_geoms": 5,
+    "distance_calls": 12800
+  }
+]

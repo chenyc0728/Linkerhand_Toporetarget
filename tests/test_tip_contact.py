@@ -6,6 +6,7 @@ import numpy as np
 import trimesh
 
 from toporetarget.solver.model import MuJoCoFloatingHandModel
+from toporetarget.solver.materialize import FloatingSceneFK
 from toporetarget.solver.qp import build_contact_patch_cost, build_tip_contact_cost
 
 
@@ -67,3 +68,10 @@ def test_distal_patch_cost_uses_surface_witness_jacobian():
     assert cost is not None
     assert np.allclose(cost.H, np.diag([1000.0, 4000.0]))
     assert np.allclose(cost.c, [2.0, -6.0])
+
+
+def test_floating_scene_distance_queries_exclude_visual_mesh(right_hand, pen_dataset):
+    fk = FloatingSceneFK(right_hand, [pen_dataset / "assets/pen250/mesh.stl"])
+    assert fk.object_geom_ids
+    assert all(fk.model.geom_contype[geom] & 2 for geom in fk.object_geom_ids)
+    assert all("visual" not in fk.model.geom(geom).name for geom in fk.object_geom_ids)

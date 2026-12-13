@@ -11,7 +11,7 @@ from scipy.spatial.transform import Rotation as RotLib
 
 from toporetarget.config import COLLISION_SIDECAR
 from toporetarget.solver.hand import WRIST_DOF, HandSpec, body_link_index
-from toporetarget.solver.model import add_object_collision
+from toporetarget.solver.model import OBJECT_CONTYPE_BIT, add_object_collision
 
 VIZ_OBJECT_BODY = "viz_object"
 VIZ_OBJECT_PREFIX = "viz_obj"
@@ -111,7 +111,9 @@ class FloatingSceneFK:
         self.palm_bid = self.link_ids[0]
         self.object_bids = {b for b in range(self.model.nbody) if self.model.body_mocapid[b] >= 0}
         self.object_geom_ids = [
-            g for g in range(self.model.ngeom) if int(self.model.geom_bodyid[g]) in self.object_bids
+            g for g in range(self.model.ngeom)
+            if int(self.model.geom_bodyid[g]) in self.object_bids
+            and int(self.model.geom_contype[g]) & OBJECT_CONTYPE_BIT
         ]
         if contact_margin_m > 0.0:
             for g in self.object_geom_ids:
