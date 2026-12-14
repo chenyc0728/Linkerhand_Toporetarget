@@ -1,5 +1,6 @@
-"""Summarize all headless L20 pen-spin results without viewing rendered frames."""
+"""Summarize headless L20 pen-spin results without viewing rendered frames."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -20,17 +21,17 @@ CHAINS = ((1, 2, 3, 4), (5, 6, 7, 8), (9, 10, 11, 12),
           (13, 14, 15, 16), (17, 18, 19, 20))
 
 
-def summarize() -> dict:
+def summarize(results_dir: Path = BASE / "results", data_dir: Path = BASE / "left_mirror") -> dict:
     hand = HandSpec.from_config(load_config(ROOT / "toporetarget/robots/linkerhand_l20_left.json"))
     model = mujoco.MjModel.from_xml_path(str(hand.hand_xml))
     coupling = JointCoupling.from_model(model)
     trees = {}
     clips = []
-    for result in sorted((BASE / "results").glob("*/*_l20_left.npz")):
+    for result in sorted(results_dir.glob("*/*_l20_left.npz")):
         group = result.parent.name
         stem = result.stem.removesuffix("_l20_left")
         clip = stem.split("_f", 1)[0]
-        source = BASE / "left_mirror" / group
+        source = data_dir / group
         meta = json.loads((source / "motions" / f"{clip}.meta.json").read_text())
         object_name = meta["objects"][0]
         if group not in trees:
@@ -113,6 +114,11 @@ def summarize() -> dict:
 
 
 if __name__ == "__main__":
-    out = BASE / "results/summary.json"
-    out.write_text(json.dumps(summarize(), indent=2) + "\n")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--results-dir", type=Path, default=BASE / "results")
+    parser.add_argument("--data-dir", type=Path, default=BASE / "left_mirror")
+    parser.add_argument("--output", type=Path, default=None)
+    args = parser.parse_args()
+    out = args.output or args.results_dir / "summary.json"
+    out.write_text(json.dumps(summarize(args.results_dir, args.data_dir), indent=2) + "\n")
     print(out)
