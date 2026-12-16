@@ -14,6 +14,7 @@ dist/
 # Results and imported datasets are regenerated from the sources; of the
 # datasets under data/ only the pen-spin example ships.
 output/
+logs/
 data/*
 !data/README.md
 !data/pen_spin/
