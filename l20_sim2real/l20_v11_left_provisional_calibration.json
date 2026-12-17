@@ -1,0 +1,27 @@
+{
+  "calibration_id": "l20-v11-left-user-endpoints-provisional",
+  "status": "provisional_linear_sim_range",
+  "source": "User endpoint observations on 2026-12-17, SDK GUI L20 labels, V1.0.6 protocol and solver XML joint limits. Intermediate values and the opposite endpoints are linear estimates; thumb root/tip directions are assumed analogous to four fingers pending angle measurement.",
+  "feedback_slot_order": "ROLL_POS, YAW_POS, ROOT1_POS, TIP_POS; each group contains thumb, index, middle, ring, little",
+  "gui_slot_order": "ROOT1_POS, YAW_POS, ROLL_POS, TIP_POS; each group contains thumb, index, middle, ring, little",
+  "reserved_feedback_slots": [1, 2, 3, 4],
+  "reserved_gui_slots": [11, 12, 13, 14],
+  "axes": {
+    "thumb_cmc_yaw": {"slot": 0, "gui_slot": 10, "label": "拇指横摆", "codes": [0, 255], "radians": [1.4, 0], "manufacturer_range_deg": 80, "confirmed_endpoint": "255 -> 0"},
+    "thumb_cmc_roll": {"slot": 5, "gui_slot": 5, "label": "拇指侧摆", "codes": [0, 255], "radians": [1.22, 0], "manufacturer_range_deg": 90, "confirmed_endpoint": "0 -> 1.22"},
+    "thumb_cmc_pitch": {"slot": 10, "gui_slot": 0, "label": "拇指根部", "codes": [0, 255], "radians": [0.79, 0], "manufacturer_range_deg": 47.9, "confirmed_endpoint": null},
+    "thumb_mcp": {"slot": 15, "gui_slot": 15, "label": "拇指尖部", "codes": [0, 255], "radians": [1.05, 0], "manufacturer_range_deg": 155.7, "confirmed_endpoint": null},
+    "index_mcp_roll": {"slot": 6, "gui_slot": 6, "label": "食指侧摆", "codes": [0, 255], "radians": [-0.17, 0.17], "manufacturer_range_deg": 30, "confirmed_endpoint": "0 -> lower limit"},
+    "index_mcp_pitch": {"slot": 11, "gui_slot": 1, "label": "食指根部", "codes": [0, 255], "radians": [1.4, 0], "manufacturer_range_deg": 75, "confirmed_endpoint": "255 -> 0"},
+    "index_pip": {"slot": 16, "gui_slot": 16, "label": "食指末端", "codes": [0, 255], "radians": [1.57, 0], "manufacturer_range_deg": 75, "confirmed_endpoint": "255 -> 0", "observed_direction": "12-count decrease visibly flexed toward palm; increase returned, confirmed by operator; actual radian slope still unmeasured"},
+    "middle_mcp_roll": {"slot": 7, "gui_slot": 7, "label": "中指侧摆", "codes": [0, 255], "radians": [-0.17, 0.17], "manufacturer_range_deg": 30, "confirmed_endpoint": "0 -> lower limit"},
+    "middle_mcp_pitch": {"slot": 12, "gui_slot": 2, "label": "中指根部", "codes": [0, 255], "radians": [1.4, 0], "manufacturer_range_deg": 75, "confirmed_endpoint": "255 -> 0"},
+    "middle_pip": {"slot": 17, "gui_slot": 17, "label": "中指末端", "codes": [0, 255], "radians": [1.57, 0], "manufacturer_range_deg": 75, "confirmed_endpoint": "255 -> 0"},
+    "ring_mcp_roll": {"slot": 8, "gui_slot": 8, "label": "无名指侧摆", "codes": [0, 255], "radians": [-0.17, 0.17], "manufacturer_range_deg": 30, "confirmed_endpoint": "0 -> lower limit"},
+    "ring_mcp_pitch": {"slot": 13, "gui_slot": 3, "label": "无名指根部", "codes": [0, 255], "radians": [1.4, 0], "manufacturer_range_deg": 75, "confirmed_endpoint": "255 -> 0"},
+    "ring_pip": {"slot": 18, "gui_slot": 18, "label": "无名指末端", "codes": [0, 255], "radians": [1.57, 0], "manufacturer_range_deg": 75, "confirmed_endpoint": "255 -> 0"},
+    "pinky_mcp_roll": {"slot": 9, "gui_slot": 9, "label": "小指侧摆", "codes": [0, 255], "radians": [-0.17, 0.17], "manufacturer_range_deg": 30, "confirmed_endpoint": "0 -> lower limit"},
+    "pinky_mcp_pitch": {"slot": 14, "gui_slot": 4, "label": "小指根部", "codes": [0, 255], "radians": [1.4, 0], "manufacturer_range_deg": 75, "confirmed_endpoint": "255 -> 0"},
+    "pinky_pip": {"slot": 19, "gui_slot": 19, "label": "小指末端", "codes": [0, 255], "radians": [1.57, 0], "manufacturer_range_deg": 75, "confirmed_endpoint": "255 -> 0"}
+  }
+}
