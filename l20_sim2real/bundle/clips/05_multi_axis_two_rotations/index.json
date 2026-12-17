@@ -1,0 +1,44 @@
+{
+  "schema": "wuji_pen_spin_clips:1",
+  "group_id": "05_multi_axis_two_rotations",
+  "group_name": "L20 left P5 smoke",
+  "frame_dt": 0.02,
+  "clip_count": 7,
+  "clips": [
+    {
+      "clip_id": "clip_001",
+      "file": "clip_001.npz",
+      "sha256": "3d537b7941710a8b46aba1118e9da86a4e96caef0adb6167b29771df3e782c1f"
+    },
+    {
+      "clip_id": "clip_002",
+      "file": "clip_002.npz",
+      "sha256": "18d29f8ff0ad20281d4c9b70ce3b0479d67c2b3f371c2104c05a80d84aaf2d89"
+    },
+    {
+      "clip_id": "clip_003",
+      "file": "clip_003.npz",
+      "sha256": "918074b6f7f5e14edd9c9779b82e00e9926b4c5a1688676d8116159d9b8fd4a2"
+    },
+    {
+      "clip_id": "clip_004",
+      "file": "clip_004.npz",
+      "sha256": "6185e796ef75bedbf7bfdbf2e1c59521baa8ef7005678316086bcff83f7e4483"
+    },
+    {
+      "clip_id": "clip_005",
+      "file": "clip_005.npz",
+      "sha256": "cb9d3fa491b1be2f2754007c9c2f5bf3a34226eba67086dcf1fe9e434b063e5f"
+    },
+    {
+      "clip_id": "clip_006",
+      "file": "clip_006.npz",
+      "sha256": "abf1214570932eb7290092c6506626138c0510e8dba9fca1dd48fdcdadbd076b"
+    },
+    {
+      "clip_id": "clip_007",
+      "file": "clip_007.npz",
+      "sha256": "54f9067f9da4f5de511b0b898ff7f20f82d3ebfcc8fc31aecca6d401a44deef8"
+    }
+  ]
+}

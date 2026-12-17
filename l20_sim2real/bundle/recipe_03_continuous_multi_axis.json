@@ -1,0 +1,14 @@
+{
+  "schema": "wuji_pen_spin_recipe:1",
+  "clips": [
+    "03_continuous_multi_axis/clip_001",
+    "03_continuous_multi_axis/clip_002",
+    "03_continuous_multi_axis/clip_003",
+    "03_continuous_multi_axis/clip_004",
+    "03_continuous_multi_axis/clip_005",
+    "03_continuous_multi_axis/clip_006",
+    "03_continuous_multi_axis/clip_007",
+    "03_continuous_multi_axis/clip_008",
+    "03_continuous_multi_axis/clip_009"
+  ]
+}

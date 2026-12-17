@@ -1,0 +1,2235 @@
+{
+  "label": "abl_iter2000_capsule",
+  "policy_onnx": "output/p5_l20_clip/l20_policy_iter2000.onnx",
+  "arguments": {
+    "policy_onnx": "output/p5_l20_clip/l20_policy_iter2000.onnx",
+    "label": "abl_iter2000_capsule",
+    "groups": [
+      "05_multi_axis_two_rotations"
+    ],
+    "clips": null,
+    "out_dir": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full",
+    "workers": 4,
+    "summary_only": true,
+    "force": false,
+    "steps": null,
+    "hold_s": null,
+    "residual_clip": null,
+    "no_residual_clip": false,
+    "action_scale": null,
+    "alpha": null,
+    "mimic_solref": null,
+    "physics_dt": null,
+    "pen_mass": null,
+    "kp_scale": null,
+    "kv_scale": null,
+    "impratio": null,
+    "cone": null,
+    "hand_mass_scale": null,
+    "capsule_proxy": true
+  },
+  "failures": [],
+  "groups": {
+    "05_multi_axis_two_rotations": {
+      "clip_count": 7,
+      "mean_clip_max_mm": 150.72572683649403,
+      "median_clip_max_mm": 150.70241689682007,
+      "max_clip_max_mm": 286.79153323173523,
+      "mean_clip_p95_mm": 141.0752770091806,
+      "mean_clip_mean_mm": 86.49943399592915,
+      "mean_clip_median_mm": 80.32229782215187,
+      "min_gap_mm": -6.3624815084040165,
+      "contact_frames_total": 4240,
+      "frames_total": 5529,
+      "trajectory_frames_total": 5186,
+      "contact_share": 0.7668656176523784,
+      "mean_saturated_share": 0.818542078365955,
+      "mean_near_clip_share": 0.9088665298716733,
+      "max_mimic_residual_rad": 0.22742073237895966,
+      "clips_below_10mm_max": 0,
+      "clips_below_50mm_max": 2,
+      "clips_p95_below_10mm": 0,
+      "mean_first150_max_mm": 76.31065137684345,
+      "mean_first150_p95_mm": 62.73703029645338,
+      "clips_any_over_50mm": 5,
+      "total_frames_over_50mm": 2850,
+      "total_no_contact_steps": 1289
+    }
+  },
+  "clips": [
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_001",
+      "clip_id": "05_multi_axis_two_rotations/clip_001",
+      "trajectory_length": 495,
+      "steps_run": 544,
+      "distinct_applied_frames": 495,
+      "stop_reason": "time_out",
+      "max_mm": 286.79153323173523,
+      "p95_mm": 275.4167765378952,
+      "mean_mm": 143.77614287899203,
+      "median_mm": 95.48449888825417,
+      "final_mm": 245.7437366247177,
+      "error_mm_at_step": {
+        "1": 4.062891006469727,
+        "13": 12.129049748182297,
+        "25": 15.403835102915764,
+        "50": 17.034539952874184,
+        "75": 24.67944473028183,
+        "100": 18.42307485640049,
+        "150": 74.90125298500061,
+        "last": 245.7437366247177
+      },
+      "first_150_max_mm": 74.90125298500061,
+      "first_150_p95_mm": 46.222323365509446,
+      "first_150_mean_mm": 21.757703044762213,
+      "hold_mean_mm": 14.449287167921359,
+      "hold_max_mm": 17.002344131469727,
+      "max_error_applied_frame": 268,
+      "first_applied_frame_over_50mm": 94,
+      "frames_over_50mm_count": 401,
+      "no_contact_steps": 290,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 21.757703044762213,
+          "max_mm": 74.90125298500061,
+          "p95_mm": 46.222323365509446
+        },
+        "frames_101_250": {
+          "mean_mm": 92.56894494096437,
+          "max_mm": 113.74213546514511,
+          "p95_mm": 97.8202261030674
+        },
+        "frames_251_500": {
+          "mean_mm": 250.26731364062576,
+          "max_mm": 286.79153323173523,
+          "p95_mm": 280.11405020952225
+        }
+      },
+      "min_gap_mm": -4.698682110756636,
+      "frames_with_contact": 254,
+      "contact_segment_frame_counts": {
+        "index_distal": 63,
+        "index_middle": 1,
+        "thumb_distal": 81,
+        "middle_distal": 134,
+        "ring_distal": 15,
+        "ring_middle": 52,
+        "middle_middle": 20,
+        "hand_base_link": 161,
+        "thumb_metacarpals": 32,
+        "thumb_proximal": 1,
+        "thumb_metacarpals_base2": 6,
+        "ring_proximal": 6,
+        "pinky_proximal": 5,
+        "pinky_distal": 1
+      },
+      "max_raw_action_abs": 4.768158912658691,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5944120209006702,
+      "processed_saturation_share": 0.8860294117647058,
+      "processed_near_clip_share": 0.9650735294117647,
+      "max_mimic_residual_rad": 0.22596490383148193,
+      "mean_mimic_residual_rad": 0.04970145623048987,
+      "first_frame_contact_segments": [
+        "index_distal",
+        "index_middle",
+        "thumb_distal"
+      ],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "abl_iter2000_capsule",
+        "clip_id": "05_multi_axis_two_rotations/clip_001",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter2000.onnx",
+        "trajectory_length": 495,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "capsule_proxy": {
+          "enabled": true,
+          "mesh_dir": "/home/chenyc/codes/toporetarget/linkerhand_l20/left/meshes/collisions",
+          "geoms": [
+            {
+              "name": "col_thumb_metacarpals_base2",
+              "mesh": "thumb_metacarpals_base2",
+              "radius_m": 0.01807615841789943,
+              "half_length_m": 0.011117857769683073,
+              "length_m": 0.058388032375165
+            },
+            {
+              "name": "col_thumb_metacarpals_base1",
+              "mesh": "thumb_metacarpals_base1",
+              "radius_m": 0.011813489099342583,
+              "half_length_m": 0.011308856869900852,
+              "length_m": 0.04624469193848687
+            },
+            {
+              "name": "col_thumb_metacarpals",
+              "mesh": "thumb_metacarpals",
+              "radius_m": 0.0173065550053765,
+              "half_length_m": 0.018386808010134585,
+              "length_m": 0.07138672603102217
+            },
+            {
+              "name": "col_thumb_proximal",
+              "mesh": "thumb_proximal",
+              "radius_m": 0.011815156672459425,
+              "half_length_m": 0.008994466992539182,
+              "length_m": 0.041619247329997215
+            },
+            {
+              "name": "col_thumb_distal",
+              "mesh": "thumb_distal",
+              "radius_m": 0.009800235218581418,
+              "half_length_m": 0.010838027168435408,
+              "length_m": 0.04127652477403365
+            },
+            {
+              "name": "col_index_metacarpals",
+              "mesh": "index_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_index_proximal",
+              "mesh": "index_proximal",
+              "radius_m": 0.010468703369126857,
+              "half_length_m": 0.015994094233273953,
+              "length_m": 0.05292559520480162
+            },
+            {
+              "name": "col_index_middle",
+              "mesh": "index_middle",
+              "radius_m": 0.00923662903247957,
+              "half_length_m": 0.009211542928305658,
+              "length_m": 0.03689634392157046
+            },
+            {
+              "name": "col_index_distal",
+              "mesh": "index_distal",
+              "radius_m": 0.008532453084776718,
+              "half_length_m": 0.010763400065501789,
+              "length_m": 0.03859170630055701
+            },
+            {
+              "name": "col_middle_metacarpals",
+              "mesh": "middle_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_middle_proximal",
+              "mesh": "middle_proximal",
+              "radius_m": 0.010475541998486949,
+              "half_length_m": 0.01598570392893601,
+              "length_m": 0.05292249185484592
+            },
+            {
+              "name": "col_middle_middle",
+              "mesh": "middle_middle",
+              "radius_m": 0.00923519829794699,
+              "half_length_m": 0.009211823724748755,
+              "length_m": 0.03689404404539149
+            },
+            {
+              "name": "col_middle_distal",
+              "mesh": "middle_distal",
+              "radius_m": 0.008532135992119268,
+              "half_length_m": 0.010765041337228207,
+              "length_m": 0.03859435465869495
+            },
+            {
+              "name": "col_ring_metacarpals",
+              "mesh": "ring_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_ring_proximal",
+              "mesh": "ring_proximal",
+              "radius_m": 0.010485880529258206,
+              "half_length_m": 0.015975309847662576,
+              "length_m": 0.052922380753841564
+            },
+            {
+              "name": "col_ring_middle",
+              "mesh": "ring_middle",
+              "radius_m": 0.009232116048529266,
+              "half_length_m": 0.009211977207137696,
+              "length_m": 0.03688818651133392
+            },
+            {
+              "name": "col_ring_distal",
+              "mesh": "ring_distal",
+              "radius_m": 0.00853245236825283,
+              "half_length_m": 0.010763386185740173,
+              "length_m": 0.03859167710798601
+            },
+            {
+              "name": "col_pinky_metacarpals",
+              "mesh": "pinky_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_pinky_proximal",
+              "mesh": "pinky_proximal",
+              "radius_m": 0.010488024161609166,
+              "half_length_m": 0.015976267266644157,
+              "length_m": 0.052928582856506645
+            },
+            {
+              "name": "col_pinky_middle",
+              "mesh": "pinky_middle",
+              "radius_m": 0.009233246873939178,
+              "half_length_m": 0.009219436662965114,
+              "length_m": 0.036905367073808586
+            },
+            {
+              "name": "col_pinky_distal",
+              "mesh": "pinky_distal",
+              "radius_m": 0.008532441961649952,
+              "half_length_m": 0.010763436863715076,
+              "length_m": 0.03859175765073006
+            }
+          ]
+        },
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/abl_iter2000_capsule__05_multi_axis_two_rotations__clip_001.json"
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_002",
+      "clip_id": "05_multi_axis_two_rotations/clip_002",
+      "trajectory_length": 688,
+      "steps_run": 737,
+      "distinct_applied_frames": 688,
+      "stop_reason": "time_out",
+      "max_mm": 150.70241689682007,
+      "p95_mm": 139.24141526222226,
+      "mean_mm": 92.63188215863501,
+      "median_mm": 118.95781010389328,
+      "final_mm": 136.87430322170258,
+      "error_mm_at_step": {
+        "1": 3.525511594489217,
+        "13": 15.570072457194328,
+        "25": 18.686262890696526,
+        "50": 38.35736960172653,
+        "75": 38.32152485847473,
+        "100": 46.7488057911396,
+        "150": 44.718943536281586,
+        "last": 136.87430322170258
+      },
+      "first_150_max_mm": 51.80569365620613,
+      "first_150_p95_mm": 48.545924574136734,
+      "first_150_mean_mm": 37.03288166938971,
+      "hold_mean_mm": 23.82192971203856,
+      "hold_max_mm": 39.11778703331947,
+      "max_error_applied_frame": 518,
+      "first_applied_frame_over_50mm": 57,
+      "frames_over_50mm_count": 542,
+      "no_contact_steps": 32,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 37.03288166938971,
+          "max_mm": 51.80569365620613,
+          "p95_mm": 48.545924574136734
+        },
+        "frames_101_250": {
+          "mean_mm": 56.49684578180313,
+          "max_mm": 68.4506967663765,
+          "p95_mm": 67.76054501533508
+        },
+        "frames_251_500": {
+          "mean_mm": 113.5096928179264,
+          "max_mm": 139.10038769245148,
+          "p95_mm": 136.90081909298897
+        },
+        "frames_501_plus": {
+          "mean_mm": 138.30382261365492,
+          "max_mm": 150.70241689682007,
+          "p95_mm": 148.7924486398697
+        }
+      },
+      "min_gap_mm": -3.002641722559929,
+      "frames_with_contact": 705,
+      "contact_segment_frame_counts": {
+        "index_distal": 5,
+        "index_middle": 80,
+        "thumb_distal": 17,
+        "middle_distal": 192,
+        "ring_distal": 48,
+        "index_proximal": 389,
+        "hand_base_link": 465,
+        "middle_middle": 104,
+        "thumb_metacarpals": 156,
+        "middle_proximal": 6,
+        "thumb_metacarpals_base2": 32,
+        "ring_middle": 98,
+        "thumb_proximal": 4
+      },
+      "max_raw_action_abs": 3.464761972427368,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5982663150032631,
+      "processed_saturation_share": 0.9552238805970149,
+      "processed_near_clip_share": 0.994572591587517,
+      "max_mimic_residual_rad": 0.09270426630973816,
+      "mean_mimic_residual_rad": 0.030710794713368367,
+      "first_frame_contact_segments": [
+        "index_distal",
+        "index_middle",
+        "thumb_distal"
+      ],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "abl_iter2000_capsule",
+        "clip_id": "05_multi_axis_two_rotations/clip_002",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter2000.onnx",
+        "trajectory_length": 688,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "capsule_proxy": {
+          "enabled": true,
+          "mesh_dir": "/home/chenyc/codes/toporetarget/linkerhand_l20/left/meshes/collisions",
+          "geoms": [
+            {
+              "name": "col_thumb_metacarpals_base2",
+              "mesh": "thumb_metacarpals_base2",
+              "radius_m": 0.01807615841789943,
+              "half_length_m": 0.011117857769683073,
+              "length_m": 0.058388032375165
+            },
+            {
+              "name": "col_thumb_metacarpals_base1",
+              "mesh": "thumb_metacarpals_base1",
+              "radius_m": 0.011813489099342583,
+              "half_length_m": 0.011308856869900852,
+              "length_m": 0.04624469193848687
+            },
+            {
+              "name": "col_thumb_metacarpals",
+              "mesh": "thumb_metacarpals",
+              "radius_m": 0.0173065550053765,
+              "half_length_m": 0.018386808010134585,
+              "length_m": 0.07138672603102217
+            },
+            {
+              "name": "col_thumb_proximal",
+              "mesh": "thumb_proximal",
+              "radius_m": 0.011815156672459425,
+              "half_length_m": 0.008994466992539182,
+              "length_m": 0.041619247329997215
+            },
+            {
+              "name": "col_thumb_distal",
+              "mesh": "thumb_distal",
+              "radius_m": 0.009800235218581418,
+              "half_length_m": 0.010838027168435408,
+              "length_m": 0.04127652477403365
+            },
+            {
+              "name": "col_index_metacarpals",
+              "mesh": "index_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_index_proximal",
+              "mesh": "index_proximal",
+              "radius_m": 0.010468703369126857,
+              "half_length_m": 0.015994094233273953,
+              "length_m": 0.05292559520480162
+            },
+            {
+              "name": "col_index_middle",
+              "mesh": "index_middle",
+              "radius_m": 0.00923662903247957,
+              "half_length_m": 0.009211542928305658,
+              "length_m": 0.03689634392157046
+            },
+            {
+              "name": "col_index_distal",
+              "mesh": "index_distal",
+              "radius_m": 0.008532453084776718,
+              "half_length_m": 0.010763400065501789,
+              "length_m": 0.03859170630055701
+            },
+            {
+              "name": "col_middle_metacarpals",
+              "mesh": "middle_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_middle_proximal",
+              "mesh": "middle_proximal",
+              "radius_m": 0.010475541998486949,
+              "half_length_m": 0.01598570392893601,
+              "length_m": 0.05292249185484592
+            },
+            {
+              "name": "col_middle_middle",
+              "mesh": "middle_middle",
+              "radius_m": 0.00923519829794699,
+              "half_length_m": 0.009211823724748755,
+              "length_m": 0.03689404404539149
+            },
+            {
+              "name": "col_middle_distal",
+              "mesh": "middle_distal",
+              "radius_m": 0.008532135992119268,
+              "half_length_m": 0.010765041337228207,
+              "length_m": 0.03859435465869495
+            },
+            {
+              "name": "col_ring_metacarpals",
+              "mesh": "ring_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_ring_proximal",
+              "mesh": "ring_proximal",
+              "radius_m": 0.010485880529258206,
+              "half_length_m": 0.015975309847662576,
+              "length_m": 0.052922380753841564
+            },
+            {
+              "name": "col_ring_middle",
+              "mesh": "ring_middle",
+              "radius_m": 0.009232116048529266,
+              "half_length_m": 0.009211977207137696,
+              "length_m": 0.03688818651133392
+            },
+            {
+              "name": "col_ring_distal",
+              "mesh": "ring_distal",
+              "radius_m": 0.00853245236825283,
+              "half_length_m": 0.010763386185740173,
+              "length_m": 0.03859167710798601
+            },
+            {
+              "name": "col_pinky_metacarpals",
+              "mesh": "pinky_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_pinky_proximal",
+              "mesh": "pinky_proximal",
+              "radius_m": 0.010488024161609166,
+              "half_length_m": 0.015976267266644157,
+              "length_m": 0.052928582856506645
+            },
+            {
+              "name": "col_pinky_middle",
+              "mesh": "pinky_middle",
+              "radius_m": 0.009233246873939178,
+              "half_length_m": 0.009219436662965114,
+              "length_m": 0.036905367073808586
+            },
+            {
+              "name": "col_pinky_distal",
+              "mesh": "pinky_distal",
+              "radius_m": 0.008532441961649952,
+              "half_length_m": 0.010763436863715076,
+              "length_m": 0.03859175765073006
+            }
+          ]
+        },
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/abl_iter2000_capsule__05_multi_axis_two_rotations__clip_002.json"
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_003",
+      "clip_id": "05_multi_axis_two_rotations/clip_003",
+      "trajectory_length": 769,
+      "steps_run": 818,
+      "distinct_applied_frames": 769,
+      "stop_reason": "time_out",
+      "max_mm": 137.27566599845886,
+      "p95_mm": 134.22956839203835,
+      "mean_mm": 97.32139068553201,
+      "median_mm": 100.6515584886074,
+      "final_mm": 72.81280308961868,
+      "error_mm_at_step": {
+        "1": 4.378712736070156,
+        "13": 21.61875180900097,
+        "25": 35.10979190468788,
+        "50": 36.38935089111328,
+        "75": 50.568461418151855,
+        "100": 56.64193257689476,
+        "150": 113.6394664645195,
+        "last": 72.81280308961868
+      },
+      "first_150_max_mm": 124.39823895692825,
+      "first_150_p95_mm": 117.51363910734652,
+      "first_150_mean_mm": 52.64546984806657,
+      "hold_mean_mm": 29.948941812071265,
+      "hold_max_mm": 36.39216721057892,
+      "max_error_applied_frame": 344,
+      "first_applied_frame_over_50mm": 24,
+      "frames_over_50mm_count": 745,
+      "no_contact_steps": 29,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 52.64546984806657,
+          "max_mm": 124.39823895692825,
+          "p95_mm": 117.51363910734652
+        },
+        "frames_101_250": {
+          "mean_mm": 116.46471112966537,
+          "max_mm": 123.06595593690872,
+          "p95_mm": 122.3489660769701
+        },
+        "frames_251_500": {
+          "mean_mm": 124.87066811323166,
+          "max_mm": 137.27566599845886,
+          "p95_mm": 136.2275019288063
+        },
+        "frames_501_plus": {
+          "mean_mm": 85.91307240969209,
+          "max_mm": 100.57174414396286,
+          "p95_mm": 99.66483637690544
+        }
+      },
+      "min_gap_mm": -4.459051880985498,
+      "frames_with_contact": 789,
+      "contact_segment_frame_counts": {
+        "index_distal": 20,
+        "middle_distal": 103,
+        "ring_distal": 1,
+        "thumb_distal": 363,
+        "index_middle": 4,
+        "ring_middle": 44,
+        "middle_middle": 9,
+        "hand_base_link": 457,
+        "thumb_proximal": 512,
+        "thumb_metacarpals": 19,
+        "ring_proximal": 16,
+        "pinky_distal": 14,
+        "pinky_proximal": 479,
+        "index_proximal": 472,
+        "middle_proximal": 97
+      },
+      "max_raw_action_abs": 4.32122802734375,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5983291214427622,
+      "processed_saturation_share": 0.9400977995110025,
+      "processed_near_clip_share": 0.9951100244498777,
+      "max_mimic_residual_rad": 0.1394389271736145,
+      "mean_mimic_residual_rad": 0.046725927935207315,
+      "first_frame_contact_segments": [
+        "index_distal",
+        "middle_distal",
+        "ring_distal",
+        "thumb_distal"
+      ],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "abl_iter2000_capsule",
+        "clip_id": "05_multi_axis_two_rotations/clip_003",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter2000.onnx",
+        "trajectory_length": 769,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "capsule_proxy": {
+          "enabled": true,
+          "mesh_dir": "/home/chenyc/codes/toporetarget/linkerhand_l20/left/meshes/collisions",
+          "geoms": [
+            {
+              "name": "col_thumb_metacarpals_base2",
+              "mesh": "thumb_metacarpals_base2",
+              "radius_m": 0.01807615841789943,
+              "half_length_m": 0.011117857769683073,
+              "length_m": 0.058388032375165
+            },
+            {
+              "name": "col_thumb_metacarpals_base1",
+              "mesh": "thumb_metacarpals_base1",
+              "radius_m": 0.011813489099342583,
+              "half_length_m": 0.011308856869900852,
+              "length_m": 0.04624469193848687
+            },
+            {
+              "name": "col_thumb_metacarpals",
+              "mesh": "thumb_metacarpals",
+              "radius_m": 0.0173065550053765,
+              "half_length_m": 0.018386808010134585,
+              "length_m": 0.07138672603102217
+            },
+            {
+              "name": "col_thumb_proximal",
+              "mesh": "thumb_proximal",
+              "radius_m": 0.011815156672459425,
+              "half_length_m": 0.008994466992539182,
+              "length_m": 0.041619247329997215
+            },
+            {
+              "name": "col_thumb_distal",
+              "mesh": "thumb_distal",
+              "radius_m": 0.009800235218581418,
+              "half_length_m": 0.010838027168435408,
+              "length_m": 0.04127652477403365
+            },
+            {
+              "name": "col_index_metacarpals",
+              "mesh": "index_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_index_proximal",
+              "mesh": "index_proximal",
+              "radius_m": 0.010468703369126857,
+              "half_length_m": 0.015994094233273953,
+              "length_m": 0.05292559520480162
+            },
+            {
+              "name": "col_index_middle",
+              "mesh": "index_middle",
+              "radius_m": 0.00923662903247957,
+              "half_length_m": 0.009211542928305658,
+              "length_m": 0.03689634392157046
+            },
+            {
+              "name": "col_index_distal",
+              "mesh": "index_distal",
+              "radius_m": 0.008532453084776718,
+              "half_length_m": 0.010763400065501789,
+              "length_m": 0.03859170630055701
+            },
+            {
+              "name": "col_middle_metacarpals",
+              "mesh": "middle_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_middle_proximal",
+              "mesh": "middle_proximal",
+              "radius_m": 0.010475541998486949,
+              "half_length_m": 0.01598570392893601,
+              "length_m": 0.05292249185484592
+            },
+            {
+              "name": "col_middle_middle",
+              "mesh": "middle_middle",
+              "radius_m": 0.00923519829794699,
+              "half_length_m": 0.009211823724748755,
+              "length_m": 0.03689404404539149
+            },
+            {
+              "name": "col_middle_distal",
+              "mesh": "middle_distal",
+              "radius_m": 0.008532135992119268,
+              "half_length_m": 0.010765041337228207,
+              "length_m": 0.03859435465869495
+            },
+            {
+              "name": "col_ring_metacarpals",
+              "mesh": "ring_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_ring_proximal",
+              "mesh": "ring_proximal",
+              "radius_m": 0.010485880529258206,
+              "half_length_m": 0.015975309847662576,
+              "length_m": 0.052922380753841564
+            },
+            {
+              "name": "col_ring_middle",
+              "mesh": "ring_middle",
+              "radius_m": 0.009232116048529266,
+              "half_length_m": 0.009211977207137696,
+              "length_m": 0.03688818651133392
+            },
+            {
+              "name": "col_ring_distal",
+              "mesh": "ring_distal",
+              "radius_m": 0.00853245236825283,
+              "half_length_m": 0.010763386185740173,
+              "length_m": 0.03859167710798601
+            },
+            {
+              "name": "col_pinky_metacarpals",
+              "mesh": "pinky_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_pinky_proximal",
+              "mesh": "pinky_proximal",
+              "radius_m": 0.010488024161609166,
+              "half_length_m": 0.015976267266644157,
+              "length_m": 0.052928582856506645
+            },
+            {
+              "name": "col_pinky_middle",
+              "mesh": "pinky_middle",
+              "radius_m": 0.009233246873939178,
+              "half_length_m": 0.009219436662965114,
+              "length_m": 0.036905367073808586
+            },
+            {
+              "name": "col_pinky_distal",
+              "mesh": "pinky_distal",
+              "radius_m": 0.008532441961649952,
+              "half_length_m": 0.010763436863715076,
+              "length_m": 0.03859175765073006
+            }
+          ]
+        },
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/abl_iter2000_capsule__05_multi_axis_two_rotations__clip_003.json"
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_004",
+      "clip_id": "05_multi_axis_two_rotations/clip_004",
+      "trajectory_length": 738,
+      "steps_run": 787,
+      "distinct_applied_frames": 738,
+      "stop_reason": "time_out",
+      "max_mm": 29.667053371667862,
+      "p95_mm": 25.500320643186562,
+      "mean_mm": 12.077727733449738,
+      "median_mm": 10.728403925895691,
+      "final_mm": 12.142186984419823,
+      "error_mm_at_step": {
+        "1": 3.8463473320007324,
+        "13": 23.216037079691887,
+        "25": 21.238358691334724,
+        "50": 19.483180716633797,
+        "75": 25.348026305437088,
+        "100": 27.14751660823822,
+        "150": 5.1993727684021,
+        "last": 12.142186984419823
+      },
+      "first_150_max_mm": 29.667053371667862,
+      "first_150_p95_mm": 28.73320886865258,
+      "first_150_mean_mm": 20.982022838046152,
+      "hold_mean_mm": 20.83294013781207,
+      "hold_max_mm": 27.934303507208824,
+      "max_error_applied_frame": 63,
+      "first_applied_frame_over_50mm": null,
+      "frames_over_50mm_count": 0,
+      "no_contact_steps": 2,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 20.982022838046152,
+          "max_mm": 29.667053371667862,
+          "p95_mm": 28.73320886865258
+        },
+        "frames_101_250": {
+          "mean_mm": 7.1114133546749745,
+          "max_mm": 16.438551247119904,
+          "p95_mm": 14.598163357004522
+        },
+        "frames_251_500": {
+          "mean_mm": 11.019659299403429,
+          "max_mm": 17.330694943666458,
+          "p95_mm": 14.973905216902493
+        },
+        "frames_501_plus": {
+          "mean_mm": 10.70144081209248,
+          "max_mm": 25.13991855084896,
+          "p95_mm": 23.38282726705074
+        }
+      },
+      "min_gap_mm": -3.4072017297148705,
+      "frames_with_contact": 785,
+      "contact_segment_frame_counts": {
+        "index_distal": 252,
+        "thumb_distal": 527,
+        "index_middle": 557,
+        "ring_distal": 318,
+        "middle_distal": 654,
+        "middle_middle": 341,
+        "ring_middle": 243,
+        "index_proximal": 19
+      },
+      "max_raw_action_abs": 3.418868064880371,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5502721095289632,
+      "processed_saturation_share": 0.5463786531130876,
+      "processed_near_clip_share": 0.6683608640406608,
+      "max_mimic_residual_rad": 0.09392084181308746,
+      "mean_mimic_residual_rad": 0.02914152715445095,
+      "first_frame_contact_segments": [
+        "index_distal",
+        "thumb_distal"
+      ],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "abl_iter2000_capsule",
+        "clip_id": "05_multi_axis_two_rotations/clip_004",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter2000.onnx",
+        "trajectory_length": 738,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "capsule_proxy": {
+          "enabled": true,
+          "mesh_dir": "/home/chenyc/codes/toporetarget/linkerhand_l20/left/meshes/collisions",
+          "geoms": [
+            {
+              "name": "col_thumb_metacarpals_base2",
+              "mesh": "thumb_metacarpals_base2",
+              "radius_m": 0.01807615841789943,
+              "half_length_m": 0.011117857769683073,
+              "length_m": 0.058388032375165
+            },
+            {
+              "name": "col_thumb_metacarpals_base1",
+              "mesh": "thumb_metacarpals_base1",
+              "radius_m": 0.011813489099342583,
+              "half_length_m": 0.011308856869900852,
+              "length_m": 0.04624469193848687
+            },
+            {
+              "name": "col_thumb_metacarpals",
+              "mesh": "thumb_metacarpals",
+              "radius_m": 0.0173065550053765,
+              "half_length_m": 0.018386808010134585,
+              "length_m": 0.07138672603102217
+            },
+            {
+              "name": "col_thumb_proximal",
+              "mesh": "thumb_proximal",
+              "radius_m": 0.011815156672459425,
+              "half_length_m": 0.008994466992539182,
+              "length_m": 0.041619247329997215
+            },
+            {
+              "name": "col_thumb_distal",
+              "mesh": "thumb_distal",
+              "radius_m": 0.009800235218581418,
+              "half_length_m": 0.010838027168435408,
+              "length_m": 0.04127652477403365
+            },
+            {
+              "name": "col_index_metacarpals",
+              "mesh": "index_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_index_proximal",
+              "mesh": "index_proximal",
+              "radius_m": 0.010468703369126857,
+              "half_length_m": 0.015994094233273953,
+              "length_m": 0.05292559520480162
+            },
+            {
+              "name": "col_index_middle",
+              "mesh": "index_middle",
+              "radius_m": 0.00923662903247957,
+              "half_length_m": 0.009211542928305658,
+              "length_m": 0.03689634392157046
+            },
+            {
+              "name": "col_index_distal",
+              "mesh": "index_distal",
+              "radius_m": 0.008532453084776718,
+              "half_length_m": 0.010763400065501789,
+              "length_m": 0.03859170630055701
+            },
+            {
+              "name": "col_middle_metacarpals",
+              "mesh": "middle_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_middle_proximal",
+              "mesh": "middle_proximal",
+              "radius_m": 0.010475541998486949,
+              "half_length_m": 0.01598570392893601,
+              "length_m": 0.05292249185484592
+            },
+            {
+              "name": "col_middle_middle",
+              "mesh": "middle_middle",
+              "radius_m": 0.00923519829794699,
+              "half_length_m": 0.009211823724748755,
+              "length_m": 0.03689404404539149
+            },
+            {
+              "name": "col_middle_distal",
+              "mesh": "middle_distal",
+              "radius_m": 0.008532135992119268,
+              "half_length_m": 0.010765041337228207,
+              "length_m": 0.03859435465869495
+            },
+            {
+              "name": "col_ring_metacarpals",
+              "mesh": "ring_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_ring_proximal",
+              "mesh": "ring_proximal",
+              "radius_m": 0.010485880529258206,
+              "half_length_m": 0.015975309847662576,
+              "length_m": 0.052922380753841564
+            },
+            {
+              "name": "col_ring_middle",
+              "mesh": "ring_middle",
+              "radius_m": 0.009232116048529266,
+              "half_length_m": 0.009211977207137696,
+              "length_m": 0.03688818651133392
+            },
+            {
+              "name": "col_ring_distal",
+              "mesh": "ring_distal",
+              "radius_m": 0.00853245236825283,
+              "half_length_m": 0.010763386185740173,
+              "length_m": 0.03859167710798601
+            },
+            {
+              "name": "col_pinky_metacarpals",
+              "mesh": "pinky_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_pinky_proximal",
+              "mesh": "pinky_proximal",
+              "radius_m": 0.010488024161609166,
+              "half_length_m": 0.015976267266644157,
+              "length_m": 0.052928582856506645
+            },
+            {
+              "name": "col_pinky_middle",
+              "mesh": "pinky_middle",
+              "radius_m": 0.009233246873939178,
+              "half_length_m": 0.009219436662965114,
+              "length_m": 0.036905367073808586
+            },
+            {
+              "name": "col_pinky_distal",
+              "mesh": "pinky_distal",
+              "radius_m": 0.008532441961649952,
+              "half_length_m": 0.010763436863715076,
+              "length_m": 0.03859175765073006
+            }
+          ]
+        },
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/abl_iter2000_capsule__05_multi_axis_two_rotations__clip_004.json"
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_005",
+      "clip_id": "05_multi_axis_two_rotations/clip_005",
+      "trajectory_length": 864,
+      "steps_run": 913,
+      "distinct_applied_frames": 864,
+      "stop_reason": "time_out",
+      "max_mm": 203.93343269824982,
+      "p95_mm": 183.08792412281036,
+      "mean_mm": 71.22585913197007,
+      "median_mm": 34.27534177899361,
+      "final_mm": 180.46623468399048,
+      "error_mm_at_step": {
+        "1": 2.546011470258236,
+        "13": 25.32326988875866,
+        "25": 24.85991269350052,
+        "50": 23.889167234301567,
+        "75": 33.42819586396217,
+        "100": 34.03849899768829,
+        "150": 13.64732626825571,
+        "last": 180.46623468399048
+      },
+      "first_150_max_mm": 34.5415323972702,
+      "first_150_p95_mm": 34.37017574906349,
+      "first_150_mean_mm": 26.729623681555193,
+      "hold_mean_mm": 22.982226418597357,
+      "hold_max_mm": 26.837071403861046,
+      "max_error_applied_frame": 650,
+      "first_applied_frame_over_50mm": 465,
+      "frames_over_50mm_count": 399,
+      "no_contact_steps": 242,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 26.729623681555193,
+          "max_mm": 34.5415323972702,
+          "p95_mm": 34.37017574906349
+        },
+        "frames_101_250": {
+          "mean_mm": 12.493568900972605,
+          "max_mm": 17.599577084183693,
+          "p95_mm": 16.843603923916817
+        },
+        "frames_251_500": {
+          "mean_mm": 28.273270595818758,
+          "max_mm": 72.1336305141449,
+          "p95_mm": 66.60661995410916
+        },
+        "frames_501_plus": {
+          "mean_mm": 143.46394724836034,
+          "max_mm": 203.93343269824982,
+          "p95_mm": 184.71134454011917
+        }
+      },
+      "min_gap_mm": -6.3624815084040165,
+      "frames_with_contact": 671,
+      "contact_segment_frame_counts": {
+        "ring_distal": 43,
+        "index_distal": 127,
+        "index_middle": 389,
+        "thumb_distal": 352,
+        "middle_distal": 265,
+        "middle_middle": 464,
+        "hand_base_link": 23,
+        "thumb_metacarpals_base2": 1,
+        "ring_middle": 12,
+        "thumb_metacarpals": 2,
+        "thumb_proximal": 22,
+        "index_proximal": 117,
+        "middle_proximal": 5,
+        "pinky_distal": 52,
+        "pinky_middle": 32,
+        "ring_proximal": 3
+      },
+      "max_raw_action_abs": 6.685706615447998,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5851165198222178,
+      "processed_saturation_share": 0.7415115005476451,
+      "processed_near_clip_share": 0.9079956188389924,
+      "max_mimic_residual_rad": 0.22742073237895966,
+      "mean_mimic_residual_rad": 0.055547999787304514,
+      "first_frame_contact_segments": [
+        "ring_distal"
+      ],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "abl_iter2000_capsule",
+        "clip_id": "05_multi_axis_two_rotations/clip_005",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter2000.onnx",
+        "trajectory_length": 864,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "capsule_proxy": {
+          "enabled": true,
+          "mesh_dir": "/home/chenyc/codes/toporetarget/linkerhand_l20/left/meshes/collisions",
+          "geoms": [
+            {
+              "name": "col_thumb_metacarpals_base2",
+              "mesh": "thumb_metacarpals_base2",
+              "radius_m": 0.01807615841789943,
+              "half_length_m": 0.011117857769683073,
+              "length_m": 0.058388032375165
+            },
+            {
+              "name": "col_thumb_metacarpals_base1",
+              "mesh": "thumb_metacarpals_base1",
+              "radius_m": 0.011813489099342583,
+              "half_length_m": 0.011308856869900852,
+              "length_m": 0.04624469193848687
+            },
+            {
+              "name": "col_thumb_metacarpals",
+              "mesh": "thumb_metacarpals",
+              "radius_m": 0.0173065550053765,
+              "half_length_m": 0.018386808010134585,
+              "length_m": 0.07138672603102217
+            },
+            {
+              "name": "col_thumb_proximal",
+              "mesh": "thumb_proximal",
+              "radius_m": 0.011815156672459425,
+              "half_length_m": 0.008994466992539182,
+              "length_m": 0.041619247329997215
+            },
+            {
+              "name": "col_thumb_distal",
+              "mesh": "thumb_distal",
+              "radius_m": 0.009800235218581418,
+              "half_length_m": 0.010838027168435408,
+              "length_m": 0.04127652477403365
+            },
+            {
+              "name": "col_index_metacarpals",
+              "mesh": "index_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_index_proximal",
+              "mesh": "index_proximal",
+              "radius_m": 0.010468703369126857,
+              "half_length_m": 0.015994094233273953,
+              "length_m": 0.05292559520480162
+            },
+            {
+              "name": "col_index_middle",
+              "mesh": "index_middle",
+              "radius_m": 0.00923662903247957,
+              "half_length_m": 0.009211542928305658,
+              "length_m": 0.03689634392157046
+            },
+            {
+              "name": "col_index_distal",
+              "mesh": "index_distal",
+              "radius_m": 0.008532453084776718,
+              "half_length_m": 0.010763400065501789,
+              "length_m": 0.03859170630055701
+            },
+            {
+              "name": "col_middle_metacarpals",
+              "mesh": "middle_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_middle_proximal",
+              "mesh": "middle_proximal",
+              "radius_m": 0.010475541998486949,
+              "half_length_m": 0.01598570392893601,
+              "length_m": 0.05292249185484592
+            },
+            {
+              "name": "col_middle_middle",
+              "mesh": "middle_middle",
+              "radius_m": 0.00923519829794699,
+              "half_length_m": 0.009211823724748755,
+              "length_m": 0.03689404404539149
+            },
+            {
+              "name": "col_middle_distal",
+              "mesh": "middle_distal",
+              "radius_m": 0.008532135992119268,
+              "half_length_m": 0.010765041337228207,
+              "length_m": 0.03859435465869495
+            },
+            {
+              "name": "col_ring_metacarpals",
+              "mesh": "ring_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_ring_proximal",
+              "mesh": "ring_proximal",
+              "radius_m": 0.010485880529258206,
+              "half_length_m": 0.015975309847662576,
+              "length_m": 0.052922380753841564
+            },
+            {
+              "name": "col_ring_middle",
+              "mesh": "ring_middle",
+              "radius_m": 0.009232116048529266,
+              "half_length_m": 0.009211977207137696,
+              "length_m": 0.03688818651133392
+            },
+            {
+              "name": "col_ring_distal",
+              "mesh": "ring_distal",
+              "radius_m": 0.00853245236825283,
+              "half_length_m": 0.010763386185740173,
+              "length_m": 0.03859167710798601
+            },
+            {
+              "name": "col_pinky_metacarpals",
+              "mesh": "pinky_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_pinky_proximal",
+              "mesh": "pinky_proximal",
+              "radius_m": 0.010488024161609166,
+              "half_length_m": 0.015976267266644157,
+              "length_m": 0.052928582856506645
+            },
+            {
+              "name": "col_pinky_middle",
+              "mesh": "pinky_middle",
+              "radius_m": 0.009233246873939178,
+              "half_length_m": 0.009219436662965114,
+              "length_m": 0.036905367073808586
+            },
+            {
+              "name": "col_pinky_distal",
+              "mesh": "pinky_distal",
+              "radius_m": 0.008532441961649952,
+              "half_length_m": 0.010763436863715076,
+              "length_m": 0.03859175765073006
+            }
+          ]
+        },
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/abl_iter2000_capsule__05_multi_axis_two_rotations__clip_005.json"
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_006",
+      "clip_id": "05_multi_axis_two_rotations/clip_006",
+      "trajectory_length": 760,
+      "steps_run": 809,
+      "distinct_applied_frames": 760,
+      "stop_reason": "time_out",
+      "max_mm": 221.54627740383148,
+      "p95_mm": 209.42878127098083,
+      "mean_mm": 174.20126842847154,
+      "median_mm": 188.2065087556839,
+      "final_mm": 206.26483857631683,
+      "error_mm_at_step": {
+        "1": 2.7437859680503607,
+        "13": 19.712159410119057,
+        "25": 19.47801746428013,
+        "50": 62.74830549955368,
+        "75": 131.41892850399017,
+        "100": 134.3161165714264,
+        "150": 188.9800876379013,
+        "last": 206.26483857631683
+      },
+      "first_150_max_mm": 193.69708001613617,
+      "first_150_p95_mm": 139.96531590819347,
+      "first_150_mean_mm": 95.32548649702221,
+      "hold_mean_mm": 24.198376055692837,
+      "hold_max_mm": 60.10013073682785,
+      "max_error_applied_frame": 621,
+      "first_applied_frame_over_50mm": 0,
+      "frames_over_50mm_count": 763,
+      "no_contact_steps": 693,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 95.32548649702221,
+          "max_mm": 193.69708001613617,
+          "p95_mm": 139.96531590819347
+        },
+        "frames_101_250": {
+          "mean_mm": 185.8693946401278,
+          "max_mm": 191.8773353099823,
+          "p95_mm": 190.80712422728539
+        },
+        "frames_251_500": {
+          "mean_mm": 187.0211426615715,
+          "max_mm": 209.54729616641998,
+          "p95_mm": 208.52393358945844
+        },
+        "frames_501_plus": {
+          "mean_mm": 200.75022518404663,
+          "max_mm": 221.54627740383148,
+          "p95_mm": 218.25364530086517
+        }
+      },
+      "min_gap_mm": -1.5522828325629234,
+      "frames_with_contact": 116,
+      "contact_segment_frame_counts": {
+        "index_middle": 40,
+        "thumb_distal": 33,
+        "middle_distal": 11,
+        "index_proximal": 67,
+        "hand_base_link": 18,
+        "index_distal": 2,
+        "index_metacarpals": 1
+      },
+      "max_raw_action_abs": 5.642261505126953,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5986582886598019,
+      "processed_saturation_share": 0.9765142150803461,
+      "processed_near_clip_share": 0.9938195302843016,
+      "max_mimic_residual_rad": 0.21618491411209106,
+      "mean_mimic_residual_rad": 0.04944578115626875,
+      "first_frame_contact_segments": [],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "abl_iter2000_capsule",
+        "clip_id": "05_multi_axis_two_rotations/clip_006",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter2000.onnx",
+        "trajectory_length": 760,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "capsule_proxy": {
+          "enabled": true,
+          "mesh_dir": "/home/chenyc/codes/toporetarget/linkerhand_l20/left/meshes/collisions",
+          "geoms": [
+            {
+              "name": "col_thumb_metacarpals_base2",
+              "mesh": "thumb_metacarpals_base2",
+              "radius_m": 0.01807615841789943,
+              "half_length_m": 0.011117857769683073,
+              "length_m": 0.058388032375165
+            },
+            {
+              "name": "col_thumb_metacarpals_base1",
+              "mesh": "thumb_metacarpals_base1",
+              "radius_m": 0.011813489099342583,
+              "half_length_m": 0.011308856869900852,
+              "length_m": 0.04624469193848687
+            },
+            {
+              "name": "col_thumb_metacarpals",
+              "mesh": "thumb_metacarpals",
+              "radius_m": 0.0173065550053765,
+              "half_length_m": 0.018386808010134585,
+              "length_m": 0.07138672603102217
+            },
+            {
+              "name": "col_thumb_proximal",
+              "mesh": "thumb_proximal",
+              "radius_m": 0.011815156672459425,
+              "half_length_m": 0.008994466992539182,
+              "length_m": 0.041619247329997215
+            },
+            {
+              "name": "col_thumb_distal",
+              "mesh": "thumb_distal",
+              "radius_m": 0.009800235218581418,
+              "half_length_m": 0.010838027168435408,
+              "length_m": 0.04127652477403365
+            },
+            {
+              "name": "col_index_metacarpals",
+              "mesh": "index_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_index_proximal",
+              "mesh": "index_proximal",
+              "radius_m": 0.010468703369126857,
+              "half_length_m": 0.015994094233273953,
+              "length_m": 0.05292559520480162
+            },
+            {
+              "name": "col_index_middle",
+              "mesh": "index_middle",
+              "radius_m": 0.00923662903247957,
+              "half_length_m": 0.009211542928305658,
+              "length_m": 0.03689634392157046
+            },
+            {
+              "name": "col_index_distal",
+              "mesh": "index_distal",
+              "radius_m": 0.008532453084776718,
+              "half_length_m": 0.010763400065501789,
+              "length_m": 0.03859170630055701
+            },
+            {
+              "name": "col_middle_metacarpals",
+              "mesh": "middle_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_middle_proximal",
+              "mesh": "middle_proximal",
+              "radius_m": 0.010475541998486949,
+              "half_length_m": 0.01598570392893601,
+              "length_m": 0.05292249185484592
+            },
+            {
+              "name": "col_middle_middle",
+              "mesh": "middle_middle",
+              "radius_m": 0.00923519829794699,
+              "half_length_m": 0.009211823724748755,
+              "length_m": 0.03689404404539149
+            },
+            {
+              "name": "col_middle_distal",
+              "mesh": "middle_distal",
+              "radius_m": 0.008532135992119268,
+              "half_length_m": 0.010765041337228207,
+              "length_m": 0.03859435465869495
+            },
+            {
+              "name": "col_ring_metacarpals",
+              "mesh": "ring_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_ring_proximal",
+              "mesh": "ring_proximal",
+              "radius_m": 0.010485880529258206,
+              "half_length_m": 0.015975309847662576,
+              "length_m": 0.052922380753841564
+            },
+            {
+              "name": "col_ring_middle",
+              "mesh": "ring_middle",
+              "radius_m": 0.009232116048529266,
+              "half_length_m": 0.009211977207137696,
+              "length_m": 0.03688818651133392
+            },
+            {
+              "name": "col_ring_distal",
+              "mesh": "ring_distal",
+              "radius_m": 0.00853245236825283,
+              "half_length_m": 0.010763386185740173,
+              "length_m": 0.03859167710798601
+            },
+            {
+              "name": "col_pinky_metacarpals",
+              "mesh": "pinky_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_pinky_proximal",
+              "mesh": "pinky_proximal",
+              "radius_m": 0.010488024161609166,
+              "half_length_m": 0.015976267266644157,
+              "length_m": 0.052928582856506645
+            },
+            {
+              "name": "col_pinky_middle",
+              "mesh": "pinky_middle",
+              "radius_m": 0.009233246873939178,
+              "half_length_m": 0.009219436662965114,
+              "length_m": 0.036905367073808586
+            },
+            {
+              "name": "col_pinky_distal",
+              "mesh": "pinky_distal",
+              "radius_m": 0.008532441961649952,
+              "half_length_m": 0.010763436863715076,
+              "length_m": 0.03859175765073006
+            }
+          ]
+        },
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/abl_iter2000_capsule__05_multi_axis_two_rotations__clip_006.json"
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_007",
+      "clip_id": "05_multi_axis_two_rotations/clip_007",
+      "trajectory_length": 872,
+      "steps_run": 921,
+      "distinct_applied_frames": 872,
+      "stop_reason": "time_out",
+      "max_mm": 25.16370825469494,
+      "p95_mm": 20.62215283513069,
+      "mean_mm": 14.261766954453563,
+      "median_mm": 13.951962813735008,
+      "final_mm": 13.070452958345413,
+      "error_mm_at_step": {
+        "1": 4.270567093044519,
+        "13": 13.985926285386086,
+        "25": 10.904280468821526,
+        "50": 10.891956277191639,
+        "75": 16.779009252786636,
+        "100": 18.15064437687397,
+        "150": 10.58909110724926,
+        "last": 13.070452958345413
+      },
+      "first_150_max_mm": 25.16370825469494,
+      "first_150_p95_mm": 23.808624502271414,
+      "first_150_mean_mm": 15.83872242520253,
+      "hold_mean_mm": 12.19859532061584,
+      "hold_max_mm": 20.913012325763702,
+      "max_error_applied_frame": 85,
+      "first_applied_frame_over_50mm": null,
+      "frames_over_50mm_count": 0,
+      "no_contact_steps": 1,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 15.83872242520253,
+          "max_mm": 25.16370825469494,
+          "p95_mm": 23.808624502271414
+        },
+        "frames_101_250": {
+          "mean_mm": 9.749842421151698,
+          "max_mm": 14.056517742574215,
+          "p95_mm": 12.734610168263314
+        },
+        "frames_251_500": {
+          "mean_mm": 15.07820114120841,
+          "max_mm": 21.15529775619507,
+          "p95_mm": 20.307244453579187
+        },
+        "frames_501_plus": {
+          "mean_mm": 14.898254320206187,
+          "max_mm": 22.053208202123642,
+          "p95_mm": 19.99653596431017
+        }
+      },
+      "min_gap_mm": -3.2196054235100746,
+      "frames_with_contact": 920,
+      "contact_segment_frame_counts": {
+        "index_distal": 138,
+        "ring_distal": 238,
+        "thumb_distal": 625,
+        "index_middle": 594,
+        "middle_distal": 514,
+        "middle_middle": 522,
+        "ring_middle": 310,
+        "thumb_metacarpals": 7,
+        "thumb_proximal": 4,
+        "index_proximal": 180,
+        "pinky_distal": 87,
+        "pinky_middle": 25
+      },
+      "max_raw_action_abs": 4.062206268310547,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5740440315713582,
+      "processed_saturation_share": 0.6840390879478827,
+      "processed_near_clip_share": 0.8371335504885994,
+      "max_mimic_residual_rad": 0.11008721590042114,
+      "mean_mimic_residual_rad": 0.02780995278464515,
+      "first_frame_contact_segments": [
+        "index_distal",
+        "ring_distal",
+        "thumb_distal"
+      ],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "abl_iter2000_capsule",
+        "clip_id": "05_multi_axis_two_rotations/clip_007",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter2000.onnx",
+        "trajectory_length": 872,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "capsule_proxy": {
+          "enabled": true,
+          "mesh_dir": "/home/chenyc/codes/toporetarget/linkerhand_l20/left/meshes/collisions",
+          "geoms": [
+            {
+              "name": "col_thumb_metacarpals_base2",
+              "mesh": "thumb_metacarpals_base2",
+              "radius_m": 0.01807615841789943,
+              "half_length_m": 0.011117857769683073,
+              "length_m": 0.058388032375165
+            },
+            {
+              "name": "col_thumb_metacarpals_base1",
+              "mesh": "thumb_metacarpals_base1",
+              "radius_m": 0.011813489099342583,
+              "half_length_m": 0.011308856869900852,
+              "length_m": 0.04624469193848687
+            },
+            {
+              "name": "col_thumb_metacarpals",
+              "mesh": "thumb_metacarpals",
+              "radius_m": 0.0173065550053765,
+              "half_length_m": 0.018386808010134585,
+              "length_m": 0.07138672603102217
+            },
+            {
+              "name": "col_thumb_proximal",
+              "mesh": "thumb_proximal",
+              "radius_m": 0.011815156672459425,
+              "half_length_m": 0.008994466992539182,
+              "length_m": 0.041619247329997215
+            },
+            {
+              "name": "col_thumb_distal",
+              "mesh": "thumb_distal",
+              "radius_m": 0.009800235218581418,
+              "half_length_m": 0.010838027168435408,
+              "length_m": 0.04127652477403365
+            },
+            {
+              "name": "col_index_metacarpals",
+              "mesh": "index_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_index_proximal",
+              "mesh": "index_proximal",
+              "radius_m": 0.010468703369126857,
+              "half_length_m": 0.015994094233273953,
+              "length_m": 0.05292559520480162
+            },
+            {
+              "name": "col_index_middle",
+              "mesh": "index_middle",
+              "radius_m": 0.00923662903247957,
+              "half_length_m": 0.009211542928305658,
+              "length_m": 0.03689634392157046
+            },
+            {
+              "name": "col_index_distal",
+              "mesh": "index_distal",
+              "radius_m": 0.008532453084776718,
+              "half_length_m": 0.010763400065501789,
+              "length_m": 0.03859170630055701
+            },
+            {
+              "name": "col_middle_metacarpals",
+              "mesh": "middle_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_middle_proximal",
+              "mesh": "middle_proximal",
+              "radius_m": 0.010475541998486949,
+              "half_length_m": 0.01598570392893601,
+              "length_m": 0.05292249185484592
+            },
+            {
+              "name": "col_middle_middle",
+              "mesh": "middle_middle",
+              "radius_m": 0.00923519829794699,
+              "half_length_m": 0.009211823724748755,
+              "length_m": 0.03689404404539149
+            },
+            {
+              "name": "col_middle_distal",
+              "mesh": "middle_distal",
+              "radius_m": 0.008532135992119268,
+              "half_length_m": 0.010765041337228207,
+              "length_m": 0.03859435465869495
+            },
+            {
+              "name": "col_ring_metacarpals",
+              "mesh": "ring_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_ring_proximal",
+              "mesh": "ring_proximal",
+              "radius_m": 0.010485880529258206,
+              "half_length_m": 0.015975309847662576,
+              "length_m": 0.052922380753841564
+            },
+            {
+              "name": "col_ring_middle",
+              "mesh": "ring_middle",
+              "radius_m": 0.009232116048529266,
+              "half_length_m": 0.009211977207137696,
+              "length_m": 0.03688818651133392
+            },
+            {
+              "name": "col_ring_distal",
+              "mesh": "ring_distal",
+              "radius_m": 0.00853245236825283,
+              "half_length_m": 0.010763386185740173,
+              "length_m": 0.03859167710798601
+            },
+            {
+              "name": "col_pinky_metacarpals",
+              "mesh": "pinky_metacarpals",
+              "radius_m": 0.00791382334794975,
+              "half_length_m": 0.003552979285823786,
+              "length_m": 0.02293360526754707
+            },
+            {
+              "name": "col_pinky_proximal",
+              "mesh": "pinky_proximal",
+              "radius_m": 0.010488024161609166,
+              "half_length_m": 0.015976267266644157,
+              "length_m": 0.052928582856506645
+            },
+            {
+              "name": "col_pinky_middle",
+              "mesh": "pinky_middle",
+              "radius_m": 0.009233246873939178,
+              "half_length_m": 0.009219436662965114,
+              "length_m": 0.036905367073808586
+            },
+            {
+              "name": "col_pinky_distal",
+              "mesh": "pinky_distal",
+              "radius_m": 0.008532441961649952,
+              "half_length_m": 0.010763436863715076,
+              "length_m": 0.03859175765073006
+            }
+          ]
+        },
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/abl_iter2000_capsule__05_multi_axis_two_rotations__clip_007.json"
+    }
+  ]
+}

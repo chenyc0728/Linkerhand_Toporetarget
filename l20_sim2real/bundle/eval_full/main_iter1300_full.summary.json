@@ -1,0 +1,1150 @@
+{
+  "label": "main_iter1300_full",
+  "policy_onnx": "output/p5_l20_clip/l20_policy_iter1300.onnx",
+  "arguments": {
+    "policy_onnx": "output/p5_l20_clip/l20_policy_iter1300.onnx",
+    "label": "main_iter1300_full",
+    "groups": [
+      "05_multi_axis_two_rotations"
+    ],
+    "clips": null,
+    "out_dir": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full",
+    "workers": 4,
+    "summary_only": false,
+    "force": false,
+    "steps": null,
+    "hold_s": null,
+    "residual_clip": null,
+    "no_residual_clip": false,
+    "action_scale": null,
+    "alpha": null,
+    "mimic_solref": null,
+    "physics_dt": null,
+    "pen_mass": null,
+    "kp_scale": null,
+    "kv_scale": null,
+    "impratio": null,
+    "cone": null,
+    "hand_mass_scale": null
+  },
+  "failures": [],
+  "groups": {
+    "05_multi_axis_two_rotations": {
+      "clip_count": 7,
+      "mean_clip_max_mm": 38.541819368089946,
+      "median_clip_max_mm": 38.92722353339195,
+      "max_clip_max_mm": 42.97298938035965,
+      "mean_clip_p95_mm": 35.774574894458055,
+      "mean_clip_mean_mm": 17.812720125857076,
+      "mean_clip_median_mm": 15.163790235029799,
+      "min_gap_mm": -4.406329244375229,
+      "contact_frames_total": 5517,
+      "frames_total": 5529,
+      "trajectory_frames_total": 5186,
+      "contact_share": 0.9978296256104178,
+      "mean_saturated_share": 0.5870865411556171,
+      "mean_near_clip_share": 0.7026698025032294,
+      "max_mimic_residual_rad": 0.1263233721256256,
+      "clips_below_10mm_max": 0,
+      "clips_below_50mm_max": 7,
+      "clips_p95_below_10mm": 0,
+      "mean_first150_max_mm": 37.666397435324534,
+      "mean_first150_p95_mm": 36.830515121775015,
+      "clips_any_over_50mm": 0,
+      "total_frames_over_50mm": 0,
+      "total_no_contact_steps": 12
+    }
+  },
+  "clips": [
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_001",
+      "clip_id": "05_multi_axis_two_rotations/clip_001",
+      "trajectory_length": 495,
+      "steps_run": 544,
+      "distinct_applied_frames": 495,
+      "stop_reason": "time_out",
+      "max_mm": 34.8016619682312,
+      "p95_mm": 30.92723460868001,
+      "mean_mm": 15.580123839112382,
+      "median_mm": 13.108858838677406,
+      "final_mm": 21.346600726246834,
+      "error_mm_at_step": {
+        "1": 2.8550594579428434,
+        "13": 30.53888864815235,
+        "25": 30.50442785024643,
+        "50": 30.93915246427059,
+        "75": 30.448956415057182,
+        "100": 9.381676092743874,
+        "150": 4.617683589458466,
+        "last": 21.346600726246834
+      },
+      "first_150_max_mm": 31.168805435299873,
+      "first_150_p95_mm": 30.944035202264786,
+      "first_150_mean_mm": 21.62743064730118,
+      "hold_mean_mm": 29.267638080696365,
+      "hold_max_mm": 30.94572387635708,
+      "max_error_applied_frame": 367,
+      "first_applied_frame_over_50mm": null,
+      "frames_over_50mm_count": 0,
+      "no_contact_steps": 1,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 21.62743064730118,
+          "max_mm": 31.168805435299873,
+          "p95_mm": 30.944035202264786
+        },
+        "frames_101_250": {
+          "mean_mm": 6.069708705569307,
+          "max_mm": 13.750777579843998,
+          "p95_mm": 9.982058499008415
+        },
+        "frames_251_500": {
+          "mean_mm": 17.709083875190835,
+          "max_mm": 34.8016619682312,
+          "p95_mm": 30.752010829746723
+        }
+      },
+      "min_gap_mm": -2.591617638245225,
+      "frames_with_contact": 543,
+      "contact_segment_frame_counts": {
+        "index_middle": 363,
+        "thumb_distal": 279,
+        "index_proximal": 54,
+        "ring_middle": 338,
+        "middle_middle": 456,
+        "middle_proximal": 51,
+        "ring_proximal": 25,
+        "thumb_proximal": 15,
+        "ring_distal": 237,
+        "index_distal": 46,
+        "middle_distal": 134,
+        "pinky_middle": 19
+      },
+      "max_raw_action_abs": 2.169968605041504,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5453749548862962,
+      "processed_saturation_share": 0.5827205882352942,
+      "processed_near_clip_share": 0.6709558823529411,
+      "max_mimic_residual_rad": 0.1263233721256256,
+      "mean_mimic_residual_rad": 0.027797518143950796,
+      "first_frame_contact_segments": [],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1300_full",
+        "clip_id": "05_multi_axis_two_rotations/clip_001",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1300.onnx",
+        "trajectory_length": 495,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1300_full__05_multi_axis_two_rotations__clip_001.json"
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_002",
+      "clip_id": "05_multi_axis_two_rotations/clip_002",
+      "trajectory_length": 688,
+      "steps_run": 737,
+      "distinct_applied_frames": 688,
+      "stop_reason": "time_out",
+      "max_mm": 31.708717346191406,
+      "p95_mm": 26.417017728090286,
+      "mean_mm": 18.534076858812302,
+      "median_mm": 18.862251192331314,
+      "final_mm": 26.606926694512367,
+      "error_mm_at_step": {
+        "1": 3.5000289790332317,
+        "13": 25.644604116678238,
+        "25": 25.434700772166252,
+        "50": 25.24646557867527,
+        "75": 26.298118755221367,
+        "100": 26.253920048475266,
+        "150": 6.423344369977713,
+        "last": 26.606926694512367
+      },
+      "first_150_max_mm": 29.213620349764824,
+      "first_150_p95_mm": 26.67280323803425,
+      "first_150_mean_mm": 20.88305667353173,
+      "hold_mean_mm": 24.80972715064275,
+      "hold_max_mm": 29.213620349764824,
+      "max_error_applied_frame": 516,
+      "first_applied_frame_over_50mm": null,
+      "frames_over_50mm_count": 0,
+      "no_contact_steps": 0,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 20.88305667353173,
+          "max_mm": 29.213620349764824,
+          "p95_mm": 26.67280323803425
+        },
+        "frames_101_250": {
+          "mean_mm": 11.265641100083789,
+          "max_mm": 20.989159122109413,
+          "p95_mm": 20.52151570096612
+        },
+        "frames_251_500": {
+          "mean_mm": 17.251607920974493,
+          "max_mm": 25.84388293325901,
+          "p95_mm": 24.910838715732098
+        },
+        "frames_501_plus": {
+          "mean_mm": 24.194695179993136,
+          "max_mm": 31.708717346191406,
+          "p95_mm": 29.80501614511013
+        }
+      },
+      "min_gap_mm": -3.4959802869707346,
+      "frames_with_contact": 737,
+      "contact_segment_frame_counts": {
+        "thumb_distal": 470,
+        "index_middle": 664,
+        "index_proximal": 137,
+        "ring_middle": 384,
+        "ring_proximal": 87,
+        "middle_proximal": 37,
+        "middle_middle": 612,
+        "index_distal": 16,
+        "thumb_proximal": 5,
+        "middle_distal": 107,
+        "ring_distal": 305,
+        "pinky_distal": 14,
+        "pinky_middle": 7
+      },
+      "max_raw_action_abs": 2.077130079269409,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5361069677602323,
+      "processed_saturation_share": 0.514246947082768,
+      "processed_near_clip_share": 0.6526458616010855,
+      "max_mimic_residual_rad": 0.12191714346408844,
+      "mean_mimic_residual_rad": 0.02415992097652377,
+      "first_frame_contact_segments": [
+        "thumb_distal"
+      ],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1300_full",
+        "clip_id": "05_multi_axis_two_rotations/clip_002",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1300.onnx",
+        "trajectory_length": 688,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1300_full__05_multi_axis_two_rotations__clip_002.json"
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_003",
+      "clip_id": "05_multi_axis_two_rotations/clip_003",
+      "trajectory_length": 769,
+      "steps_run": 818,
+      "distinct_applied_frames": 769,
+      "stop_reason": "time_out",
+      "max_mm": 42.60610789060593,
+      "p95_mm": 41.51074793189763,
+      "mean_mm": 18.394340117163683,
+      "median_mm": 14.258601237088442,
+      "final_mm": 9.879425168037415,
+      "error_mm_at_step": {
+        "1": 3.8572559133172035,
+        "13": 34.278083592653275,
+        "25": 35.41523590683937,
+        "50": 37.25375235080719,
+        "75": 41.80264100432396,
+        "100": 41.89042001962662,
+        "150": 21.482311189174652,
+        "last": 9.879425168037415
+      },
+      "first_150_max_mm": 42.60610789060593,
+      "first_150_p95_mm": 42.19620246440172,
+      "first_150_mean_mm": 37.42174667616685,
+      "hold_mean_mm": 33.86297335430068,
+      "hold_max_mm": 37.1999517083168,
+      "max_error_applied_frame": 57,
+      "first_applied_frame_over_50mm": null,
+      "frames_over_50mm_count": 0,
+      "no_contact_steps": 3,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 37.42174667616685,
+          "max_mm": 42.60610789060593,
+          "p95_mm": 42.19620246440172
+        },
+        "frames_101_250": {
+          "mean_mm": 15.611485832681259,
+          "max_mm": 25.937151163816452,
+          "p95_mm": 21.895122528076165
+        },
+        "frames_251_500": {
+          "mean_mm": 16.23628137074411,
+          "max_mm": 28.20553071796894,
+          "p95_mm": 23.14146617427468
+        },
+        "frames_501_plus": {
+          "mean_mm": 11.315354465771078,
+          "max_mm": 26.827184483408928,
+          "p95_mm": 20.915165729820718
+        }
+      },
+      "min_gap_mm": -3.87316825799644,
+      "frames_with_contact": 815,
+      "contact_segment_frame_counts": {
+        "index_middle": 752,
+        "thumb_distal": 440,
+        "middle_middle": 740,
+        "middle_proximal": 48,
+        "ring_proximal": 13,
+        "index_proximal": 46,
+        "hand_base_link": 25,
+        "ring_middle": 358,
+        "index_distal": 4,
+        "thumb_proximal": 71,
+        "thumb_metacarpals": 1,
+        "middle_distal": 32,
+        "ring_distal": 123,
+        "pinky_middle": 25,
+        "pinky_distal": 11
+      },
+      "max_raw_action_abs": 2.339655876159668,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5602679486525379,
+      "processed_saturation_share": 0.6687041564792175,
+      "processed_near_clip_share": 0.7762836185819071,
+      "max_mimic_residual_rad": 0.12051580101251602,
+      "mean_mimic_residual_rad": 0.02384562673096142,
+      "first_frame_contact_segments": [],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1300_full",
+        "clip_id": "05_multi_axis_two_rotations/clip_003",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1300.onnx",
+        "trajectory_length": 769,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1300_full__05_multi_axis_two_rotations__clip_003.json"
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_004",
+      "clip_id": "05_multi_axis_two_rotations/clip_004",
+      "trajectory_length": 738,
+      "steps_run": 787,
+      "distinct_applied_frames": 738,
+      "stop_reason": "time_out",
+      "max_mm": 40.40304943919182,
+      "p95_mm": 38.906491547822945,
+      "mean_mm": 17.07000770455811,
+      "median_mm": 13.415050692856312,
+      "final_mm": 8.9440131559968,
+      "error_mm_at_step": {
+        "1": 3.2484247349202633,
+        "13": 36.28234192728996,
+        "25": 36.799199879169464,
+        "50": 36.73544153571129,
+        "75": 39.22965005040169,
+        "100": 40.40304943919182,
+        "150": 18.440809100866318,
+        "last": 8.9440131559968
+      },
+      "first_150_max_mm": 40.40304943919182,
+      "first_150_p95_mm": 39.94440659880638,
+      "first_150_mean_mm": 34.73091294057667,
+      "hold_mean_mm": 35.181353695462555,
+      "hold_max_mm": 38.898371160030365,
+      "max_error_applied_frame": 50,
+      "first_applied_frame_over_50mm": null,
+      "frames_over_50mm_count": 0,
+      "no_contact_steps": 1,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 34.73091294057667,
+          "max_mm": 40.40304943919182,
+          "p95_mm": 39.94440659880638
+        },
+        "frames_101_250": {
+          "mean_mm": 15.134957171976566,
+          "max_mm": 23.588361218571663,
+          "p95_mm": 20.59178752824664
+        },
+        "frames_251_500": {
+          "mean_mm": 13.569933719933033,
+          "max_mm": 19.74938064813614,
+          "p95_mm": 17.86782760173082
+        },
+        "frames_501_plus": {
+          "mean_mm": 10.808996272662396,
+          "max_mm": 25.93640424311161,
+          "p95_mm": 22.401954233646393
+        }
+      },
+      "min_gap_mm": -4.406329244375229,
+      "frames_with_contact": 786,
+      "contact_segment_frame_counts": {
+        "thumb_distal": 427,
+        "index_middle": 703,
+        "index_proximal": 113,
+        "ring_middle": 393,
+        "ring_proximal": 36,
+        "middle_middle": 676,
+        "index_distal": 10,
+        "thumb_proximal": 16,
+        "middle_distal": 38,
+        "ring_distal": 97
+      },
+      "max_raw_action_abs": 2.1464242935180664,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5263324450545268,
+      "processed_saturation_share": 0.5412960609911055,
+      "processed_near_clip_share": 0.6569250317662008,
+      "max_mimic_residual_rad": 0.0904461145401001,
+      "mean_mimic_residual_rad": 0.023299799030623014,
+      "first_frame_contact_segments": [
+        "thumb_distal"
+      ],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1300_full",
+        "clip_id": "05_multi_axis_two_rotations/clip_004",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1300.onnx",
+        "trajectory_length": 738,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1300_full__05_multi_axis_two_rotations__clip_004.json"
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_005",
+      "clip_id": "05_multi_axis_two_rotations/clip_005",
+      "trajectory_length": 864,
+      "steps_run": 913,
+      "distinct_applied_frames": 864,
+      "stop_reason": "time_out",
+      "max_mm": 42.97298938035965,
+      "p95_mm": 42.005690932273865,
+      "mean_mm": 19.239401319706843,
+      "median_mm": 15.028822235763073,
+      "final_mm": 9.281495586037636,
+      "error_mm_at_step": {
+        "1": 1.6438121674582362,
+        "13": 39.94603082537651,
+        "25": 39.859022945165634,
+        "50": 40.813494473695755,
+        "75": 42.24691912531853,
+        "100": 42.745448648929596,
+        "150": 23.31504598259926,
+        "last": 9.281495586037636
+      },
+      "first_150_max_mm": 42.97298938035965,
+      "first_150_p95_mm": 42.888714745640755,
+      "first_150_mean_mm": 39.051149676088244,
+      "hold_mean_mm": 37.085488711825896,
+      "hold_max_mm": 40.76023772358894,
+      "max_error_applied_frame": 70,
+      "first_applied_frame_over_50mm": null,
+      "frames_over_50mm_count": 0,
+      "no_contact_steps": 3,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 39.051149676088244,
+          "max_mm": 42.97298938035965,
+          "p95_mm": 42.888714745640755
+        },
+        "frames_101_250": {
+          "mean_mm": 15.20735445121924,
+          "max_mm": 23.87354150414467,
+          "p95_mm": 22.379095479845997
+        },
+        "frames_251_500": {
+          "mean_mm": 21.20729273557663,
+          "max_mm": 34.45740044116974,
+          "p95_mm": 33.90653319656849
+        },
+        "frames_501_plus": {
+          "mean_mm": 11.363566396424428,
+          "max_mm": 23.6118882894516,
+          "p95_mm": 20.55519465357065
+        }
+      },
+      "min_gap_mm": -4.063426051288843,
+      "frames_with_contact": 910,
+      "contact_segment_frame_counts": {
+        "thumb_distal": 510,
+        "index_middle": 744,
+        "ring_middle": 435,
+        "middle_middle": 845,
+        "middle_proximal": 75,
+        "ring_proximal": 23,
+        "hand_base_link": 21,
+        "index_distal": 24,
+        "thumb_metacarpals": 3,
+        "thumb_proximal": 30,
+        "middle_distal": 161,
+        "ring_distal": 222,
+        "index_proximal": 60,
+        "pinky_distal": 6
+      },
+      "max_raw_action_abs": 2.145650863647461,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5573696738429295,
+      "processed_saturation_share": 0.6144578313253012,
+      "processed_near_clip_share": 0.7491785323110625,
+      "max_mimic_residual_rad": 0.11207649111747742,
+      "mean_mimic_residual_rad": 0.023885859906120556,
+      "first_frame_contact_segments": [],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1300_full",
+        "clip_id": "05_multi_axis_two_rotations/clip_005",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1300.onnx",
+        "trajectory_length": 864,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1300_full__05_multi_axis_two_rotations__clip_005.json"
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_006",
+      "clip_id": "05_multi_axis_two_rotations/clip_006",
+      "trajectory_length": 760,
+      "steps_run": 809,
+      "distinct_applied_frames": 760,
+      "stop_reason": "time_out",
+      "max_mm": 38.372986018657684,
+      "p95_mm": 36.7840550839901,
+      "mean_mm": 19.161234929816906,
+      "median_mm": 17.03484170138836,
+      "final_mm": 24.885112419724464,
+      "error_mm_at_step": {
+        "1": 1.3438810128718615,
+        "13": 35.629209131002426,
+        "25": 36.19853034615517,
+        "50": 36.21799871325493,
+        "75": 37.23076358437538,
+        "100": 32.60060027241707,
+        "150": 12.383779510855675,
+        "last": 24.885112419724464
+      },
+      "first_150_max_mm": 38.372986018657684,
+      "first_150_p95_mm": 38.0143191665411,
+      "first_150_mean_mm": 28.793705616456766,
+      "hold_mean_mm": 33.82893395610154,
+      "hold_max_mm": 37.091780453920364,
+      "max_error_applied_frame": 14,
+      "first_applied_frame_over_50mm": null,
+      "frames_over_50mm_count": 0,
+      "no_contact_steps": 3,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 28.793705616456766,
+          "max_mm": 38.372986018657684,
+          "p95_mm": 38.0143191665411
+        },
+        "frames_101_250": {
+          "mean_mm": 10.2959153521806,
+          "max_mm": 15.067778527736664,
+          "p95_mm": 13.191411504521964
+        },
+        "frames_251_500": {
+          "mean_mm": 13.9032020913437,
+          "max_mm": 21.39142155647278,
+          "p95_mm": 18.230567779392
+        },
+        "frames_501_plus": {
+          "mean_mm": 23.79226019339902,
+          "max_mm": 36.69101372361183,
+          "p95_mm": 34.01701599359512
+        }
+      },
+      "min_gap_mm": -3.663117764517665,
+      "frames_with_contact": 806,
+      "contact_segment_frame_counts": {
+        "thumb_distal": 437,
+        "index_middle": 689,
+        "ring_middle": 384,
+        "index_proximal": 105,
+        "middle_middle": 718,
+        "middle_proximal": 14,
+        "ring_proximal": 13,
+        "index_distal": 37,
+        "thumb_proximal": 7,
+        "middle_distal": 79,
+        "ring_distal": 196,
+        "pinky_distal": 52,
+        "pinky_middle": 27
+      },
+      "max_raw_action_abs": 2.5535898208618164,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5471558304519677,
+      "processed_saturation_share": 0.5920889987639061,
+      "processed_near_clip_share": 0.7330037082818294,
+      "max_mimic_residual_rad": 0.10074803233146667,
+      "mean_mimic_residual_rad": 0.025950072170033756,
+      "first_frame_contact_segments": [],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1300_full",
+        "clip_id": "05_multi_axis_two_rotations/clip_006",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1300.onnx",
+        "trajectory_length": 760,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1300_full__05_multi_axis_two_rotations__clip_006.json"
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_007",
+      "clip_id": "05_multi_axis_two_rotations/clip_007",
+      "trajectory_length": 872,
+      "steps_run": 921,
+      "distinct_applied_frames": 872,
+      "stop_reason": "time_out",
+      "max_mm": 38.92722353339195,
+      "p95_mm": 33.87078642845154,
+      "mean_mm": 16.709856111829318,
+      "median_mm": 14.438105747103691,
+      "final_mm": 17.10754819214344,
+      "error_mm_at_step": {
+        "1": 4.2172688990831375,
+        "13": 29.854917898774147,
+        "25": 30.477721244096756,
+        "50": 30.293995514512062,
+        "75": 33.53274241089821,
+        "100": 33.06575492024422,
+        "150": 19.92710307240486,
+        "last": 17.10754819214344
+      },
+      "first_150_max_mm": 38.92722353339195,
+      "first_150_p95_mm": 37.1531244367361,
+      "first_150_mean_mm": 32.307653458168105,
+      "hold_mean_mm": 29.589994468403106,
+      "hold_max_mm": 35.55194288492203,
+      "max_error_applied_frame": 93,
+      "first_applied_frame_over_50mm": null,
+      "frames_over_50mm_count": 0,
+      "no_contact_steps": 1,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 32.307653458168105,
+          "max_mm": 38.92722353339195,
+          "p95_mm": 37.1531244367361
+        },
+        "frames_101_250": {
+          "mean_mm": 12.022172355403503,
+          "max_mm": 19.960952922701836,
+          "p95_mm": 18.227999843657013
+        },
+        "frames_251_500": {
+          "mean_mm": 13.038361378014088,
+          "max_mm": 17.793407663702965,
+          "p95_mm": 17.223057709634304
+        },
+        "frames_501_plus": {
+          "mean_mm": 14.772812028182043,
+          "max_mm": 26.62205882370472,
+          "p95_mm": 22.94863946735859
+        }
+      },
+      "min_gap_mm": -3.2250178046524525,
+      "frames_with_contact": 920,
+      "contact_segment_frame_counts": {
+        "index_middle": 812,
+        "index_proximal": 281,
+        "thumb_distal": 542,
+        "ring_middle": 456,
+        "middle_middle": 658,
+        "middle_proximal": 20,
+        "ring_proximal": 60,
+        "index_distal": 25,
+        "thumb_proximal": 26,
+        "middle_distal": 166,
+        "ring_distal": 128,
+        "pinky_distal": 12,
+        "pinky_middle": 228
+      },
+      "max_raw_action_abs": 2.570652961730957,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5285529995682962,
+      "processed_saturation_share": 0.5960912052117264,
+      "processed_near_clip_share": 0.6796959826275787,
+      "max_mimic_residual_rad": 0.10363388061523438,
+      "mean_mimic_residual_rad": 0.027411362004590732,
+      "first_frame_contact_segments": [],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1300_full",
+        "clip_id": "05_multi_axis_two_rotations/clip_007",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1300.onnx",
+        "trajectory_length": 872,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1300_full__05_multi_axis_two_rotations__clip_007.json"
+    }
+  ]
+}

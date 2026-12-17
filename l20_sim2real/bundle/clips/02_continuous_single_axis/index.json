@@ -1,0 +1,29 @@
+{
+  "schema": "wuji_pen_spin_clips:1",
+  "group_id": "02_continuous_single_axis",
+  "group_name": "L20 left P5 smoke",
+  "frame_dt": 0.02,
+  "clip_count": 4,
+  "clips": [
+    {
+      "clip_id": "clip_001",
+      "file": "clip_001.npz",
+      "sha256": "86138941f195913dd9cbd7a4f3dbcf38d3cffce3ce6c87fea9b0526b2f3a473b"
+    },
+    {
+      "clip_id": "clip_002",
+      "file": "clip_002.npz",
+      "sha256": "a4d8e5ae633aa4adbc5083fb4114437a3957843bf33fea7c565b2ad8e5527a9b"
+    },
+    {
+      "clip_id": "clip_003",
+      "file": "clip_003.npz",
+      "sha256": "3e491de9767cae7b994049cbf5bfd68f982a062878b389af4be61bc499c2b876"
+    },
+    {
+      "clip_id": "clip_004",
+      "file": "clip_004.npz",
+      "sha256": "0b753b7940f8149ea8d80ac187a1606e383b599d2bb662615ce780a8db99a68e"
+    }
+  ]
+}

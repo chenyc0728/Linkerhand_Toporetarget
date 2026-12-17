@@ -1,0 +1,20 @@
+{
+  "frames": 493,
+  "scene_envs": 1,
+  "model_nq": 35,
+  "actuators": 16,
+  "joint_count": 21,
+  "link_count": 22,
+  "reset_link_max_error_m": 3.93077981231131e-08,
+  "reset_object_pos_error_m": 0.0,
+  "reset_object_quat_error": 0.0,
+  "reset_object_pose_w": [
+    -7.204314603215245e-09,
+    -6.789369760840103e-09,
+    0.2742253502996897,
+    0.05209210410303465,
+    -0.14062768445831691,
+    0.900100439115509,
+    -0.4090592457799708
+  ]
+}

@@ -1,0 +1,838 @@
+{
+  "label": "hand2_05_release_full",
+  "zero_residual": false,
+  "arguments": {
+    "label": "hand2_05_release_full",
+    "groups": [
+      "05_multi_axis_two_rotations"
+    ],
+    "clips": null,
+    "zero_residual": false,
+    "workers": 4,
+    "force": false,
+    "out_dir": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_hand2_full"
+  },
+  "failures": [],
+  "groups": {
+    "05_multi_axis_two_rotations": {
+      "clip_count": 7,
+      "mean_clip_max_mm": 16.58603163169963,
+      "median_clip_max_mm": 14.941118657588959,
+      "max_clip_max_mm": 23.242942988872528,
+      "mean_clip_p95_mm": 13.878933945670722,
+      "mean_clip_mean_mm": 7.215160260178273,
+      "mean_clip_median_mm": 7.209072355180979,
+      "min_gap_mm": -5.359988193958998,
+      "contact_frames_total": 5535,
+      "frames_total": 5535,
+      "contact_share": 1.0,
+      "mean_saturated_share": 0.45395978596032,
+      "mean_near_clip_share": 0.6174257527721447,
+      "clips_below_10mm_max": 0,
+      "clips_below_50mm_max": 7,
+      "clips_p95_below_10mm": 1
+    }
+  },
+  "clips": [
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_001",
+      "clip_id": "05_multi_axis_two_rotations/clip_001",
+      "trajectory_length": 496,
+      "steps_run": 545,
+      "last_applied_frame": 495,
+      "stop_reason": "time_out",
+      "max_mm": 11.985194869339466,
+      "p95_mm": 9.796446003019808,
+      "mean_mm": 5.564389144547856,
+      "median_mm": 5.883791949599981,
+      "final_mm": 5.317854229360819,
+      "error_mm_at_step": {
+        "1": 1.3798276195302606,
+        "13": 0.950308982282877,
+        "25": 1.9408605294302106,
+        "50": 3.458844032138586,
+        "75": 2.3697700817137957,
+        "100": 1.0638487292453647,
+        "150": 1.386572141200304,
+        "last": 5.317854229360819
+      },
+      "min_gap_mm": -4.578488413244486,
+      "frames_with_contact": 545,
+      "contact_segment_frame_counts": {
+        "right_finger1_tip_sensor_col": 394,
+        "right_finger2_link3_col": 429,
+        "right_finger2_link4_col": 115,
+        "right_finger3_link4_col": 229,
+        "right_finger4_tip_sensor_col": 77,
+        "right_finger3_tip_sensor_col": 175,
+        "right_finger4_link4_col": 234,
+        "right_finger3_link3_col": 323,
+        "right_finger1_link4_col": 45,
+        "right_finger4_link3_col": 143,
+        "right_finger2_tip_sensor_col": 134,
+        "right_finger5_link4_col": 50,
+        "right_finger5_link3_col": 116
+      },
+      "max_raw_action_abs": 2.817464828491211,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5382282776843518,
+      "processed_saturation_share": 0.5761467889908257,
+      "processed_near_clip_share": 0.710091743119266,
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_hand2_full/hand2_05_release_full__05_multi_axis_two_rotations__clip_001.json",
+      "config": {
+        "task": "WujiHand2_PenSpin",
+        "play": true,
+        "clip_id": "05_multi_axis_two_rotations/clip_001",
+        "hold_s": [
+          1.0,
+          1.0
+        ],
+        "hold_prob": 1.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "cone": "pyramidal",
+        "impratio": 2.0,
+        "action_cfg": "SingleHandResidualEMAActionCfg(entity_name='robot', clip=None, transmission_type=<TransmissionType.JOINT: 'joint'>, actuator_names=('right_finger.*_joint.*',), scale=0.5, offset=0.0, preserve_order=False, command_name='motion', residual_clip=(-0.6, 0.6), alpha=0.5, lead_frames=0, mask_prob=0.0, mask_num_dofs=3, mask_duration_min=1, mask_duration_max=10, mask_curriculum_term=None)",
+        "policy_onnx": "/home/chenyc/codes/wuji-mjlab/wuji-mjlab-v2026.10.22-assets/pen_spin/checkpoints/05_multi_axis_two_rotations/policy.onnx",
+        "mode": "policy",
+        "total_action_dim": 20,
+        "action_class": "SingleHandResidualEMAAction",
+        "pen_mass_kg": 0.03,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/right_finger1_link4_col": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          },
+          "robot/right_finger1_tip_sensor_col": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          },
+          "robot/right_palm_collision": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          }
+        }
+      }
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_002",
+      "clip_id": "05_multi_axis_two_rotations/clip_002",
+      "trajectory_length": 689,
+      "steps_run": 738,
+      "last_applied_frame": 688,
+      "stop_reason": "time_out",
+      "max_mm": 22.609299048781395,
+      "p95_mm": 20.374383870512236,
+      "mean_mm": 9.892662504099835,
+      "median_mm": 9.7603271715343,
+      "final_mm": 12.010729871690273,
+      "error_mm_at_step": {
+        "1": 1.7983875004574656,
+        "13": 1.0405611246824265,
+        "25": 1.4946646988391876,
+        "50": 3.5028462298214436,
+        "75": 4.606401547789574,
+        "100": 5.31803397461772,
+        "150": 5.785159766674042,
+        "last": 12.010729871690273
+      },
+      "min_gap_mm": -5.359988193958998,
+      "frames_with_contact": 738,
+      "contact_segment_frame_counts": {
+        "right_finger1_tip_sensor_col": 617,
+        "right_finger2_link3_col": 621,
+        "right_finger2_link4_col": 290,
+        "right_finger3_link4_col": 356,
+        "right_finger3_tip_sensor_col": 155,
+        "right_finger4_link3_col": 222,
+        "right_finger4_link4_col": 333,
+        "right_finger4_tip_sensor_col": 153,
+        "right_finger3_link3_col": 279,
+        "right_finger1_link4_col": 94,
+        "right_finger2_tip_sensor_col": 214,
+        "right_finger5_tip_sensor_col": 56,
+        "right_finger5_link4_col": 117,
+        "right_finger5_link3_col": 46
+      },
+      "max_raw_action_abs": 3.015836477279663,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5400840149016238,
+      "processed_saturation_share": 0.6531165311653117,
+      "processed_near_clip_share": 0.7560975609756098,
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_hand2_full/hand2_05_release_full__05_multi_axis_two_rotations__clip_002.json",
+      "config": {
+        "task": "WujiHand2_PenSpin",
+        "play": true,
+        "clip_id": "05_multi_axis_two_rotations/clip_002",
+        "hold_s": [
+          1.0,
+          1.0
+        ],
+        "hold_prob": 1.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "cone": "pyramidal",
+        "impratio": 2.0,
+        "action_cfg": "SingleHandResidualEMAActionCfg(entity_name='robot', clip=None, transmission_type=<TransmissionType.JOINT: 'joint'>, actuator_names=('right_finger.*_joint.*',), scale=0.5, offset=0.0, preserve_order=False, command_name='motion', residual_clip=(-0.6, 0.6), alpha=0.5, lead_frames=0, mask_prob=0.0, mask_num_dofs=3, mask_duration_min=1, mask_duration_max=10, mask_curriculum_term=None)",
+        "policy_onnx": "/home/chenyc/codes/wuji-mjlab/wuji-mjlab-v2026.10.22-assets/pen_spin/checkpoints/05_multi_axis_two_rotations/policy.onnx",
+        "mode": "policy",
+        "total_action_dim": 20,
+        "action_class": "SingleHandResidualEMAAction",
+        "pen_mass_kg": 0.03,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/right_finger1_link4_col": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          },
+          "robot/right_finger1_tip_sensor_col": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          },
+          "robot/right_palm_collision": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          }
+        }
+      }
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_003",
+      "clip_id": "05_multi_axis_two_rotations/clip_003",
+      "trajectory_length": 770,
+      "steps_run": 819,
+      "last_applied_frame": 769,
+      "stop_reason": "time_out",
+      "max_mm": 16.13750495016575,
+      "p95_mm": 11.385066900402308,
+      "mean_mm": 6.10938065599193,
+      "median_mm": 5.959060043096542,
+      "final_mm": 2.834870247170329,
+      "error_mm_at_step": {
+        "1": 0.7971681770868599,
+        "13": 5.93555485829711,
+        "25": 6.8066660314798355,
+        "50": 7.508103735744953,
+        "75": 9.230522438883781,
+        "100": 11.900046840310097,
+        "150": 8.855419233441353,
+        "last": 2.834870247170329
+      },
+      "min_gap_mm": -3.1332357320934534,
+      "frames_with_contact": 819,
+      "contact_segment_frame_counts": {
+        "right_finger1_tip_sensor_col": 673,
+        "right_finger2_link4_col": 323,
+        "right_finger2_tip_sensor_col": 267,
+        "right_finger3_tip_sensor_col": 346,
+        "right_finger4_tip_sensor_col": 317,
+        "right_finger4_link4_col": 283,
+        "right_finger2_link3_col": 682,
+        "right_finger3_link4_col": 418,
+        "right_finger3_link3_col": 281,
+        "right_finger1_link4_col": 53,
+        "right_finger4_link3_col": 62,
+        "right_finger5_tip_sensor_col": 133,
+        "right_finger5_link4_col": 207
+      },
+      "max_raw_action_abs": 3.064465284347534,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5247169804551226,
+      "processed_saturation_share": 0.36752136752136755,
+      "processed_near_clip_share": 0.5873015873015873,
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_hand2_full/hand2_05_release_full__05_multi_axis_two_rotations__clip_003.json",
+      "config": {
+        "task": "WujiHand2_PenSpin",
+        "play": true,
+        "clip_id": "05_multi_axis_two_rotations/clip_003",
+        "hold_s": [
+          1.0,
+          1.0
+        ],
+        "hold_prob": 1.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "cone": "pyramidal",
+        "impratio": 2.0,
+        "action_cfg": "SingleHandResidualEMAActionCfg(entity_name='robot', clip=None, transmission_type=<TransmissionType.JOINT: 'joint'>, actuator_names=('right_finger.*_joint.*',), scale=0.5, offset=0.0, preserve_order=False, command_name='motion', residual_clip=(-0.6, 0.6), alpha=0.5, lead_frames=0, mask_prob=0.0, mask_num_dofs=3, mask_duration_min=1, mask_duration_max=10, mask_curriculum_term=None)",
+        "policy_onnx": "/home/chenyc/codes/wuji-mjlab/wuji-mjlab-v2026.10.22-assets/pen_spin/checkpoints/05_multi_axis_two_rotations/policy.onnx",
+        "mode": "policy",
+        "total_action_dim": 20,
+        "action_class": "SingleHandResidualEMAAction",
+        "pen_mass_kg": 0.03,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/right_finger1_link4_col": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          },
+          "robot/right_finger1_tip_sensor_col": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          },
+          "robot/right_palm_collision": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          }
+        }
+      }
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_004",
+      "clip_id": "05_multi_axis_two_rotations/clip_004",
+      "trajectory_length": 739,
+      "steps_run": 788,
+      "last_applied_frame": 738,
+      "stop_reason": "time_out",
+      "max_mm": 14.941118657588959,
+      "p95_mm": 11.96927959099412,
+      "mean_mm": 7.002116663459462,
+      "median_mm": 7.419602945446968,
+      "final_mm": 2.596067963168025,
+      "error_mm_at_step": {
+        "1": 2.336944220587611,
+        "13": 6.333281751722097,
+        "25": 7.278965320438147,
+        "50": 7.916131056845188,
+        "75": 8.786347694694996,
+        "100": 11.40257716178894,
+        "150": 8.349320851266384,
+        "last": 2.596067963168025
+      },
+      "min_gap_mm": -4.382586106657982,
+      "frames_with_contact": 788,
+      "contact_segment_frame_counts": {
+        "right_finger1_tip_sensor_col": 626,
+        "right_finger3_tip_sensor_col": 274,
+        "right_finger2_link3_col": 635,
+        "right_finger2_link4_col": 346,
+        "right_finger2_tip_sensor_col": 300,
+        "right_finger4_tip_sensor_col": 269,
+        "right_finger4_link4_col": 359,
+        "right_finger3_link4_col": 443,
+        "right_finger3_link3_col": 295,
+        "right_finger1_link4_col": 45,
+        "right_finger4_link3_col": 121,
+        "right_finger5_link4_col": 219,
+        "right_finger5_tip_sensor_col": 55
+      },
+      "max_raw_action_abs": 3.197894334793091,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.4758781415178691,
+      "processed_saturation_share": 0.39593908629441626,
+      "processed_near_clip_share": 0.5050761421319797,
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_hand2_full/hand2_05_release_full__05_multi_axis_two_rotations__clip_004.json",
+      "config": {
+        "task": "WujiHand2_PenSpin",
+        "play": true,
+        "clip_id": "05_multi_axis_two_rotations/clip_004",
+        "hold_s": [
+          1.0,
+          1.0
+        ],
+        "hold_prob": 1.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "cone": "pyramidal",
+        "impratio": 2.0,
+        "action_cfg": "SingleHandResidualEMAActionCfg(entity_name='robot', clip=None, transmission_type=<TransmissionType.JOINT: 'joint'>, actuator_names=('right_finger.*_joint.*',), scale=0.5, offset=0.0, preserve_order=False, command_name='motion', residual_clip=(-0.6, 0.6), alpha=0.5, lead_frames=0, mask_prob=0.0, mask_num_dofs=3, mask_duration_min=1, mask_duration_max=10, mask_curriculum_term=None)",
+        "policy_onnx": "/home/chenyc/codes/wuji-mjlab/wuji-mjlab-v2026.10.22-assets/pen_spin/checkpoints/05_multi_axis_two_rotations/policy.onnx",
+        "mode": "policy",
+        "total_action_dim": 20,
+        "action_class": "SingleHandResidualEMAAction",
+        "pen_mass_kg": 0.03,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/right_finger1_link4_col": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          },
+          "robot/right_finger1_tip_sensor_col": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          },
+          "robot/right_palm_collision": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          }
+        }
+      }
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_005",
+      "clip_id": "05_multi_axis_two_rotations/clip_005",
+      "trajectory_length": 865,
+      "steps_run": 914,
+      "last_applied_frame": 864,
+      "stop_reason": "time_out",
+      "max_mm": 23.242942988872528,
+      "p95_mm": 20.79700510948896,
+      "mean_mm": 9.168501314910891,
+      "median_mm": 9.019017219543457,
+      "final_mm": 2.464932855218649,
+      "error_mm_at_step": {
+        "1": 1.7435266636312008,
+        "13": 7.0379674434661865,
+        "25": 8.397052064538002,
+        "50": 9.531165473163128,
+        "75": 10.959048755466938,
+        "100": 13.13706859946251,
+        "150": 10.208884254097939,
+        "last": 2.464932855218649
+      },
+      "min_gap_mm": -4.995815921574831,
+      "frames_with_contact": 914,
+      "contact_segment_frame_counts": {
+        "right_finger1_tip_sensor_col": 757,
+        "right_finger3_tip_sensor_col": 357,
+        "right_finger2_link4_col": 356,
+        "right_finger2_tip_sensor_col": 494,
+        "right_finger4_link4_col": 387,
+        "right_finger2_link3_col": 702,
+        "right_finger4_tip_sensor_col": 271,
+        "right_finger3_link4_col": 377,
+        "right_finger3_link3_col": 180,
+        "right_finger1_link4_col": 38,
+        "right_finger4_link3_col": 132,
+        "right_finger5_tip_sensor_col": 319,
+        "right_finger5_link3_col": 132
+      },
+      "max_raw_action_abs": 3.913477659225464,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5384943011813925,
+      "processed_saturation_share": 0.3490153172866521,
+      "processed_near_clip_share": 0.5962800875273523,
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_hand2_full/hand2_05_release_full__05_multi_axis_two_rotations__clip_005.json",
+      "config": {
+        "task": "WujiHand2_PenSpin",
+        "play": true,
+        "clip_id": "05_multi_axis_two_rotations/clip_005",
+        "hold_s": [
+          1.0,
+          1.0
+        ],
+        "hold_prob": 1.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "cone": "pyramidal",
+        "impratio": 2.0,
+        "action_cfg": "SingleHandResidualEMAActionCfg(entity_name='robot', clip=None, transmission_type=<TransmissionType.JOINT: 'joint'>, actuator_names=('right_finger.*_joint.*',), scale=0.5, offset=0.0, preserve_order=False, command_name='motion', residual_clip=(-0.6, 0.6), alpha=0.5, lead_frames=0, mask_prob=0.0, mask_num_dofs=3, mask_duration_min=1, mask_duration_max=10, mask_curriculum_term=None)",
+        "policy_onnx": "/home/chenyc/codes/wuji-mjlab/wuji-mjlab-v2026.10.22-assets/pen_spin/checkpoints/05_multi_axis_two_rotations/policy.onnx",
+        "mode": "policy",
+        "total_action_dim": 20,
+        "action_class": "SingleHandResidualEMAAction",
+        "pen_mass_kg": 0.03,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/right_finger1_link4_col": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          },
+          "robot/right_finger1_tip_sensor_col": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          },
+          "robot/right_palm_collision": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          }
+        }
+      }
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_006",
+      "clip_id": "05_multi_axis_two_rotations/clip_006",
+      "trajectory_length": 761,
+      "steps_run": 810,
+      "last_applied_frame": 760,
+      "stop_reason": "time_out",
+      "max_mm": 14.242248609662056,
+      "p95_mm": 11.465873802080745,
+      "mean_mm": 6.452106574139224,
+      "median_mm": 6.098167039453983,
+      "final_mm": 4.103334154933691,
+      "error_mm_at_step": {
+        "1": 1.439832616597414,
+        "13": 5.774528253823519,
+        "25": 6.761174649000168,
+        "50": 8.176305331289768,
+        "75": 9.318551979959011,
+        "100": 10.412724688649178,
+        "150": 5.411745980381966,
+        "last": 4.103334154933691
+      },
+      "min_gap_mm": -4.053757525980473,
+      "frames_with_contact": 810,
+      "contact_segment_frame_counts": {
+        "right_finger1_tip_sensor_col": 646,
+        "right_finger3_tip_sensor_col": 217,
+        "right_finger2_link4_col": 155,
+        "right_finger2_tip_sensor_col": 332,
+        "right_finger4_tip_sensor_col": 151,
+        "right_finger4_link4_col": 403,
+        "right_finger2_link3_col": 704,
+        "right_finger3_link4_col": 354,
+        "right_finger3_link3_col": 394,
+        "right_finger4_link3_col": 221,
+        "right_finger1_link4_col": 50,
+        "right_finger5_link4_col": 36,
+        "right_finger5_tip_sensor_col": 189,
+        "right_finger5_link3_col": 52
+      },
+      "max_raw_action_abs": 2.9413115978240967,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5248350411469553,
+      "processed_saturation_share": 0.4679012345679012,
+      "processed_near_clip_share": 0.6209876543209877,
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_hand2_full/hand2_05_release_full__05_multi_axis_two_rotations__clip_006.json",
+      "config": {
+        "task": "WujiHand2_PenSpin",
+        "play": true,
+        "clip_id": "05_multi_axis_two_rotations/clip_006",
+        "hold_s": [
+          1.0,
+          1.0
+        ],
+        "hold_prob": 1.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "cone": "pyramidal",
+        "impratio": 2.0,
+        "action_cfg": "SingleHandResidualEMAActionCfg(entity_name='robot', clip=None, transmission_type=<TransmissionType.JOINT: 'joint'>, actuator_names=('right_finger.*_joint.*',), scale=0.5, offset=0.0, preserve_order=False, command_name='motion', residual_clip=(-0.6, 0.6), alpha=0.5, lead_frames=0, mask_prob=0.0, mask_num_dofs=3, mask_duration_min=1, mask_duration_max=10, mask_curriculum_term=None)",
+        "policy_onnx": "/home/chenyc/codes/wuji-mjlab/wuji-mjlab-v2026.10.22-assets/pen_spin/checkpoints/05_multi_axis_two_rotations/policy.onnx",
+        "mode": "policy",
+        "total_action_dim": 20,
+        "action_class": "SingleHandResidualEMAAction",
+        "pen_mass_kg": 0.03,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/right_finger1_link4_col": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          },
+          "robot/right_finger1_tip_sensor_col": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          },
+          "robot/right_palm_collision": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          }
+        }
+      }
+    },
+    {
+      "group": "05_multi_axis_two_rotations",
+      "clip": "clip_007",
+      "clip_id": "05_multi_axis_two_rotations/clip_007",
+      "trajectory_length": 872,
+      "steps_run": 921,
+      "last_applied_frame": 871,
+      "stop_reason": "time_out",
+      "max_mm": 12.943912297487259,
+      "p95_mm": 11.364482343196869,
+      "mean_mm": 6.316964964098707,
+      "median_mm": 6.3235401175916195,
+      "final_mm": 4.135047551244497,
+      "error_mm_at_step": {
+        "1": 0.9551098919473588,
+        "13": 3.9103906601667404,
+        "25": 4.123469814658165,
+        "50": 4.325825721025467,
+        "75": 5.75229711830616,
+        "100": 7.4775731191039085,
+        "150": 11.364482343196869,
+        "last": 4.135047551244497
+      },
+      "min_gap_mm": -5.156605504453182,
+      "frames_with_contact": 921,
+      "contact_segment_frame_counts": {
+        "right_finger1_tip_sensor_col": 775,
+        "right_finger2_link4_col": 282,
+        "right_finger2_tip_sensor_col": 541,
+        "right_finger3_link4_col": 488,
+        "right_finger3_tip_sensor_col": 142,
+        "right_finger4_link3_col": 381,
+        "right_finger4_link4_col": 409,
+        "right_finger2_link3_col": 801,
+        "right_finger3_link3_col": 405,
+        "right_finger1_link4_col": 51,
+        "right_finger4_tip_sensor_col": 122,
+        "right_finger5_link4_col": 78,
+        "right_finger5_tip_sensor_col": 13
+      },
+      "max_raw_action_abs": 2.409420967102051,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.515299347919957,
+      "processed_saturation_share": 0.36807817589576547,
+      "processed_near_clip_share": 0.5461454940282302,
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_hand2_full/hand2_05_release_full__05_multi_axis_two_rotations__clip_007.json",
+      "config": {
+        "task": "WujiHand2_PenSpin",
+        "play": true,
+        "clip_id": "05_multi_axis_two_rotations/clip_007",
+        "hold_s": [
+          1.0,
+          1.0
+        ],
+        "hold_prob": 1.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "cone": "pyramidal",
+        "impratio": 2.0,
+        "action_cfg": "SingleHandResidualEMAActionCfg(entity_name='robot', clip=None, transmission_type=<TransmissionType.JOINT: 'joint'>, actuator_names=('right_finger.*_joint.*',), scale=0.5, offset=0.0, preserve_order=False, command_name='motion', residual_clip=(-0.6, 0.6), alpha=0.5, lead_frames=0, mask_prob=0.0, mask_num_dofs=3, mask_duration_min=1, mask_duration_max=10, mask_curriculum_term=None)",
+        "policy_onnx": "/home/chenyc/codes/wuji-mjlab/wuji-mjlab-v2026.10.22-assets/pen_spin/checkpoints/05_multi_axis_two_rotations/policy.onnx",
+        "mode": "policy",
+        "total_action_dim": 20,
+        "action_class": "SingleHandResidualEMAAction",
+        "pen_mass_kg": 0.03,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/right_finger1_link4_col": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          },
+          "robot/right_finger1_tip_sensor_col": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          },
+          "robot/right_palm_collision": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

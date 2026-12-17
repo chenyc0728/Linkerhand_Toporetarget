@@ -1,0 +1,1542 @@
+{
+  "label": "main_iter1500_g04_full",
+  "policy_onnx": "output/p5_l20_clip/l20_policy_iter1500.onnx",
+  "arguments": {
+    "policy_onnx": "output/p5_l20_clip/l20_policy_iter1500.onnx",
+    "label": "main_iter1500_g04_full",
+    "groups": [
+      "04_stable_grasp_rotation"
+    ],
+    "clips": null,
+    "out_dir": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full",
+    "workers": 4,
+    "summary_only": false,
+    "force": false,
+    "steps": null,
+    "hold_s": null,
+    "residual_clip": null,
+    "no_residual_clip": false,
+    "action_scale": null,
+    "alpha": null,
+    "mimic_solref": null,
+    "physics_dt": null,
+    "pen_mass": null,
+    "kp_scale": null,
+    "kv_scale": null,
+    "impratio": null,
+    "cone": null,
+    "hand_mass_scale": null
+  },
+  "failures": [],
+  "groups": {
+    "04_stable_grasp_rotation": {
+      "clip_count": 10,
+      "mean_clip_max_mm": 104.22536935657263,
+      "median_clip_max_mm": 128.15655767917633,
+      "max_clip_max_mm": 214.21292424201965,
+      "mean_clip_p95_mm": 98.19023352116346,
+      "mean_clip_mean_mm": 71.48081441805859,
+      "mean_clip_median_mm": 79.7878788318485,
+      "min_gap_mm": -9.139258414506912,
+      "contact_frames_total": 3558,
+      "frames_total": 4835,
+      "trajectory_frames_total": 4345,
+      "contact_share": 0.7358841778697001,
+      "mean_saturated_share": 0.5516220995715966,
+      "mean_near_clip_share": 0.6532542821841532,
+      "max_mimic_residual_rad": 0.298988401889801,
+      "clips_below_10mm_max": 0,
+      "clips_below_50mm_max": 5,
+      "clips_p95_below_10mm": 0,
+      "mean_first150_max_mm": 87.19978434965014,
+      "mean_first150_p95_mm": 80.6752010481432,
+      "clips_any_over_50mm": 5,
+      "total_frames_over_50mm": 2076,
+      "total_no_contact_steps": 1277
+    }
+  },
+  "clips": [
+    {
+      "group": "04_stable_grasp_rotation",
+      "clip": "clip_001",
+      "clip_id": "04_stable_grasp_rotation/clip_001",
+      "trajectory_length": 493,
+      "steps_run": 542,
+      "distinct_applied_frames": 493,
+      "stop_reason": "time_out",
+      "max_mm": 195.5733299255371,
+      "p95_mm": 188.52829933166504,
+      "mean_mm": 149.63790111078768,
+      "median_mm": 166.85201227664948,
+      "final_mm": 169.72953081130981,
+      "error_mm_at_step": {
+        "1": 6.025500595569611,
+        "13": 20.027710124850273,
+        "25": 22.76722714304924,
+        "50": 24.665268138051033,
+        "75": 116.75527691841125,
+        "100": 135.9865516424179,
+        "150": 164.59165513515472,
+        "last": 169.72953081130981
+      },
+      "first_150_max_mm": 183.06635320186615,
+      "first_150_p95_mm": 176.01658478379247,
+      "first_150_mean_mm": 96.41301003595193,
+      "hold_mean_mm": 21.55277330656441,
+      "hold_max_mm": 25.59806779026985,
+      "max_error_applied_frame": 328,
+      "first_applied_frame_over_50mm": 10,
+      "frames_over_50mm_count": 483,
+      "no_contact_steps": 459,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 96.41301003595193,
+          "max_mm": 183.06635320186615,
+          "p95_mm": 176.01658478379247
+        },
+        "frames_101_250": {
+          "mean_mm": 163.1525656580925,
+          "max_mm": 167.1697497367859,
+          "p95_mm": 166.82830974459648
+        },
+        "frames_251_500": {
+          "mean_mm": 174.25167788405062,
+          "max_mm": 195.5733299255371,
+          "p95_mm": 193.42022761702538
+        }
+      },
+      "min_gap_mm": -2.2506199311465025,
+      "frames_with_contact": 83,
+      "contact_segment_frame_counts": {
+        "index_distal": 45,
+        "middle_distal": 23,
+        "ring_distal": 47,
+        "middle_middle": 42,
+        "pinky_middle": 47,
+        "pinky_proximal": 6,
+        "hand_base_link": 1,
+        "pinky_distal": 5
+      },
+      "max_raw_action_abs": 4.180238246917725,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5971808624333561,
+      "processed_saturation_share": 0.9040590405904059,
+      "processed_near_clip_share": 0.981549815498155,
+      "max_mimic_residual_rad": 0.2646443247795105,
+      "mean_mimic_residual_rad": 0.08833047089500291,
+      "first_frame_contact_segments": [
+        "index_distal",
+        "middle_distal",
+        "ring_distal"
+      ],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1500_g04_full",
+        "clip_id": "04_stable_grasp_rotation/clip_001",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1500.onnx",
+        "trajectory_length": 493,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1500_g04_full__04_stable_grasp_rotation__clip_001.json"
+    },
+    {
+      "group": "04_stable_grasp_rotation",
+      "clip": "clip_002",
+      "clip_id": "04_stable_grasp_rotation/clip_002",
+      "trajectory_length": 439,
+      "steps_run": 488,
+      "distinct_applied_frames": 439,
+      "stop_reason": "time_out",
+      "max_mm": 21.657628938555717,
+      "p95_mm": 18.905696086585518,
+      "mean_mm": 12.92529235523362,
+      "median_mm": 12.132510542869568,
+      "final_mm": 10.206989012658596,
+      "error_mm_at_step": {
+        "1": 1.3743138406425714,
+        "13": 11.7693105712533,
+        "25": 12.440823949873447,
+        "50": 14.256227761507034,
+        "75": 12.953954748809338,
+        "100": 10.724106803536415,
+        "150": 10.794796980917454,
+        "last": 10.206989012658596
+      },
+      "first_150_max_mm": 15.759464353322983,
+      "first_150_p95_mm": 14.340405864641069,
+      "first_150_mean_mm": 11.618427601642907,
+      "hold_mean_mm": 12.126002246894094,
+      "hold_max_mm": 14.185224659740925,
+      "max_error_applied_frame": 255,
+      "first_applied_frame_over_50mm": null,
+      "frames_over_50mm_count": 0,
+      "no_contact_steps": 1,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 11.618427601642907,
+          "max_mm": 15.759464353322983,
+          "p95_mm": 14.340405864641069
+        },
+        "frames_101_250": {
+          "mean_mm": 15.826554149389269,
+          "max_mm": 21.49822749197483,
+          "p95_mm": 20.71670470759272
+        },
+        "frames_251_500": {
+          "mean_mm": 11.653167056910535,
+          "max_mm": 21.657628938555717,
+          "p95_mm": 16.686093993484985
+        }
+      },
+      "min_gap_mm": -2.3634585086256266,
+      "frames_with_contact": 487,
+      "contact_segment_frame_counts": {
+        "middle_distal": 281,
+        "middle_middle": 352,
+        "ring_distal": 350,
+        "index_distal": 160,
+        "ring_middle": 356,
+        "thumb_distal": 257,
+        "pinky_middle": 53,
+        "index_middle": 69
+      },
+      "max_raw_action_abs": 2.402991771697998,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.4729459467420324,
+      "processed_saturation_share": 0.38729508196721313,
+      "processed_near_clip_share": 0.42418032786885246,
+      "max_mimic_residual_rad": 0.08297133445739746,
+      "mean_mimic_residual_rad": 0.013228390855833003,
+      "first_frame_contact_segments": [],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1500_g04_full",
+        "clip_id": "04_stable_grasp_rotation/clip_002",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1500.onnx",
+        "trajectory_length": 439,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1500_g04_full__04_stable_grasp_rotation__clip_002.json"
+    },
+    {
+      "group": "04_stable_grasp_rotation",
+      "clip": "clip_003",
+      "clip_id": "04_stable_grasp_rotation/clip_003",
+      "trajectory_length": 464,
+      "steps_run": 513,
+      "distinct_applied_frames": 464,
+      "stop_reason": "time_out",
+      "max_mm": 214.21292424201965,
+      "p95_mm": 210.48364639282227,
+      "mean_mm": 148.04179577717875,
+      "median_mm": 183.87068808078766,
+      "final_mm": 208.3427906036377,
+      "error_mm_at_step": {
+        "1": 1.2830824125558138,
+        "13": 6.201412063091993,
+        "25": 6.388009060174227,
+        "50": 5.851448513567448,
+        "75": 14.980084262788296,
+        "100": 14.368384145200253,
+        "150": 169.8177009820938,
+        "last": 208.3427906036377
+      },
+      "first_150_max_mm": 174.66804385185242,
+      "first_150_p95_mm": 138.05777728557575,
+      "first_150_mean_mm": 30.945267893063523,
+      "hold_mean_mm": 5.9818714923624485,
+      "hold_max_mm": 6.8612792529165745,
+      "max_error_applied_frame": 261,
+      "first_applied_frame_over_50mm": 77,
+      "frames_over_50mm_count": 387,
+      "no_contact_steps": 388,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 30.945267893063523,
+          "max_mm": 174.66804385185242,
+          "p95_mm": 138.05777728557575
+        },
+        "frames_101_250": {
+          "mean_mm": 181.2315633893013,
+          "max_mm": 202.52424478530884,
+          "p95_mm": 199.8806394636631
+        },
+        "frames_251_500": {
+          "mean_mm": 207.13106357435666,
+          "max_mm": 214.21292424201965,
+          "p95_mm": 210.87994277477264
+        }
+      },
+      "min_gap_mm": -3.4950431436300278,
+      "frames_with_contact": 125,
+      "contact_segment_frame_counts": {
+        "middle_distal": 122,
+        "ring_distal": 123,
+        "middle_middle": 8,
+        "index_distal": 90,
+        "index_middle": 31,
+        "pinky_distal": 1
+      },
+      "max_raw_action_abs": 5.801199913024902,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5575322168089493,
+      "processed_saturation_share": 0.5048732943469786,
+      "processed_near_clip_share": 0.7037037037037037,
+      "max_mimic_residual_rad": 0.2983149588108063,
+      "mean_mimic_residual_rad": 0.08685503919476363,
+      "first_frame_contact_segments": [
+        "middle_distal",
+        "ring_distal"
+      ],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1500_g04_full",
+        "clip_id": "04_stable_grasp_rotation/clip_003",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1500.onnx",
+        "trajectory_length": 464,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1500_g04_full__04_stable_grasp_rotation__clip_003.json"
+    },
+    {
+      "group": "04_stable_grasp_rotation",
+      "clip": "clip_004",
+      "clip_id": "04_stable_grasp_rotation/clip_004",
+      "trajectory_length": 455,
+      "steps_run": 504,
+      "distinct_applied_frames": 455,
+      "stop_reason": "time_out",
+      "max_mm": 26.27883106470108,
+      "p95_mm": 19.85811879858374,
+      "mean_mm": 11.004096787979101,
+      "median_mm": 9.847289882600307,
+      "final_mm": 6.837777327746153,
+      "error_mm_at_step": {
+        "1": 0.87266496848315,
+        "13": 8.028683252632618,
+        "25": 8.544801734387875,
+        "50": 10.10365691035986,
+        "75": 12.456109747290611,
+        "100": 14.456325210630894,
+        "150": 8.284993469715118,
+        "last": 6.837777327746153
+      },
+      "first_150_max_mm": 15.59851411730051,
+      "first_150_p95_mm": 14.98716091737151,
+      "first_150_mean_mm": 11.681238963113476,
+      "hold_mean_mm": 8.465718413817182,
+      "hold_max_mm": 10.021382011473179,
+      "max_error_applied_frame": 239,
+      "first_applied_frame_over_50mm": null,
+      "frames_over_50mm_count": 0,
+      "no_contact_steps": 0,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 11.681238963113476,
+          "max_mm": 15.59851411730051,
+          "p95_mm": 14.98716091737151
+        },
+        "frames_101_250": {
+          "mean_mm": 11.98127880382041,
+          "max_mm": 26.27883106470108,
+          "p95_mm": 24.06897135078907
+        },
+        "frames_251_500": {
+          "mean_mm": 9.787681941673453,
+          "max_mm": 22.70052768290043,
+          "p95_mm": 13.845825893804431
+        }
+      },
+      "min_gap_mm": -2.7317204512655735,
+      "frames_with_contact": 504,
+      "contact_segment_frame_counts": {
+        "middle_distal": 294,
+        "middle_middle": 400,
+        "ring_distal": 221,
+        "index_distal": 89,
+        "ring_middle": 405,
+        "thumb_distal": 156,
+        "index_middle": 210,
+        "pinky_middle": 1
+      },
+      "max_raw_action_abs": 2.2317559719085693,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5000024526601746,
+      "processed_saturation_share": 0.44841269841269843,
+      "processed_near_clip_share": 0.48214285714285715,
+      "max_mimic_residual_rad": 0.06039617210626602,
+      "mean_mimic_residual_rad": 0.013048671397550534,
+      "first_frame_contact_segments": [
+        "middle_distal",
+        "middle_middle",
+        "ring_distal"
+      ],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1500_g04_full",
+        "clip_id": "04_stable_grasp_rotation/clip_004",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1500.onnx",
+        "trajectory_length": 455,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1500_g04_full__04_stable_grasp_rotation__clip_004.json"
+    },
+    {
+      "group": "04_stable_grasp_rotation",
+      "clip": "clip_005",
+      "clip_id": "04_stable_grasp_rotation/clip_005",
+      "trajectory_length": 431,
+      "steps_run": 480,
+      "distinct_applied_frames": 431,
+      "stop_reason": "time_out",
+      "max_mm": 28.193388134241104,
+      "p95_mm": 22.220734599977703,
+      "mean_mm": 11.70340321623371,
+      "median_mm": 11.28672156482935,
+      "final_mm": 4.552100785076618,
+      "error_mm_at_step": {
+        "1": 1.2658940395340323,
+        "13": 10.691598057746887,
+        "25": 9.860261343419552,
+        "50": 10.09337604045868,
+        "75": 6.421364843845367,
+        "100": 11.914217844605446,
+        "150": 12.323482893407345,
+        "last": 4.552100785076618
+      },
+      "first_150_max_mm": 18.033739179372787,
+      "first_150_p95_mm": 16.607986018061638,
+      "first_150_mean_mm": 10.162580093213666,
+      "hold_mean_mm": 9.866877580156586,
+      "hold_max_mm": 11.38234045356512,
+      "max_error_applied_frame": 263,
+      "first_applied_frame_over_50mm": null,
+      "frames_over_50mm_count": 0,
+      "no_contact_steps": 1,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 10.162580093213666,
+          "max_mm": 18.033739179372787,
+          "p95_mm": 16.607986018061638
+        },
+        "frames_101_250": {
+          "mean_mm": 16.216455698013306,
+          "max_mm": 22.18823879957199,
+          "p95_mm": 19.466356839984655
+        },
+        "frames_251_500": {
+          "mean_mm": 9.226545417267417,
+          "max_mm": 28.193388134241104,
+          "p95_mm": 26.159835979342457
+        }
+      },
+      "min_gap_mm": -4.036446567624807,
+      "frames_with_contact": 479,
+      "contact_segment_frame_counts": {
+        "middle_middle": 405,
+        "ring_distal": 289,
+        "index_distal": 211,
+        "middle_distal": 225,
+        "ring_middle": 339,
+        "pinky_distal": 1,
+        "pinky_middle": 44,
+        "thumb_distal": 263,
+        "index_middle": 193
+      },
+      "max_raw_action_abs": 1.8439350128173828,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.46662000759194294,
+      "processed_saturation_share": 0.35833333333333334,
+      "processed_near_clip_share": 0.37083333333333335,
+      "max_mimic_residual_rad": 0.07417581230401993,
+      "mean_mimic_residual_rad": 0.01263508351839846,
+      "first_frame_contact_segments": [],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1500_g04_full",
+        "clip_id": "04_stable_grasp_rotation/clip_005",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1500.onnx",
+        "trajectory_length": 431,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1500_g04_full__04_stable_grasp_rotation__clip_005.json"
+    },
+    {
+      "group": "04_stable_grasp_rotation",
+      "clip": "clip_006",
+      "clip_id": "04_stable_grasp_rotation/clip_006",
+      "trajectory_length": 449,
+      "steps_run": 498,
+      "distinct_applied_frames": 449,
+      "stop_reason": "time_out",
+      "max_mm": 29.369499534368515,
+      "p95_mm": 23.193562682718035,
+      "mean_mm": 12.929522211244517,
+      "median_mm": 10.111220646649599,
+      "final_mm": 8.922526612877846,
+      "error_mm_at_step": {
+        "1": 1.492129871621728,
+        "13": 8.749222382903099,
+        "25": 9.452169761061668,
+        "50": 11.13038882613182,
+        "75": 19.09743994474411,
+        "100": 15.497749671339989,
+        "150": 23.360079154372215,
+        "last": 8.922526612877846
+      },
+      "first_150_max_mm": 29.369499534368515,
+      "first_150_p95_mm": 27.226199116557822,
+      "first_150_mean_mm": 15.950760898801187,
+      "hold_mean_mm": 9.199052122516594,
+      "hold_max_mm": 11.164122261106968,
+      "max_error_applied_frame": 91,
+      "first_applied_frame_over_50mm": null,
+      "frames_over_50mm_count": 0,
+      "no_contact_steps": 1,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 15.950760898801187,
+          "max_mm": 29.369499534368515,
+          "p95_mm": 27.226199116557822
+        },
+        "frames_101_250": {
+          "mean_mm": 14.746065506090721,
+          "max_mm": 23.14038574695587,
+          "p95_mm": 22.668734844774008
+        },
+        "frames_251_500": {
+          "mean_mm": 9.264535860939308,
+          "max_mm": 19.41547729074955,
+          "p95_mm": 15.175623120740008
+        }
+      },
+      "min_gap_mm": -2.42695864289999,
+      "frames_with_contact": 497,
+      "contact_segment_frame_counts": {
+        "middle_middle": 349,
+        "ring_distal": 218,
+        "index_distal": 73,
+        "middle_distal": 241,
+        "ring_middle": 351,
+        "pinky_distal": 16,
+        "pinky_middle": 73,
+        "thumb_distal": 289,
+        "index_middle": 128
+      },
+      "max_raw_action_abs": 2.084566354751587,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.511185674842103,
+      "processed_saturation_share": 0.43373493975903615,
+      "processed_near_clip_share": 0.5622489959839357,
+      "max_mimic_residual_rad": 0.06617113947868347,
+      "mean_mimic_residual_rad": 0.01898028195861832,
+      "first_frame_contact_segments": [],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1500_g04_full",
+        "clip_id": "04_stable_grasp_rotation/clip_006",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1500.onnx",
+        "trajectory_length": 449,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1500_g04_full__04_stable_grasp_rotation__clip_006.json"
+    },
+    {
+      "group": "04_stable_grasp_rotation",
+      "clip": "clip_007",
+      "clip_id": "04_stable_grasp_rotation/clip_007",
+      "trajectory_length": 454,
+      "steps_run": 503,
+      "distinct_applied_frames": 454,
+      "stop_reason": "time_out",
+      "max_mm": 128.15655767917633,
+      "p95_mm": 122.12212681770325,
+      "mean_mm": 80.8737790133345,
+      "median_mm": 92.86613762378693,
+      "final_mm": 112.6541867852211,
+      "error_mm_at_step": {
+        "1": 1.1665679048746824,
+        "13": 12.566520832479,
+        "25": 12.71743979305029,
+        "50": 13.555264100432396,
+        "75": 20.864561200141907,
+        "100": 20.6279419362545,
+        "150": 55.568877607584,
+        "last": 112.6541867852211
+      },
+      "first_150_max_mm": 59.422560036182404,
+      "first_150_p95_mm": 56.259578838944435,
+      "first_150_mean_mm": 25.414533992297947,
+      "hold_mean_mm": 12.352764278612272,
+      "hold_max_mm": 13.555996119976044,
+      "max_error_applied_frame": 265,
+      "first_applied_frame_over_50mm": 74,
+      "frames_over_50mm_count": 380,
+      "no_contact_steps": 42,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 25.414533992297947,
+          "max_mm": 59.422560036182404,
+          "p95_mm": 56.259578838944435
+        },
+        "frames_101_250": {
+          "mean_mm": 90.34686431288719,
+          "max_mm": 122.76346236467361,
+          "p95_mm": 118.70899535715579
+        },
+        "frames_251_500": {
+          "mean_mm": 114.85369998980039,
+          "max_mm": 128.15655767917633,
+          "p95_mm": 125.13904199004172
+        }
+      },
+      "min_gap_mm": -3.9883567951619625,
+      "frames_with_contact": 461,
+      "contact_segment_frame_counts": {
+        "middle_distal": 113,
+        "ring_distal": 123,
+        "index_distal": 52,
+        "middle_middle": 11,
+        "index_middle": 31,
+        "pinky_distal": 36,
+        "pinky_middle": 189,
+        "ring_middle": 76,
+        "pinky_proximal": 240,
+        "ring_proximal": 229
+      },
+      "max_raw_action_abs": 2.800313949584961,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5525303190318538,
+      "processed_saturation_share": 0.35785288270377735,
+      "processed_near_clip_share": 0.6858846918489065,
+      "max_mimic_residual_rad": 0.23851695656776428,
+      "mean_mimic_residual_rad": 0.04089953977555392,
+      "first_frame_contact_segments": [],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1500_g04_full",
+        "clip_id": "04_stable_grasp_rotation/clip_007",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1500.onnx",
+        "trajectory_length": 454,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1500_g04_full__04_stable_grasp_rotation__clip_007.json"
+    },
+    {
+      "group": "04_stable_grasp_rotation",
+      "clip": "clip_008",
+      "clip_id": "04_stable_grasp_rotation/clip_008",
+      "trajectory_length": 381,
+      "steps_run": 430,
+      "distinct_applied_frames": 381,
+      "stop_reason": "time_out",
+      "max_mm": 35.8671098947525,
+      "p95_mm": 30.583348777145137,
+      "mean_mm": 14.536323735956103,
+      "median_mm": 13.610118068754673,
+      "final_mm": 10.099234990775585,
+      "error_mm_at_step": {
+        "1": 1.6475248849019408,
+        "13": 10.962601751089096,
+        "25": 11.836295947432518,
+        "50": 13.395351357758045,
+        "75": 13.774788938462734,
+        "100": 13.296185992658138,
+        "150": 15.220425091683865,
+        "last": 10.099234990775585
+      },
+      "first_150_max_mm": 25.262122973799706,
+      "first_150_p95_mm": 23.729633819311854,
+      "first_150_mean_mm": 14.211423644640792,
+      "hold_mean_mm": 11.385657309022333,
+      "hold_max_mm": 13.33566289395094,
+      "max_error_applied_frame": 222,
+      "first_applied_frame_over_50mm": null,
+      "frames_over_50mm_count": 0,
+      "no_contact_steps": 0,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 14.211423644640792,
+          "max_mm": 25.262122973799706,
+          "p95_mm": 23.729633819311854
+        },
+        "frames_101_250": {
+          "mean_mm": 19.76827406634887,
+          "max_mm": 35.8671098947525,
+          "p95_mm": 33.052562177181244
+        },
+        "frames_251_500": {
+          "mean_mm": 8.874342690866728,
+          "max_mm": 10.718449018895626,
+          "p95_mm": 10.529265645891428
+        }
+      },
+      "min_gap_mm": -9.139258414506912,
+      "frames_with_contact": 430,
+      "contact_segment_frame_counts": {
+        "middle_middle": 405,
+        "ring_distal": 178,
+        "index_middle": 321,
+        "ring_middle": 378,
+        "index_distal": 58,
+        "middle_distal": 126,
+        "pinky_middle": 93,
+        "thumb_distal": 251
+      },
+      "max_raw_action_abs": 2.377241373062134,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.47517173931349155,
+      "processed_saturation_share": 0.4255813953488372,
+      "processed_near_clip_share": 0.4697674418604651,
+      "max_mimic_residual_rad": 0.06711666285991669,
+      "mean_mimic_residual_rad": 0.020775201955680236,
+      "first_frame_contact_segments": [
+        "middle_middle",
+        "ring_distal"
+      ],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1500_g04_full",
+        "clip_id": "04_stable_grasp_rotation/clip_008",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1500.onnx",
+        "trajectory_length": 381,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1500_g04_full__04_stable_grasp_rotation__clip_008.json"
+    },
+    {
+      "group": "04_stable_grasp_rotation",
+      "clip": "clip_009",
+      "clip_id": "04_stable_grasp_rotation/clip_009",
+      "trajectory_length": 406,
+      "steps_run": 455,
+      "distinct_applied_frames": 406,
+      "stop_reason": "time_out",
+      "max_mm": 152.00577676296234,
+      "p95_mm": 147.21119999885556,
+      "mean_mm": 112.059229958782,
+      "median_mm": 112.10920661687851,
+      "final_mm": 113.66229504346848,
+      "error_mm_at_step": {
+        "1": 2.2387246135622263,
+        "13": 67.32770055532455,
+        "25": 90.42594581842422,
+        "50": 97.16663509607315,
+        "75": 124.54807013273239,
+        "100": 134.6232295036316,
+        "150": 148.87437224388123,
+        "last": 113.66229504346848
+      },
+      "first_150_max_mm": 152.00577676296234,
+      "first_150_p95_mm": 150.3716230392456,
+      "first_150_mean_mm": 113.89892901759595,
+      "hold_mean_mm": 76.9442111795426,
+      "hold_max_mm": 97.90956974029541,
+      "max_error_applied_frame": 92,
+      "first_applied_frame_over_50mm": 0,
+      "frames_over_50mm_count": 449,
+      "no_contact_steps": 14,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 113.89892901759595,
+          "max_mm": 152.00577676296234,
+          "p95_mm": 150.3716230392456
+        },
+        "frames_101_250": {
+          "mean_mm": 112.22523033618927,
+          "max_mm": 148.73577654361725,
+          "p95_mm": 144.32997703552243
+        },
+        "frames_251_500": {
+          "mean_mm": 110.11823050437434,
+          "max_mm": 113.89878392219543,
+          "p95_mm": 113.23781684041023
+        }
+      },
+      "min_gap_mm": -4.472739994525909,
+      "frames_with_contact": 441,
+      "contact_segment_frame_counts": {
+        "middle_middle": 55,
+        "index_proximal": 29,
+        "middle_proximal": 108,
+        "hand_base_link": 218,
+        "pinky_proximal": 292,
+        "ring_proximal": 1,
+        "thumb_proximal": 89,
+        "thumb_distal": 252,
+        "index_middle": 64,
+        "ring_distal": 2
+      },
+      "max_raw_action_abs": 3.392723798751831,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5710438613708203,
+      "processed_saturation_share": 0.7956043956043956,
+      "processed_near_clip_share": 0.8593406593406593,
+      "max_mimic_residual_rad": 0.13340523838996887,
+      "mean_mimic_residual_rad": 0.043464240095076656,
+      "first_frame_contact_segments": [],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1500_g04_full",
+        "clip_id": "04_stable_grasp_rotation/clip_009",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1500.onnx",
+        "trajectory_length": 406,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1500_g04_full__04_stable_grasp_rotation__clip_009.json"
+    },
+    {
+      "group": "04_stable_grasp_rotation",
+      "clip": "clip_010",
+      "clip_id": "04_stable_grasp_rotation/clip_010",
+      "trajectory_length": 373,
+      "steps_run": 422,
+      "distinct_applied_frames": 373,
+      "stop_reason": "time_out",
+      "max_mm": 210.93864738941193,
+      "p95_mm": 198.7956017255783,
+      "mean_mm": 161.0968000138558,
+      "median_mm": 185.19288301467896,
+      "final_mm": 188.62435221672058,
+      "error_mm_at_step": {
+        "1": 5.0880336202681065,
+        "13": 6.664368789643049,
+        "25": 8.750629611313343,
+        "50": 62.54199147224426,
+        "75": 195.64679265022278,
+        "100": 177.94564366340637,
+        "150": 171.7119961977005,
+        "last": 188.62435221672058
+      },
+      "first_150_max_mm": 198.81176948547363,
+      "first_150_p95_mm": 189.15506079792974,
+      "first_150_mean_mm": 112.44282757552962,
+      "hold_mean_mm": 22.777472081004966,
+      "hold_max_mm": 61.90717592835426,
+      "max_error_applied_frame": 203,
+      "first_applied_frame_over_50mm": 0,
+      "frames_over_50mm_count": 377,
+      "no_contact_steps": 371,
+      "error_windows": {
+        "frames_0_100": {
+          "mean_mm": 112.44282757552962,
+          "max_mm": 198.81176948547363,
+          "p95_mm": 189.15506079792974
+        },
+        "frames_101_250": {
+          "mean_mm": 187.01091011365253,
+          "max_mm": 210.93864738941193,
+          "p95_mm": 207.1248762309551
+        },
+        "frames_251_500": {
+          "mean_mm": 189.055647151392,
+          "max_mm": 191.779226064682,
+          "p95_mm": 191.49022102355957
+        }
+      },
+      "min_gap_mm": -2.4888054467737675,
+      "frames_with_contact": 51,
+      "contact_segment_frame_counts": {
+        "index_distal": 16,
+        "middle_distal": 24,
+        "ring_distal": 16,
+        "index_middle": 30,
+        "middle_middle": 18,
+        "thumb_distal": 2,
+        "ring_middle": 4,
+        "ring_proximal": 4,
+        "middle_proximal": 1
+      },
+      "max_raw_action_abs": 4.03696346282959,
+      "max_processed_action_abs": 0.6000000238418579,
+      "mean_processed_action_abs": 0.5980116532170942,
+      "processed_saturation_share": 0.9004739336492891,
+      "processed_near_clip_share": 0.9928909952606635,
+      "max_mimic_residual_rad": 0.298988401889801,
+      "mean_mimic_residual_rad": 0.04704310594047133,
+      "first_frame_contact_segments": [
+        "index_distal",
+        "middle_distal"
+      ],
+      "config": {
+        "task": "LinkerHand_L20_PenSpin",
+        "label": "main_iter1500_g04_full",
+        "clip_id": "04_stable_grasp_rotation/clip_010",
+        "mode": "policy",
+        "policy_onnx": "output/p5_l20_clip/l20_policy_iter1500.onnx",
+        "trajectory_length": 373,
+        "hold_s": 1.0,
+        "hold_steps": 50,
+        "action_class": "SingleHandResidualEMAAction",
+        "action_dim": 16,
+        "action_scale": 0.5,
+        "residual_clip": [
+          -0.6,
+          0.6
+        ],
+        "action_alpha": 0.5,
+        "action_mask_prob": 0.0,
+        "physics_dt_s": 0.005,
+        "control_dt_s": 0.02,
+        "impratio": 2.0,
+        "cone": 0,
+        "mimic_solref_s": 0.005,
+        "pen_mass_kg": 0.03,
+        "hand_mass_kg_total": 1.2299999999999998,
+        "hand_mass_scale": null,
+        "pen_geom_friction": [
+          1.0,
+          0.005,
+          0.0001
+        ],
+        "pen_geom_condim": 3,
+        "hand_geom_examples": {
+          "robot/col_thumb_distal": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          },
+          "robot/col_index_middle": {
+            "friction": [
+              0.7,
+              0.005,
+              0.0001
+            ],
+            "condim": 4,
+            "priority": 1,
+            "solref": [
+              0.02,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.95,
+              0.001,
+              0.5,
+              2.0
+            ]
+          }
+        }
+      },
+      "result_file": "/home/chenyc/codes/toporetarget/output/p5_l20_clip/eval_full/main_iter1500_g04_full__04_stable_grasp_rotation__clip_010.json"
+    }
+  ]
+}

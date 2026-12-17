@@ -1,0 +1,15 @@
+{
+  "schema": "wuji_pen_spin_recipe:1",
+  "clips": [
+    "01_single_axis/clip_001",
+    "01_single_axis/clip_002",
+    "01_single_axis/clip_003",
+    "01_single_axis/clip_004",
+    "01_single_axis/clip_005",
+    "01_single_axis/clip_006",
+    "01_single_axis/clip_007",
+    "01_single_axis/clip_008",
+    "01_single_axis/clip_009",
+    "01_single_axis/clip_010"
+  ]
+}

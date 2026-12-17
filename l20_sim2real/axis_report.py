@@ -26,7 +26,7 @@ from .axis_metrics import load_probe_log
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CALIBRATION = ROOT / "l20_sim2real/l20_v11_left_provisional_calibration.json"
-DEFAULT_CONTRACT = ROOT / "output/p5_l20_clip/contract.json"
+DEFAULT_CONTRACT = ROOT / "l20_sim2real/bundle/contract.json"
 
 
 def _median_or_none(values):

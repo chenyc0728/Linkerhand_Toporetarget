@@ -19,7 +19,7 @@ from .axis_report import build_report, render_markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 CALIBRATION = ROOT / "l20_sim2real/l20_v11_left_provisional_calibration.json"
-CONTRACT = ROOT / "output/p5_l20_clip/contract.json"
+CONTRACT = ROOT / "l20_sim2real/bundle/contract.json"
 
 
 class AxisMappingTests(unittest.TestCase):

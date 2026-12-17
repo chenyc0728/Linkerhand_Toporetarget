@@ -11,7 +11,8 @@ from .core import ActionMap, Clip, Contract, DT, Policy, VelocityEstimate, laten
 from .feedback import FreshnessGate, pen_in_base
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE = ROOT / "output/p5_l20_clip"
+# Canonical tracked copy of the L20 clip/policy bundle (output/ is ignored).
+BUNDLE = ROOT / "l20_sim2real/bundle"
 DEFAULT_CLIP = "05_multi_axis_two_rotations/clip_001"
 DEFAULT_MODEL = "l20_policy_allgroups10k_iter4000"
 

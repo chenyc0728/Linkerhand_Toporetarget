@@ -6,6 +6,8 @@
 
 在 TopoRetarget 根目录的 PowerShell 执行。此次使用独立 `output/.venv-l20`，现有 conda 环境保持原样。所用 NumPy 2.5.5、ORT 1.32.0、OpenCV contrib 5.1.0.95、python-can 4.6.1，另有 pyzmq、PyYAML、SciPy。完整依赖版本见 `output/l20_sim2real/requirements_local.txt`。
 
+规范资产包已随仓库跟踪在 `l20_sim2real/bundle/`（contract、recipe、40 段 clips、3 个 ONNX 及 sidecar、评估 summary 与小审计记录），默认命令读取该目录，不再依赖被 `.gitignore` 忽略的 `output/p5_l20_clip/`。本机计时/实机日志仍在 `output/l20_sim2real/`，需在本机保留或另行同步；运行细节见 `l20_sim2real/bundle/README.md`。
+
 ```powershell
 $py = 'output/.venv-l20/Scripts/python.exe'
 & $py -m l20_sim2real audit

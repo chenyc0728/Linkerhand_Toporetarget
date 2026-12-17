@@ -1,0 +1,49 @@
+{
+  "reset_joint_max_error_rad": 0.0,
+  "reset_object_pos_error_m": 0.0,
+  "reset_palm_pos_error_m": 0.0,
+  "action_dim": 16,
+  "initial_frame": 0,
+  "steps": [
+    {
+      "step": 1,
+      "frame": 1,
+      "joint_error_rad": 0.20476014912128448,
+      "object_drift_from_reset_m": 0.0003492692776490003,
+      "object_tracking_error_m": 0.010496567003428936,
+      "mimic_error_rad": 0.0026647448539733887
+    },
+    {
+      "step": 2,
+      "frame": 2,
+      "joint_error_rad": 0.18906493484973907,
+      "object_drift_from_reset_m": 0.0016788936918601394,
+      "object_tracking_error_m": 0.013376565650105476,
+      "mimic_error_rad": 0.03066021203994751
+    },
+    {
+      "step": 3,
+      "frame": 3,
+      "joint_error_rad": 0.14362218976020813,
+      "object_drift_from_reset_m": 0.0052588507533073425,
+      "object_tracking_error_m": 0.011935345828533173,
+      "mimic_error_rad": 0.02729719877243042
+    },
+    {
+      "step": 4,
+      "frame": 4,
+      "joint_error_rad": 0.11811640858650208,
+      "object_drift_from_reset_m": 0.01048554852604866,
+      "object_tracking_error_m": 0.007966512814164162,
+      "mimic_error_rad": 0.013123095035552979
+    },
+    {
+      "step": 5,
+      "frame": 5,
+      "joint_error_rad": 0.10243731737136841,
+      "object_drift_from_reset_m": 0.017389126121997833,
+      "object_tracking_error_m": 0.0018027862533926964,
+      "mimic_error_rad": 0.020041465759277344
+    }
+  ]
+}

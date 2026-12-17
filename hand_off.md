@@ -37,18 +37,19 @@
 4. 仅用安全确认的只读接口验证 L20 反馈、码位、故障、温度与时间戳。命令 sink 继续指向 fake；做 50 Hz 并发 CPU/相机/CAN 只读压力测试与断流注入。
 5. 把本机 OS/驱动/相机/夹具/急停信息填到独立本地配置。用户确认现场保护后才计划小幅单轴系统辨识及固定腕静态抓握，随后短前缀、完整 clip。
 
-## Git 不包含、需手动同步的文件
+## Git 跟踪与仍需手动同步的文件
 
-Git 已跟踪 TopoRetarget `linkerhand_l20/left/*.xml`，但其 `file="meshes/collisions/*.STL"` 指向未跟踪目录。**必须拷贝**整个 `linkerhand_l20/left/meshes/`（约 22 MiB，含 `collisions/`、`contacts/` 和顶层视觉 STL）到本机同一路径。只拷贝 XML 会导致模型加载失败。
+以下依赖已随 TopoRetarget 仓库跟踪，`git pull` 后即可直接使用，无需再手动拷贝：
 
-`output/` 被 `.gitignore` 忽略，**必须拷贝**以下文件到 TopoRetarget 对应路径：
+- `linkerhand_l20/left/meshes/`（含 `collisions/`、`contacts/` 和视觉 STL）与 `linkerhand_l20/right/`：已提交；已跟踪的 L20 XML 直接引用这些网格。
+- `l20_sim2real/bundle/`：`l20_sim2real` 的规范资产包，包含 `contract.json`、`recipe*.json`、`clips/`（5 组共 40 NPZ + 每组 `index.json`）、三个主要 ONNX 模型及 `.config.json`（`l20_policy_allgroups10k_iter4000`、`l20_policy_allgroups10k_iter9999`、`l20_policy_iter9999`）、`eval_full/*.summary.json`、`eval_hand2_full/*.summary.json` 和 `smoke_result.json` 等小审计记录。默认命令已改为读取该目录。服务器运行副本仍位于被忽略的 `output/p5_l20_clip/`。
 
-- `output/p5_l20_clip/contract.json` 与 `output/p5_l20_clip/clips/`（5 组共 40 NPZ+每组 `index.json`，约 11 MiB）。若只做 group04/05，可先拷相应两组，但 `recipe_all_groups.json` 的 40 段 hash 检查需要全量 clips。
-- `output/p5_l20_clip/recipe_all_groups.json`、`recipe_05_multi_axis_two_rotations.json`、`recipe_04_stable_grasp_rotation.json`。其他组按需从服务器对应路径拷贝。训练配置曾使用服务器绝对路径，本机重建运行配置时要指向本地文件。
-- `output/p5_l20_clip/l20_policy_allgroups10k_iter4000.onnx` 及同名 `.config.json`。建议同时拷 `l20_policy_iter9999.onnx`/`.config.json` 与 `l20_policy_allgroups10k_iter9999.onnx`/`.config.json` 作为单组与阶段对照。ONNX 各约 3.2 MiB。
-- 为复核原有数字，拷 `output/p5_l20_clip/eval_full/{iter9999_full,allgroups10k_iter4000_full,allgroups10k_iter9999_full}.summary.json`（每个约 0.2 MiB）。完整 `eval_full/` 约 714 MiB，初期只需这三个 summary。
+仍不随 Git 分发、需要在本机或按需同步的：
 
-SDK 副本是第三个独立仓库，可从其 Git remote 取得或与本机已验证的副本逐文件对比；不是 TopoRetarget/Wuji-MJLab 的跟踪内容。`linkerhand_l20/right/`、`reports/bowl_coacd_trials/`、`reports/bowl_shell_trials/` 是未跟踪的右手/碗试验数据，当前 L20 左手 pen-spin 任务不依赖。`reports/l20_reset_state.py` 与两个修改过的评估脚本在本次 TopoRetarget commit 中纳入，随 `git pull` 到本机。
+- 本机 Sim2Real 日志与归档：`output/l20_sim2real/` 下的日志、`mjlab_641c836/` 源码归档、`mjlab_dependency_observations.py`、`requirements_local.txt`、`.venv-l20/` 和 `realsense_env/`。实际相机内参/外参、腕 tag 外参和标定编号必须由现场设备产生。
+- `output/` 其余大体积结果（完整 `eval_full/` 约 714 MiB、训练/评估日志、缓存）与 `logs/`，已由 `.gitignore` 排除。
+- SDK 副本是第三个独立仓库，可从其 Git remote 取得或与本机已验证的副本逐文件对比；不是 TopoRetarget/Wuji-MJLab 的跟踪内容。
+- `reports/bowl_coacd_trials/`、`reports/bowl_shell_trials/` 是未提交的碗试验临时结果，已加入 `.gitignore`。`reports/l20_reset_state.py` 与两个修改过的评估脚本随 TopoRetarget commit 到本机。
 
 ## 阅读入口
 

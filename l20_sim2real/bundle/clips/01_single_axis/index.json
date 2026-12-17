@@ -1,0 +1,59 @@
+{
+  "schema": "wuji_pen_spin_clips:1",
+  "group_id": "01_single_axis",
+  "group_name": "L20 left P5 smoke",
+  "frame_dt": 0.02,
+  "clip_count": 10,
+  "clips": [
+    {
+      "clip_id": "clip_001",
+      "file": "clip_001.npz",
+      "sha256": "fc0a8f6833fb9bf88969b0a16ef31b60eb11aa30d1f3be827b085fa9467073fd"
+    },
+    {
+      "clip_id": "clip_002",
+      "file": "clip_002.npz",
+      "sha256": "abeb7b838840008f8d537e4621de5f57be5bb255c909e4fd936f135baebf5c3b"
+    },
+    {
+      "clip_id": "clip_003",
+      "file": "clip_003.npz",
+      "sha256": "3e19af2a603a4ef6f9eb9ec50b7b9ec9970fe62e4617bce217a629c1fc20ce3f"
+    },
+    {
+      "clip_id": "clip_004",
+      "file": "clip_004.npz",
+      "sha256": "4acd16957003712ff2beea20cba61db180fa5db5b6a3494a014c5ad7b20e80c6"
+    },
+    {
+      "clip_id": "clip_005",
+      "file": "clip_005.npz",
+      "sha256": "35a31eb8fc5c2680b6e7c482a512f26c7545c2b0ced453f3f0cbb5a91807b073"
+    },
+    {
+      "clip_id": "clip_006",
+      "file": "clip_006.npz",
+      "sha256": "86eb48dd0da54cf876680b6f16bad12bf8be4fe5eb521cf8d859d06a359a2d23"
+    },
+    {
+      "clip_id": "clip_007",
+      "file": "clip_007.npz",
+      "sha256": "4438024647ba364b9874dd6b4789fdb887a5af8e2d142f1c126773e53ea14e77"
+    },
+    {
+      "clip_id": "clip_008",
+      "file": "clip_008.npz",
+      "sha256": "85d3a8d04bca2d05c39108df6b3a82f24da513349047aa4dc609a3821fab364d"
+    },
+    {
+      "clip_id": "clip_009",
+      "file": "clip_009.npz",
+      "sha256": "832dbe5c8317f4bd683af5e761aa9df335e1ba810f85ed1af5f6af49ca7d0a41"
+    },
+    {
+      "clip_id": "clip_010",
+      "file": "clip_010.npz",
+      "sha256": "7ff009f071bed31d5d696c170df0374fbf631acb2df27f5149a29a104e76eeac"
+    }
+  ]
+}

@@ -6,15 +6,18 @@ dist/
 .ruff_cache/
 .pytest_cache/
 .venv/
+.pixi/
 .vscode/
 .idea/
 .DS_Store
 *.log
 
-# Results and imported datasets are regenerated from the sources; of the
-# datasets under data/ only the pen-spin example ships.
+# Large local results, training logs and scratch experiments are regenerated
+# from tracked sources/bundles; never commit them.
 output/
 logs/
+reports/bowl_coacd_trials/
+reports/bowl_shell_trials/
 data/*
 !data/README.md
 !data/pen_spin/

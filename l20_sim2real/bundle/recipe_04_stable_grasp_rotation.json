@@ -1,0 +1,15 @@
+{
+  "schema": "wuji_pen_spin_recipe:1",
+  "clips": [
+    "04_stable_grasp_rotation/clip_001",
+    "04_stable_grasp_rotation/clip_002",
+    "04_stable_grasp_rotation/clip_003",
+    "04_stable_grasp_rotation/clip_004",
+    "04_stable_grasp_rotation/clip_005",
+    "04_stable_grasp_rotation/clip_006",
+    "04_stable_grasp_rotation/clip_007",
+    "04_stable_grasp_rotation/clip_008",
+    "04_stable_grasp_rotation/clip_009",
+    "04_stable_grasp_rotation/clip_010"
+  ]
+}
