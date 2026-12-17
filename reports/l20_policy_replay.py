@@ -21,6 +21,7 @@ from mjlab.envs import ManagerBasedRlEnv
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from l20_train_eval import hand_pen_contacts, pen_target  # noqa: E402
+from l20_reset_state import apply_reset_state, load_reset_pose  # noqa: E402
 
 from wuji_mjlab.tasks.pen_spin.config.linkerhand_l20_left.env_cfgs import (  # noqa: E402
     CLIPS_ROOT,
@@ -39,6 +40,12 @@ def main() -> None:
     parser.add_argument("--hold-s", type=float, default=None)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--start-frame", type=int, default=None,
+                        help="Reset reference/state at this clip frame instead of frame 0")
+    parser.add_argument("--reset-pose", type=Path, default=None,
+                        help="JSON or replay .npz snapshot overriding initial actual pose")
+    parser.add_argument("--reset-pose-frame", type=int, default=0,
+                        help="Frame index when --reset-pose is a replay .npz")
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     recipe_path = args.output.with_suffix(".recipe.json")
@@ -52,6 +59,14 @@ def main() -> None:
     clip_path = Path(args.clips_root) / f"{args.clip_id}.npz"
     with np.load(clip_path, allow_pickle=False) as data:
         trajectory_length = int(data["reference_qpos"].shape[0])
+    if args.start_frame is not None and not 0 <= args.start_frame < trajectory_length:
+        raise SystemExit(
+            f"--start-frame {args.start_frame} outside 0..{trajectory_length - 1}"
+        )
+    reset_pose = (
+        load_reset_pose(args.reset_pose, args.reset_pose_frame)
+        if args.reset_pose is not None else None
+    )
     cfg = l20_pen_spin_train_env_cfg(
         play=True, recipe_path=str(recipe_path), clips_root=args.clips_root
     )
@@ -61,11 +76,12 @@ def main() -> None:
         cfg.commands["motion"].first_frame_hold_s = (args.hold_s, args.hold_s)
     hold_s = float(cfg.commands["motion"].first_frame_hold_s[0])
     hold_steps = max(1, int(round(hold_s / 0.02)))
-    steps = (
-        args.steps
-        if args.steps is not None
-        else hold_steps + trajectory_length - 1
-    )
+    if args.steps is not None:
+        steps = args.steps
+    elif args.start_frame is not None:
+        steps = hold_steps + trajectory_length - args.start_frame - 1
+    else:
+        steps = hold_steps + trajectory_length - 1
 
     session = None
     if args.policy_onnx is not None:
@@ -76,6 +92,10 @@ def main() -> None:
     try:
         obs_buf, _ = env.reset()
         motion = env.command_manager.get_term("motion")
+        if args.start_frame is not None or reset_pose is not None:
+            obs_buf = apply_reset_state(
+                env, motion, start_frame=args.start_frame, pose_override=reset_pose
+            )
         robot = env.scene["robot"]
         pen = env.scene["object"]
         joint_ids, joint_names = robot.find_joints(
@@ -120,6 +140,7 @@ def main() -> None:
         contact_frames = 0
         stopped_after_step = None
         stop_reason = None
+        manual_hold = args.start_frame is not None
         for step in range(1, steps + 1):
             before_pos, _ = pen_target(motion)
             applied_ref = before_pos[0].detach().cpu().numpy().copy()
@@ -141,6 +162,9 @@ def main() -> None:
             obs_buf, _, terminated, truncated, _ = env.step(
                 torch.as_tensor(raw_action, device=env.device).reshape(1, -1)
             )
+            if manual_hold and step < hold_steps:
+                motion.time_steps[:] = args.start_frame
+                obs_buf = env.observation_manager.compute(update_history=True)
             actual = pen.data.root_link_pos_w[0].detach().cpu().numpy()
             errors.append(float(np.linalg.norm(actual - applied_ref)))
             contacts = hand_pen_contacts(env)
@@ -172,6 +196,9 @@ def main() -> None:
             "mean_pen_error_to_applied_ref_mm": float(errors.mean() * 1000.0),
             "min_hand_pen_gap_mm": float(min(gaps) * 1000.0) if gaps else None,
             "frames_with_hand_pen_contact": contact_frames,
+            "start_frame": args.start_frame,
+            "reset_pose": str(args.reset_pose) if args.reset_pose is not None else None,
+            "reset_pose_frame": args.reset_pose_frame,
             "replay": str(args.output),
         }
         args.output.with_suffix(".summary.json").write_text(

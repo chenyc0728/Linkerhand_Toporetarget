@@ -26,6 +26,7 @@ from mjlab.envs import ManagerBasedRlEnv
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from l20_train_eval import MIMIC_PAIRS, hand_pen_contacts, pen_target  # noqa: E402
+from l20_reset_state import apply_reset_state, load_reset_pose  # noqa: E402
 
 from wuji_mjlab.tasks.pen_spin.config.linkerhand_l20_left.env_cfgs import (  # noqa: E402
     CLIPS_ROOT,
@@ -199,6 +200,12 @@ def main() -> None:
     parser.add_argument("--zero-gravity", action="store_true")
     parser.add_argument("--training-obs", action="store_true")
     parser.add_argument("--action-mask-prob", type=float, default=0.0)
+    parser.add_argument("--start-frame", type=int, default=None,
+                        help="Reset reference/state at this clip frame instead of frame 0")
+    parser.add_argument("--reset-pose", type=Path, default=None,
+                        help="JSON or replay .npz snapshot overriding initial actual pose")
+    parser.add_argument("--reset-pose-frame", type=int, default=0,
+                        help="Frame index when --reset-pose is a replay .npz")
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     recipe_path = args.output.with_suffix(".recipe.json")
@@ -206,6 +213,14 @@ def main() -> None:
         {"schema": "wuji_pen_spin_recipe:1", "clips": [args.clip_id]}, indent=2
     ) + "\n")
     trajectory_length = clip_frame_count(args.clips_root, args.clip_id)
+    if args.start_frame is not None and not 0 <= args.start_frame < trajectory_length:
+        raise SystemExit(
+            f"--start-frame {args.start_frame} outside 0..{trajectory_length - 1}"
+        )
+    reset_pose = (
+        load_reset_pose(args.reset_pose, args.reset_pose_frame)
+        if args.reset_pose is not None else None
+    )
 
     kwargs = dict(
         play=not args.training_obs,
@@ -249,7 +264,12 @@ def main() -> None:
         cfg.commands["motion"].first_frame_hold_s = (args.hold_s, args.hold_s)
     hold_s = float(cfg.commands["motion"].first_frame_hold_s[0])
     hold_steps = max(1, int(round(hold_s / 0.02)))
-    steps = args.steps if args.steps is not None else hold_steps + trajectory_length - 1
+    if args.steps is not None:
+        steps = args.steps
+    elif args.start_frame is not None:
+        steps = hold_steps + trajectory_length - args.start_frame - 1
+    else:
+        steps = hold_steps + trajectory_length - 1
 
     action_cfg = cfg.actions["joint_pos"]
     if args.residual_clip is not None:
@@ -288,6 +308,10 @@ def main() -> None:
     try:
         obs_buf, _ = env.reset()
         motion = env.command_manager.get_term("motion")
+        if args.start_frame is not None or reset_pose is not None:
+            obs_buf = apply_reset_state(
+                env, motion, start_frame=args.start_frame, pose_override=reset_pose
+            )
         action_term = env.action_manager.get_term("joint_pos")
         pen = env.scene["object"]
         robot = env.scene["robot"]
@@ -332,6 +356,9 @@ def main() -> None:
             "action_mask_prob_requested": (
                 float(args.action_mask_prob) if args.training_obs else 0.0
             ),
+            "start_frame": args.start_frame,
+            "reset_pose": str(args.reset_pose) if args.reset_pose is not None else None,
+            "reset_pose_frame": args.reset_pose_frame,
             "pen_geom_friction": model.geom_friction[model.geom("object/cube").id].tolist(),
             "pen_geom_condim": int(model.geom_condim[model.geom("object/cube").id]),
             "hand_geom_examples": {},
@@ -348,6 +375,7 @@ def main() -> None:
         frames = []
         stopped_after_step = None
         stop_reason = None
+        manual_hold = args.start_frame is not None
         for step in range(1, steps + 1):
             ref_pos, _ = pen_target(motion)
             applied_ref_pos = ref_pos[0].detach().cpu().numpy().copy()
@@ -366,6 +394,9 @@ def main() -> None:
             obs_buf, _, terminated, truncated, _ = env.step(
                 torch.as_tensor(raw_action, device=env.device).reshape(1, -1)
             )
+            if manual_hold and step < hold_steps:
+                motion.time_steps[:] = args.start_frame
+                obs_buf = env.observation_manager.compute(update_history=True)
             current_ref_pos, _ = pen_target(motion)
             actual = pen.data.root_link_pos_w[0].detach().cpu().numpy()
             current_ref = current_ref_pos[0].detach().cpu().numpy()
