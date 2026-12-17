@@ -14,11 +14,9 @@ from toporetarget.config import load_config
 from toporetarget.solver.hand import HandSpec
 from toporetarget.solver.materialize import FloatingSceneFK
 
-
 ROOT = Path(__file__).resolve().parents[1]
 FINGER_TIPS = (4, 8, 12, 16, 20)
-FINGER_CHAINS = ((1, 2, 3, 4), (5, 6, 7, 8), (9, 10, 11, 12),
-                 (13, 14, 15, 16), (17, 18, 19, 20))
+FINGER_CHAINS = ((1, 2, 3, 4), (5, 6, 7, 8), (9, 10, 11, 12), (13, 14, 15, 16), (17, 18, 19, 20))
 
 
 def analyze(result_path: Path, robot_config: Path) -> dict:
@@ -40,8 +38,11 @@ def analyze(result_path: Path, robot_config: Path) -> dict:
     groups = []
     for finger in hand.fingers:
         bodies = {model.body(name).id for name in finger.links}
-        geoms = [g for g in range(model.ngeom) if model.geom_bodyid[g] in bodies
-                 and (model.geom_contype[g] or model.geom_conaffinity[g])]
+        geoms = [
+            g
+            for g in range(model.ngeom)
+            if model.geom_bodyid[g] in bodies and (model.geom_contype[g] or model.geom_conaffinity[g])
+        ]
         groups.append(geoms)
     signed = np.full((len(qpos), 5), np.inf)
     for t, q in enumerate(qpos):
@@ -49,8 +50,7 @@ def analyze(result_path: Path, robot_config: Path) -> dict:
         for f, geoms in enumerate(groups):
             for g in geoms:
                 for obj in fk.object_geom_ids:
-                    signed[t, f] = min(signed[t, f], mujoco.mj_geomDistance(
-                        model, fk.data, g, obj, 0.05, np.zeros(6)))
+                    signed[t, f] = min(signed[t, f], mujoco.mj_geomDistance(model, fk.data, g, obj, 0.05, np.zeros(6)))
 
     mesh = trimesh.load(meshes[0], force="mesh")
     samples, _ = trimesh.sample.sample_surface(mesh, 100000, seed=0)
@@ -67,11 +67,15 @@ def analyze(result_path: Path, robot_config: Path) -> dict:
             local_chain = rotation.inv().apply(keypoints[t, list(chain)] - pose[t, 0, :3])
             source_chain_gap[t, f] = tree.query(local_chain)[0].min()
 
-    summary = {"result": str(result_path), "frames": len(qpos),
-               "mean_tip_error_mm": round(float(1000 * tip_error.mean()), 2),
-               "max_tip_error_mm": round(float(1000 * tip_error.max()), 2),
-               "max_hand_object_penetration_mm": round(float(penetration.max()), 3),
-               "s2_stall_frames": int(np.count_nonzero(stalls)), "fingers": {}}
+    summary = {
+        "result": str(result_path),
+        "frames": len(qpos),
+        "mean_tip_error_mm": round(float(1000 * tip_error.mean()), 2),
+        "max_tip_error_mm": round(float(1000 * tip_error.max()), 2),
+        "max_hand_object_penetration_mm": round(float(penetration.max()), 3),
+        "s2_stall_frames": int(np.count_nonzero(stalls)),
+        "fingers": {},
+    }
     for f, finger in enumerate(hand.fingers):
         gap = signed[:, f]
         summary["fingers"][finger.name] = {

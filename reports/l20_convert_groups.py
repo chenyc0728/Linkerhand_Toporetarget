@@ -34,8 +34,7 @@ GROUPS = (
 def converter_clips(group: str) -> list[str]:
     result_dir = ROOT / "output/pen_spin_groups/full_results" / group
     return sorted(
-        path.name.removesuffix("_l20_left_diagnostics.npz")
-        for path in result_dir.glob("*_l20_left_diagnostics.npz")
+        path.name.removesuffix("_l20_left_diagnostics.npz") for path in result_dir.glob("*_l20_left_diagnostics.npz")
     )
 
 
@@ -74,9 +73,7 @@ def main() -> None:
             )
         index = json.loads((CATALOG / group / "index.json").read_text())
         if index["clip_count"] != len(clips):
-            raise RuntimeError(
-                f"{group}: catalog has {index['clip_count']} clips, expected {len(clips)}"
-            )
+            raise RuntimeError(f"{group}: catalog has {index['clip_count']} clips, expected {len(clips)}")
         report[group] = {
             "clips": clips,
             "converted": converted,
@@ -84,8 +81,7 @@ def main() -> None:
             "recipe": str(recipe_path),
         }
         print(
-            f"[{group}] clips={len(clips)} converted={len(converted)} "
-            f"skipped={len(skipped)} recipe={recipe_path.name}",
+            f"[{group}] clips={len(clips)} converted={len(converted)} skipped={len(skipped)} recipe={recipe_path.name}",
             flush=True,
         )
 
@@ -108,30 +104,21 @@ def main() -> None:
                     )
                     + "\n"
                 )
-            resolved = resolve_recipe(
-                recipe_path, clips_root=CATALOG, verify_clip_hashes=True
-            )
-            clip_set, = resolved.clip_sets
-            data = SingleHandTrackingReader(
-                clip_set, device="cpu", joint_count=21, link_count=22
-            ).read()
+            resolved = resolve_recipe(recipe_path, clips_root=CATALOG, verify_clip_hashes=True)
+            (clip_set,) = resolved.clip_sets
+            data = SingleHandTrackingReader(clip_set, device="cpu", joint_count=21, link_count=22).read()
             lengths = [int(x) for x in data["trajectory_lengths"].tolist()]
             expected = [
                 int(
                     np.load(
-                        ROOT
-                        / "output/pen_spin_groups/full_results"
-                        / group
-                        / f"{clip}_l20_left_diagnostics.npz",
+                        ROOT / "output/pen_spin_groups/full_results" / group / f"{clip}_l20_left_diagnostics.npz",
                         allow_pickle=False,
                     )["reference_qpos"].shape[0]
                 )
                 for clip in converter_clips(group)
             ]
             if lengths != expected:
-                raise RuntimeError(
-                    f"{group}: reader lengths {lengths} != diagnostics {expected}"
-                )
+                raise RuntimeError(f"{group}: reader lengths {lengths} != diagnostics {expected}")
             verification[group] = {
                 "clip_count": len(lengths),
                 "trajectory_lengths": lengths,
@@ -139,8 +126,7 @@ def main() -> None:
                 "recipe": recipe_path.name,
             }
             print(
-                f"[verify] {group}: {len(lengths)} clips, "
-                f"frames={lengths}, total={sum(lengths)}",
+                f"[verify] {group}: {len(lengths)} clips, frames={lengths}, total={sum(lengths)}",
                 flush=True,
             )
         report["verification"] = verification

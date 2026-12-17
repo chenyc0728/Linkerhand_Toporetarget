@@ -43,9 +43,7 @@ def main() -> None:
         args.clips
         if args.clips is not None
         else [
-            f"{group}/{path.stem}"
-            for group in args.groups
-            for path in sorted((WUJI_CLIPS / group).glob("clip_*.npz"))
+            f"{group}/{path.stem}" for group in args.groups for path in sorted((WUJI_CLIPS / group).glob("clip_*.npz"))
         ]
     )
     jobs = []
@@ -61,9 +59,12 @@ def main() -> None:
             sys.executable,
             str(AUDIT_SCRIPT),
             "--full-clip",
-            "--clip-id", clip_id,
-            "--clips-root", str(WUJI_CLIPS),
-            "--output", str(out_path),
+            "--clip-id",
+            clip_id,
+            "--clips-root",
+            str(WUJI_CLIPS),
+            "--output",
+            str(out_path),
         ]
         if not args.zero_residual:
             cmd += [
@@ -101,39 +102,37 @@ def main() -> None:
         if not out_path.exists():
             continue
         summary = json.loads(out_path.read_text())["summary"]
-        summaries.append({
-            "group": group,
-            "clip": clip,
-            "clip_id": clip_id,
-            "trajectory_length": summary.get("trajectory_length"),
-            "steps_run": summary["steps_run"],
-            "last_applied_frame": summary["last_applied_frame"],
-            "stop_reason": summary.get("stop_reason"),
-            "max_mm": summary["max_pen_error_to_applied_ref_m"] * 1000.0,
-            "p95_mm": summary["p95_pen_error_to_applied_ref_m"] * 1000.0,
-            "mean_mm": summary["mean_pen_error_to_applied_ref_m"] * 1000.0,
-            "median_mm": summary["median_pen_error_to_applied_ref_m"] * 1000.0,
-            "final_mm": summary["final_pen_error_to_applied_ref_m"] * 1000.0,
-            "error_mm_at_step": summary["pen_error_mm_at_step"],
-            "min_gap_mm": None
-            if summary["min_hand_pen_gap_m"] is None
-            else summary["min_hand_pen_gap_m"] * 1000.0,
-            "frames_with_contact": summary["frames_with_hand_pen_contact"],
-            "contact_segment_frame_counts": summary.get("contact_segment_frame_counts", {}),
-            "max_raw_action_abs": summary["max_raw_action_abs"],
-            "max_processed_action_abs": summary["max_processed_action_abs"],
-            "mean_processed_action_abs": summary["mean_processed_action_abs"],
-            "processed_saturation_share": summary.get("processed_saturation_share"),
-            "processed_near_clip_share": summary.get("processed_near_clip_share"),
-            "result_file": str(out_path),
-            "config": summary["config"],
-        })
+        summaries.append(
+            {
+                "group": group,
+                "clip": clip,
+                "clip_id": clip_id,
+                "trajectory_length": summary.get("trajectory_length"),
+                "steps_run": summary["steps_run"],
+                "last_applied_frame": summary["last_applied_frame"],
+                "stop_reason": summary.get("stop_reason"),
+                "max_mm": summary["max_pen_error_to_applied_ref_m"] * 1000.0,
+                "p95_mm": summary["p95_pen_error_to_applied_ref_m"] * 1000.0,
+                "mean_mm": summary["mean_pen_error_to_applied_ref_m"] * 1000.0,
+                "median_mm": summary["median_pen_error_to_applied_ref_m"] * 1000.0,
+                "final_mm": summary["final_pen_error_to_applied_ref_m"] * 1000.0,
+                "error_mm_at_step": summary["pen_error_mm_at_step"],
+                "min_gap_mm": None if summary["min_hand_pen_gap_m"] is None else summary["min_hand_pen_gap_m"] * 1000.0,
+                "frames_with_contact": summary["frames_with_hand_pen_contact"],
+                "contact_segment_frame_counts": summary.get("contact_segment_frame_counts", {}),
+                "max_raw_action_abs": summary["max_raw_action_abs"],
+                "max_processed_action_abs": summary["max_processed_action_abs"],
+                "mean_processed_action_abs": summary["mean_processed_action_abs"],
+                "processed_saturation_share": summary.get("processed_saturation_share"),
+                "processed_near_clip_share": summary.get("processed_near_clip_share"),
+                "result_file": str(out_path),
+                "config": summary["config"],
+            }
+        )
 
     aggregation = {}
     for group in sorted({entry["group"] for entry in summaries}):
         entries = [entry for entry in summaries if entry["group"] == group]
-        lengths = [entry["trajectory_length"] for entry in entries if entry["trajectory_length"]]
-        total_frames = sum(lengths) if lengths else sum(entry["steps_run"] for entry in entries)
         total_contact = sum(entry["frames_with_contact"] for entry in entries)
         aggregation[group] = {
             "clip_count": len(entries),
@@ -151,13 +150,13 @@ def main() -> None:
             "frames_total": sum(e["steps_run"] for e in entries),
             "contact_share": total_contact / max(1, sum(e["steps_run"] for e in entries)),
             "mean_saturated_share": sum(
-                e["processed_saturation_share"] for e in entries
-                if e["processed_saturation_share"] is not None
-            ) / max(1, len(entries)),
+                e["processed_saturation_share"] for e in entries if e["processed_saturation_share"] is not None
+            )
+            / max(1, len(entries)),
             "mean_near_clip_share": sum(
-                e["processed_near_clip_share"] for e in entries
-                if e["processed_near_clip_share"] is not None
-            ) / max(1, len(entries)),
+                e["processed_near_clip_share"] for e in entries if e["processed_near_clip_share"] is not None
+            )
+            / max(1, len(entries)),
             "clips_below_10mm_max": sum(1 for e in entries if e["max_mm"] <= 10.0),
             "clips_below_50mm_max": sum(1 for e in entries if e["max_mm"] <= 50.0),
             "clips_p95_below_10mm": sum(1 for e in entries if e["p95_mm"] <= 10.0),
@@ -173,7 +172,10 @@ def main() -> None:
     summary_path = args.out_dir / f"{args.label}.summary.json"
     summary_path.write_text(json.dumps(result, indent=2) + "\n")
     print(f"\nsummary: {summary_path}")
-    print(f"{'group':30s} {'n':>2s} {'meanMax':>8s} {'meanP95':>8s} {'meanMean':>8s} {'minGap':>7s} {'contact':>10s} {'sat':>5s} {'<10/<50':>8s}")
+    print(
+        f"{'group':30s} {'n':>2s} {'meanMax':>8s} {'meanP95':>8s} {'meanMean':>8s} "
+        f"{'minGap':>7s} {'contact':>10s} {'sat':>5s} {'<10/<50':>8s}"
+    )
     for group, agg in aggregation.items():
         gap = "n/a" if agg["min_gap_mm"] is None else f"{agg['min_gap_mm']:.2f}"
         print(

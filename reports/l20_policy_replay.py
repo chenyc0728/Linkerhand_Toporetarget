@@ -20,10 +20,9 @@ from mjlab.envs import ManagerBasedRlEnv
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from l20_train_eval import hand_pen_contacts, pen_target  # noqa: E402
-from l20_reset_state import apply_reset_state, load_reset_pose  # noqa: E402
-
-from wuji_mjlab.tasks.pen_spin.config.linkerhand_l20_left.env_cfgs import (  # noqa: E402
+from l20_reset_state import apply_reset_state, load_reset_pose
+from l20_train_eval import hand_pen_contacts, pen_target
+from wuji_mjlab.tasks.pen_spin.config.linkerhand_l20_left.env_cfgs import (
     CLIPS_ROOT,
     l20_pen_spin_train_env_cfg,
 )
@@ -31,21 +30,22 @@ from wuji_mjlab.tasks.pen_spin.config.linkerhand_l20_left.env_cfgs import (  # n
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--clip-id", default="05_multi_axis_two_rotations/clip_001"
-    )
+    parser.add_argument("--clip-id", default="05_multi_axis_two_rotations/clip_001")
     parser.add_argument("--clips-root", default=str(CLIPS_ROOT / "clips"))
     parser.add_argument("--policy-onnx", type=Path, default=None)
     parser.add_argument("--steps", type=int, default=None)
     parser.add_argument("--hold-s", type=float, default=None)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--start-frame", type=int, default=None,
-                        help="Reset reference/state at this clip frame instead of frame 0")
-    parser.add_argument("--reset-pose", type=Path, default=None,
-                        help="JSON or replay .npz snapshot overriding initial actual pose")
-    parser.add_argument("--reset-pose-frame", type=int, default=0,
-                        help="Frame index when --reset-pose is a replay .npz")
+    parser.add_argument(
+        "--start-frame", type=int, default=None, help="Reset reference/state at this clip frame instead of frame 0"
+    )
+    parser.add_argument(
+        "--reset-pose", type=Path, default=None, help="JSON or replay .npz snapshot overriding initial actual pose"
+    )
+    parser.add_argument(
+        "--reset-pose-frame", type=int, default=0, help="Frame index when --reset-pose is a replay .npz"
+    )
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     recipe_path = args.output.with_suffix(".recipe.json")
@@ -60,16 +60,9 @@ def main() -> None:
     with np.load(clip_path, allow_pickle=False) as data:
         trajectory_length = int(data["reference_qpos"].shape[0])
     if args.start_frame is not None and not 0 <= args.start_frame < trajectory_length:
-        raise SystemExit(
-            f"--start-frame {args.start_frame} outside 0..{trajectory_length - 1}"
-        )
-    reset_pose = (
-        load_reset_pose(args.reset_pose, args.reset_pose_frame)
-        if args.reset_pose is not None else None
-    )
-    cfg = l20_pen_spin_train_env_cfg(
-        play=True, recipe_path=str(recipe_path), clips_root=args.clips_root
-    )
+        raise SystemExit(f"--start-frame {args.start_frame} outside 0..{trajectory_length - 1}")
+    reset_pose = load_reset_pose(args.reset_pose, args.reset_pose_frame) if args.reset_pose is not None else None
+    cfg = l20_pen_spin_train_env_cfg(play=True, recipe_path=str(recipe_path), clips_root=args.clips_root)
     cfg.seed = 7
     cfg.auto_reset = False
     if args.hold_s is not None:
@@ -93,14 +86,10 @@ def main() -> None:
         obs_buf, _ = env.reset()
         motion = env.command_manager.get_term("motion")
         if args.start_frame is not None or reset_pose is not None:
-            obs_buf = apply_reset_state(
-                env, motion, start_frame=args.start_frame, pose_override=reset_pose
-            )
+            obs_buf = apply_reset_state(env, motion, start_frame=args.start_frame, pose_override=reset_pose)
         robot = env.scene["robot"]
         pen = env.scene["object"]
-        joint_ids, joint_names = robot.find_joints(
-            motion.joint_names, preserve_order=True
-        )
+        joint_ids, joint_names = robot.find_joints(motion.joint_names, preserve_order=True)
         if tuple(joint_names) != tuple(motion.joint_names):
             raise RuntimeError("robot joint order does not match the command contract")
         hand_body = robot.find_bodies(("hand_base_link",))[0][0]
@@ -123,9 +112,7 @@ def main() -> None:
             values = {
                 "joint_pos": robot.data.joint_pos[0][joint_ids],
                 "hand_pose_w": torch.cat((root_pos, root_quat)),
-                "pen_actual_pose_w": torch.cat(
-                    (pen.data.root_link_pos_w[0], pen.data.root_link_quat_w[0])
-                ),
+                "pen_actual_pose_w": torch.cat((pen.data.root_link_pos_w[0], pen.data.root_link_quat_w[0])),
                 "pen_reference_pose_w": torch.cat((pen_pos[0], pen_quat[0])),
                 "reference_link_pos_palm": motion.link_pos[0],
                 "frame_ids": motion.frame_ids[0],
@@ -147,13 +134,9 @@ def main() -> None:
             if session is None:
                 raw_action = np.zeros(action_dim, dtype=np.float32)
             else:
+                observation = obs_buf["policy"] if isinstance(obs_buf, dict) else obs_buf
                 observation = (
-                    obs_buf["policy"] if isinstance(obs_buf, dict) else obs_buf
-                )
-                observation = (
-                    observation.detach().cpu().numpy()
-                    if hasattr(observation, "detach")
-                    else np.asarray(observation)
+                    observation.detach().cpu().numpy() if hasattr(observation, "detach") else np.asarray(observation)
                 )
                 raw_action = session.run(
                     None,
@@ -176,8 +159,10 @@ def main() -> None:
                 stopped_after_step = step
                 stop_reason = "terminated" if bool(terminated[0]) else "time_out"
                 break
-        arrays = {k: np.stack(v).astype(np.float32) if k != "frame_ids"
-                  else np.stack(v).astype(np.int64) for k, v in trajectory.items()}
+        arrays = {
+            k: np.stack(v).astype(np.float32) if k != "frame_ids" else np.stack(v).astype(np.int64)
+            for k, v in trajectory.items()
+        }
         arrays["clip_id"] = np.asarray(args.clip_id)
         arrays["frame_dt"] = np.asarray(float(env.step_dt))
         np.savez_compressed(args.output, **arrays)
@@ -201,9 +186,7 @@ def main() -> None:
             "reset_pose_frame": args.reset_pose_frame,
             "replay": str(args.output),
         }
-        args.output.with_suffix(".summary.json").write_text(
-            json.dumps(summary, indent=2) + "\n"
-        )
+        args.output.with_suffix(".summary.json").write_text(json.dumps(summary, indent=2) + "\n")
         print(json.dumps(summary, indent=2), flush=True)
     finally:
         env.close()

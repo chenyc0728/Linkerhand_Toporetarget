@@ -18,7 +18,6 @@ from pathlib import Path
 import numpy as np
 import torch
 from mjlab.utils.lab_api.math import combine_frame_transforms
-
 from wuji_mjlab.tasks.pen_spin.mdp.events import _reference_joint_ids
 
 
@@ -57,10 +56,7 @@ def _normalize_pose(payload: dict, source: str) -> dict:
     }
     for key, arr in normalized.items():
         if len(arr) != lengths[key]:
-            raise ValueError(
-                f"{source}: reset pose field {key!r} must have {lengths[key]} values, "
-                f"got {len(arr)}"
-            )
+            raise ValueError(f"{source}: reset pose field {key!r} must have {lengths[key]} values, got {len(arr)}")
     return normalized
 
 
@@ -71,17 +67,11 @@ def load_reset_pose(path: str | Path, frame: int = 0) -> dict:
         raise FileNotFoundError(f"reset pose file not found: {path}")
     if path.suffix.lower() == ".npz":
         with np.load(path, allow_pickle=False) as data:
-            if "joint_pos" not in data or (
-                "pen_actual_pose_w" not in data and "pen_pose_w" not in data
-            ):
-                raise ValueError(
-                    f"{path}: replay npz must contain joint_pos and pen_actual_pose_w"
-                )
+            if "joint_pos" not in data or ("pen_actual_pose_w" not in data and "pen_pose_w" not in data):
+                raise ValueError(f"{path}: replay npz must contain joint_pos and pen_actual_pose_w")
             count = len(data["joint_pos"])
             if not 0 <= int(frame) < count:
-                raise ValueError(
-                    f"{path}: reset pose frame {frame} outside 0..{count - 1}"
-                )
+                raise ValueError(f"{path}: reset pose frame {frame} outside 0..{count - 1}")
             payload = {
                 "joint_pos": np.asarray(data["joint_pos"][frame], dtype=np.float64),
                 "pen_pose_w": np.asarray(
@@ -90,9 +80,7 @@ def load_reset_pose(path: str | Path, frame: int = 0) -> dict:
                 ),
             }
             if "hand_pose_w" in data:
-                payload["wrist_pose_w"] = np.asarray(
-                    data["hand_pose_w"][frame], dtype=np.float64
-                )
+                payload["wrist_pose_w"] = np.asarray(data["hand_pose_w"][frame], dtype=np.float64)
             for key in ("joint_vel", "pen_linvel_w", "pen_angvel_w"):
                 if key in data and np.asarray(data[key]).ndim >= 1 and len(data[key]) == count:
                     payload[key] = np.asarray(data[key][frame], dtype=np.float64)
@@ -127,9 +115,7 @@ def apply_reset_state(
     if start_frame is not None:
         frame = int(start_frame)
         if not 0 <= frame < trajectory_length:
-            raise ValueError(
-                f"start_frame {frame} outside 0..{trajectory_length - 1}"
-            )
+            raise ValueError(f"start_frame {frame} outside 0..{trajectory_length - 1}")
         motion.trajectory_ids[0] = 0
         motion.time_steps[0] = frame
         motion._episode_start_steps[0] = frame
@@ -149,9 +135,7 @@ def apply_reset_state(
 
     def values(key):
         if pose_override is not None and key in pose_override:
-            return torch.as_tensor(
-                pose_override[key], device=device, dtype=dtype
-            ).reshape(1, -1)
+            return torch.as_tensor(pose_override[key], device=device, dtype=dtype).reshape(1, -1)
         return None
 
     joint_pos = values("joint_pos")
@@ -175,9 +159,7 @@ def apply_reset_state(
 
     robot.write_mocap_pose_to_sim(wrist_pose, env_ids=env_ids)
     joint_ids = _reference_joint_ids(robot, motion, device=device)
-    robot.write_joint_state_to_sim(
-        joint_pos, joint_vel, joint_ids=joint_ids, env_ids=env_ids
-    )
+    robot.write_joint_state_to_sim(joint_pos, joint_vel, joint_ids=joint_ids, env_ids=env_ids)
     pen.write_root_state_to_sim(
         torch.cat((pen_pose, pen_linvel, pen_angvel), dim=-1),
         env_ids=env_ids,

@@ -11,7 +11,6 @@ import argparse
 import concurrent.futures
 import json
 import os
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -30,9 +29,7 @@ GROUPS = (
 
 
 def clips_in_group(group: str) -> list[str]:
-    return sorted(
-        f"{group}/{path.stem}" for path in (CLIPS_ROOT / group).glob("clip_*.npz")
-    )
+    return sorted(f"{group}/{path.stem}" for path in (CLIPS_ROOT / group).glob("clip_*.npz"))
 
 
 def main() -> None:
@@ -68,9 +65,7 @@ def main() -> None:
     args = parser.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
     clip_ids = (
-        args.clips
-        if args.clips is not None
-        else [clip for group in args.groups for clip in clips_in_group(group)]
+        args.clips if args.clips is not None else [clip for group in args.groups for clip in clips_in_group(group)]
     )
     if not clip_ids:
         raise RuntimeError("no clips selected")
@@ -124,10 +119,14 @@ def main() -> None:
         cmd = [
             sys.executable,
             str(EVAL_SCRIPT),
-            "--clip-id", clip_id,
-            "--clips-root", str(CLIPS_ROOT),
-            "--output", str(out_path),
-            "--label", args.label,
+            "--clip-id",
+            clip_id,
+            "--clips-root",
+            str(CLIPS_ROOT),
+            "--output",
+            str(out_path),
+            "--label",
+            args.label,
             *common,
         ]
         if args.policy_onnx is not None:
@@ -163,44 +162,46 @@ def main() -> None:
             continue
         payload = json.loads(out_path.read_text())
         summary = payload["summary"]
-        summaries.append({
-            "group": group,
-            "clip": clip,
-            "clip_id": clip_id,
-            "trajectory_length": summary["config"]["trajectory_length"],
-            "steps_run": summary["steps_run"],
-            "distinct_applied_frames": summary["distinct_applied_frames"],
-            "stop_reason": summary["stop_reason"],
-            "max_mm": summary["max_pen_error_to_applied_ref_m"] * 1000.0,
-            "p95_mm": summary["p95_pen_error_to_applied_ref_m"] * 1000.0,
-            "mean_mm": summary["mean_pen_error_to_applied_ref_m"] * 1000.0,
-            "median_mm": summary["median_pen_error_to_applied_ref_m"] * 1000.0,
-            "final_mm": summary["final_pen_error_to_applied_ref_m"] * 1000.0,
-            "error_mm_at_step": summary["pen_error_mm_at_step"],
-            "first_150_max_mm": summary.get("first_150_max_mm"),
-            "first_150_p95_mm": summary.get("first_150_p95_mm"),
-            "first_150_mean_mm": summary.get("first_150_mean_mm"),
-            "hold_mean_mm": summary.get("hold_mean_mm"),
-            "hold_max_mm": summary.get("hold_max_mm"),
-            "max_error_applied_frame": summary.get("max_error_applied_frame"),
-            "first_applied_frame_over_50mm": summary.get("first_applied_frame_over_50mm"),
-            "frames_over_50mm_count": summary.get("frames_over_50mm_count"),
-            "no_contact_steps": summary.get("no_contact_steps"),
-            "error_windows": summary.get("error_windows"),
-            "min_gap_mm": None if summary["min_hand_pen_gap_m"] is None else summary["min_hand_pen_gap_m"] * 1000.0,
-            "frames_with_contact": summary["frames_with_hand_pen_contact"],
-            "contact_segment_frame_counts": summary["contact_segment_frame_counts"],
-            "max_raw_action_abs": summary["max_raw_action_abs"],
-            "max_processed_action_abs": summary["max_processed_action_abs"],
-            "mean_processed_action_abs": summary["mean_processed_action_abs"],
-            "processed_saturation_share": summary["processed_saturation_share"],
-            "processed_near_clip_share": summary["processed_near_clip_share"],
-            "max_mimic_residual_rad": summary["max_mimic_residual_rad"],
-            "mean_mimic_residual_rad": summary["mean_mimic_residual_rad"],
-            "first_frame_contact_segments": summary["first_frame_contact_segments"],
-            "config": summary["config"],
-            "result_file": str(out_path),
-        })
+        summaries.append(
+            {
+                "group": group,
+                "clip": clip,
+                "clip_id": clip_id,
+                "trajectory_length": summary["config"]["trajectory_length"],
+                "steps_run": summary["steps_run"],
+                "distinct_applied_frames": summary["distinct_applied_frames"],
+                "stop_reason": summary["stop_reason"],
+                "max_mm": summary["max_pen_error_to_applied_ref_m"] * 1000.0,
+                "p95_mm": summary["p95_pen_error_to_applied_ref_m"] * 1000.0,
+                "mean_mm": summary["mean_pen_error_to_applied_ref_m"] * 1000.0,
+                "median_mm": summary["median_pen_error_to_applied_ref_m"] * 1000.0,
+                "final_mm": summary["final_pen_error_to_applied_ref_m"] * 1000.0,
+                "error_mm_at_step": summary["pen_error_mm_at_step"],
+                "first_150_max_mm": summary.get("first_150_max_mm"),
+                "first_150_p95_mm": summary.get("first_150_p95_mm"),
+                "first_150_mean_mm": summary.get("first_150_mean_mm"),
+                "hold_mean_mm": summary.get("hold_mean_mm"),
+                "hold_max_mm": summary.get("hold_max_mm"),
+                "max_error_applied_frame": summary.get("max_error_applied_frame"),
+                "first_applied_frame_over_50mm": summary.get("first_applied_frame_over_50mm"),
+                "frames_over_50mm_count": summary.get("frames_over_50mm_count"),
+                "no_contact_steps": summary.get("no_contact_steps"),
+                "error_windows": summary.get("error_windows"),
+                "min_gap_mm": None if summary["min_hand_pen_gap_m"] is None else summary["min_hand_pen_gap_m"] * 1000.0,
+                "frames_with_contact": summary["frames_with_hand_pen_contact"],
+                "contact_segment_frame_counts": summary["contact_segment_frame_counts"],
+                "max_raw_action_abs": summary["max_raw_action_abs"],
+                "max_processed_action_abs": summary["max_processed_action_abs"],
+                "mean_processed_action_abs": summary["mean_processed_action_abs"],
+                "processed_saturation_share": summary["processed_saturation_share"],
+                "processed_near_clip_share": summary["processed_near_clip_share"],
+                "max_mimic_residual_rad": summary["max_mimic_residual_rad"],
+                "mean_mimic_residual_rad": summary["mean_mimic_residual_rad"],
+                "first_frame_contact_segments": summary["first_frame_contact_segments"],
+                "config": summary["config"],
+                "result_file": str(out_path),
+            }
+        )
 
     aggregation = {}
     for group in sorted({entry["group"] for entry in summaries}):
@@ -258,7 +259,10 @@ def main() -> None:
     summary_path = args.out_dir / f"{args.label}.summary.json"
     summary_path.write_text(json.dumps(result, indent=2) + "\n")
     print(f"\nsummary: {summary_path}")
-    print(f"{'group':30s} {'n':>2s} {'meanMax':>8s} {'meanP95':>8s} {'meanMean':>8s} {'minGap':>7s} {'contact':>10s} {'sat':>5s} {'<10/<50':>8s}")
+    print(
+        f"{'group':30s} {'n':>2s} {'meanMax':>8s} {'meanP95':>8s} {'meanMean':>8s} "
+        f"{'minGap':>7s} {'contact':>10s} {'sat':>5s} {'<10/<50':>8s}"
+    )
     for group, agg in aggregation.items():
         gap = "n/a" if agg["min_gap_mm"] is None else f"{agg['min_gap_mm']:.2f}"
         print(

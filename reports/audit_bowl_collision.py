@@ -49,8 +49,7 @@ def cavity_samples(mesh: trimesh.Trimesh) -> np.ndarray:
         safe_radius = float(np.percentile(radius[near], 5)) - 0.002
         for fraction in (0.0, 0.25, 0.5, 0.75, 1.0):
             for angle in np.linspace(0, 2 * np.pi, 32, endpoint=False):
-                probes.append([safe_radius * fraction * np.cos(angle),
-                               safe_radius * fraction * np.sin(angle), z])
+                probes.append([safe_radius * fraction * np.cos(angle), safe_radius * fraction * np.sin(angle), z])
     return np.asarray(probes)
 
 
@@ -97,8 +96,11 @@ def frame_cost(mesh_path: Path):
     distal = []
     for finger in hand.fingers:
         body = model.body(finger.links[-1]).id
-        distal.extend(g for g in range(model.ngeom) if model.geom_bodyid[g] == body
-                      and (model.geom_contype[g] or model.geom_conaffinity[g]))
+        distal.extend(
+            g
+            for g in range(model.ngeom)
+            if model.geom_bodyid[g] == body and (model.geom_contype[g] or model.geom_conaffinity[g])
+        )
     with np.load(RESULT, allow_pickle=False) as result:
         qpos = result["qpos"]
     with np.load(RESULT.with_name(RESULT.stem + "_diagnostics.npz"), allow_pickle=False) as diag:
@@ -113,10 +115,14 @@ def frame_cost(mesh_path: Path):
                 for object_geom in fk.object_geom_ids:
                     mujoco.mj_geomDistance(model, fk.data, geom, object_geom, 0.15, fromto)
         times.append(time.perf_counter() - start)
-    return {"full_scene_compile_s": compile_s, "full_scene_20_frame_queries_s": float(np.median(times)),
-            "full_scene_20_frame_query_range_s": [float(min(times)), float(max(times))],
-            "object_geoms": len(fk.object_geom_ids), "finger_geoms": len(distal),
-            "distance_calls": len(qpos) * len(distal) * len(fk.object_geom_ids)}
+    return {
+        "full_scene_compile_s": compile_s,
+        "full_scene_20_frame_queries_s": float(np.median(times)),
+        "full_scene_20_frame_query_range_s": [float(min(times)), float(max(times))],
+        "object_geoms": len(fk.object_geom_ids),
+        "finger_geoms": len(distal),
+        "distance_calls": len(qpos) * len(distal) * len(fk.object_geom_ids),
+    }
 
 
 def audit(mesh_path: Path) -> dict:
@@ -130,16 +136,25 @@ def audit(mesh_path: Path) -> dict:
 
     def error_summary(mask):
         values = np.abs(surface_dist[mask]) * 1000
-        return {"n": int(mask.sum()), "median_mm": float(np.median(values)),
-                "p95_mm": float(np.percentile(values, 95)), "max_mm": float(np.max(values))}
+        return {
+            "n": int(mask.sum()),
+            "median_mm": float(np.median(values)),
+            "p95_mm": float(np.percentile(values, 95)),
+            "max_mm": float(np.max(values)),
+        }
 
-    return {"asset": str(mesh_path.parent), "parts": len(geoms),
-            "cavity_probes": len(cavity), "cavity_false_fill": int(np.sum(air_dist < -1e-5)),
-            "cavity_min_clearance_mm": float(1000 * air_dist.min()),
-            "inner_wall_error": error_summary(inner), "outer_wall_error": error_summary(outer),
-            "object_only_compile_s": compile_s,
-            "object_probe_query_s": air_s + surface_s,
-            **frame_cost(mesh_path)}
+    return {
+        "asset": str(mesh_path.parent),
+        "parts": len(geoms),
+        "cavity_probes": len(cavity),
+        "cavity_false_fill": int(np.sum(air_dist < -1e-5)),
+        "cavity_min_clearance_mm": float(1000 * air_dist.min()),
+        "inner_wall_error": error_summary(inner),
+        "outer_wall_error": error_summary(outer),
+        "object_only_compile_s": compile_s,
+        "object_probe_query_s": air_s + surface_s,
+        **frame_cost(mesh_path),
+    }
 
 
 def main():

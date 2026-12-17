@@ -8,7 +8,6 @@ import numpy as np
 
 from toporetarget.datasets.mano_model import MEDIAPIPE_FROM_MANO, ManoModel, mediapipe_keypoints
 
-
 _DISTAL_TIPS = {3: 8, 6: 12, 9: 20, 12: 16, 15: 4}
 
 
@@ -51,19 +50,18 @@ class ManoKeypointProxy:
         if keypoints.shape != (21, 3) or not np.isfinite(keypoints).all():
             raise ValueError("source keypoints must be finite (21,3)")
         target_joints = keypoints[self.mp_joint]
-        source_palm_normal = np.cross(self.keypoints[5] - self.keypoints[0],
-                                      self.keypoints[17] - self.keypoints[0])
+        source_palm_normal = np.cross(self.keypoints[5] - self.keypoints[0], self.keypoints[17] - self.keypoints[0])
         target_palm_normal = np.cross(keypoints[5] - keypoints[0], keypoints[17] - keypoints[0])
         source_root = _frame(self.keypoints[9] - self.keypoints[0], source_palm_normal)
         target_root = _frame(keypoints[9] - keypoints[0], target_palm_normal)
         root_rotation = target_root @ source_root.T
         palm_width_ratio = np.linalg.norm(keypoints[5] - keypoints[17]) / max(
-            np.linalg.norm(self.keypoints[5] - self.keypoints[17]), 1e-12)
+            np.linalg.norm(self.keypoints[5] - self.keypoints[17]), 1e-12
+        )
         result = np.zeros_like(self.vertices)
         for bone in range(16):
             if bone == 0:
-                transformed = target_joints[0] + palm_width_ratio * (
-                    (self.vertices - self.joints[0]) @ root_rotation.T)
+                transformed = target_joints[0] + palm_width_ratio * ((self.vertices - self.joints[0]) @ root_rotation.T)
             else:
                 child = self.children.get(bone)
                 target_child = keypoints[_DISTAL_TIPS[bone]] if child is None else target_joints[child]

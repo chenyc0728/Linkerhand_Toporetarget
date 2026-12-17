@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 from dataclasses import asdict
 from datetime import datetime
@@ -21,16 +20,15 @@ from pathlib import Path
 import torch
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.rl import RslRlVecEnvWrapper
+from mjlab.tasks.registry import load_rl_cfg  # noqa: F401
 from mjlab.utils.os import dump_yaml
 from mjlab.utils.torch import configure_torch_backends
-from mjlab.tasks.registry import load_rl_cfg  # noqa: F401
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from l20_eval_full import wrap_capsule_proxy, wrap_hand_mass_scale  # noqa: E402
-
-from wuji_mjlab.rl.runner import WujiOnPolicyRunner  # noqa: E402
-from wuji_mjlab.utils.task_cfg_utils import prepare_task_cfgs  # noqa: E402
+from l20_eval_full import wrap_capsule_proxy, wrap_hand_mass_scale
+from wuji_mjlab.rl.runner import WujiOnPolicyRunner
+from wuji_mjlab.utils.task_cfg_utils import prepare_task_cfgs
 
 
 def main() -> None:
@@ -71,9 +69,7 @@ def main() -> None:
         wrap_hand_mass_scale(env_cfg, args.hand_mass_scale)
         ablation_meta["hand_mass_scale"] = args.hand_mass_scale
     if args.capsule_proxy:
-        capsule_info = wrap_capsule_proxy(
-            env_cfg, skip_metacarpals=args.capsule_skip_metacarpals
-        )
+        capsule_info = wrap_capsule_proxy(env_cfg, skip_metacarpals=args.capsule_skip_metacarpals)
         ablation_meta["capsule_proxy_requested"] = capsule_info
         ablation_meta["capsule_skip_metacarpals"] = args.capsule_skip_metacarpals
     ablation_meta["overrides"] = list(args.overrides)
@@ -94,17 +90,13 @@ def main() -> None:
     (log_dir / "params").mkdir(parents=True, exist_ok=True)
     dump_yaml(log_dir / "params" / "env.yaml", asdict(env_cfg))
     dump_yaml(log_dir / "params" / "agent.yaml", asdict(agent_cfg))
-    (log_dir / "ablation_meta.json").write_text(
-        json.dumps(ablation_meta, indent=2) + "\n"
-    )
+    (log_dir / "ablation_meta.json").write_text(json.dumps(ablation_meta, indent=2) + "\n")
     print(f"[INFO] device={device} seed={args.seed} log_dir={log_dir}", flush=True)
     print(f"[INFO] ablation_meta={ablation_meta}", flush=True)
 
     resume_path = None
     if args.resume_run and args.resume_checkpoint:
-        resume_path = (
-            Path("logs") / "rsl_rl" / experiment / args.resume_run / args.resume_checkpoint
-        )
+        resume_path = Path("logs") / "rsl_rl" / experiment / args.resume_run / args.resume_checkpoint
         if not resume_path.is_file():
             raise FileNotFoundError(resume_path)
         print(f"[INFO] Loading checkpoint: {resume_path}", flush=True)
@@ -116,17 +108,11 @@ def main() -> None:
         # The spec_fn wrapper has now been called during env construction, so the
         # fitted capsule metadata is available for recording.
         if args.capsule_proxy:
-            ablation_meta["capsule_proxy_fitted"] = getattr(
-                env_cfg, "_l20_capsule_fitted", None
-            )
-            (log_dir / "ablation_meta.json").write_text(
-                json.dumps(ablation_meta, indent=2) + "\n"
-            )
+            ablation_meta["capsule_proxy_fitted"] = getattr(env_cfg, "_l20_capsule_fitted", None)
+            (log_dir / "ablation_meta.json").write_text(json.dumps(ablation_meta, indent=2) + "\n")
         if resume_path is not None:
             runner.load(str(resume_path))
-        runner.learn(
-            num_learning_iterations=args.max_iterations, init_at_random_ep_len=True
-        )
+        runner.learn(num_learning_iterations=args.max_iterations, init_at_random_ep_len=True)
     finally:
         env.close()
 

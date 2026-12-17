@@ -34,7 +34,10 @@ class JointCoupling:
             if not model.eq_active0[k] or model.eq_type[k] != mujoco.mjtEq.mjEQ_JOINT:
                 continue
             dependent, driver = int(model.eq_obj1id[k]), int(model.eq_obj2id[k])
-            if model.jnt_type[dependent] != mujoco.mjtJoint.mjJNT_HINGE or model.jnt_type[driver] != mujoco.mjtJoint.mjJNT_HINGE:
+            if (
+                model.jnt_type[dependent] != mujoco.mjtJoint.mjJNT_HINGE
+                or model.jnt_type[driver] != mujoco.mjtJoint.mjJNT_HINGE
+            ):
                 raise ValueError("joint coupling requires scalar hinge joints")
             coeff = model.eq_data[k, :5]
             if not np.allclose(coeff[2:], 0.0, atol=1e-12) or abs(coeff[1]) < 1e-12:

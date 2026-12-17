@@ -33,7 +33,7 @@ def fk_setup(joint_names):
 
 
 def anchors(model, data, free_adr, joint_adrs, palm_ids, tip_ids, hand_pose, q):
-    data.qpos[free_adr:free_adr + 7] = hand_pose
+    data.qpos[free_adr : free_adr + 7] = hand_pose
     data.qpos[joint_adrs] = q
     mujoco.mj_forward(model, data)
     values = {"palm": data.xpos[palm_ids].mean(axis=0).copy()}
@@ -67,11 +67,17 @@ def end_markers(pen_pose, hand_pose):
     bottom_outer = pen_pose[:, :3] - 0.125 * axis_world
     heading = np.arctan2(axis_palm[:, 1], axis_palm[:, 2])
     heading[np.linalg.norm(axis_palm[:, 1:3], axis=1) < 0.05] = np.nan
-    return {"axis_world": axis_world, "axis_palm": axis_palm,
-            "radial_y_palm": radial_palm, "A_top_w": top, "A_bottom_w": bottom,
-            "A_top_outer_w": top_outer, "A_bottom_outer_w": bottom_outer,
-            "top_heading_rad": heading,
-            "top_elevation_rad": np.arctan2(axis_palm[:, 0], np.linalg.norm(axis_palm[:, 1:3], axis=1))}
+    return {
+        "axis_world": axis_world,
+        "axis_palm": axis_palm,
+        "radial_y_palm": radial_palm,
+        "A_top_w": top,
+        "A_bottom_w": bottom,
+        "A_top_outer_w": top_outer,
+        "A_bottom_outer_w": bottom_outer,
+        "top_heading_rad": heading,
+        "top_elevation_rad": np.arctan2(axis_palm[:, 0], np.linalg.norm(axis_palm[:, 1:3], axis=1)),
+    }
 
 
 def first_runs(mask, minimum=5):
@@ -132,28 +138,45 @@ def main():
         wr, rr = orbit_rate(reference, hand_pose, ar, dt)
         common = np.isfinite(wa) & np.isfinite(wr)
         opposite = common & (wa * wr < 0) & (np.abs(wa) > 0.2) & (np.abs(wr) > 0.2)
-        orbit[name] = {"actual_radps": finite_list(wa), "reference_radps": finite_list(wr),
-                       "actual_radius_m": ra.tolist(), "reference_radius_m": rr.tolist(),
-                       "actual_anchor_w": aa.tolist(), "reference_anchor_w": ar.tolist()}
-        summary[name] = {"valid_steps": int(np.count_nonzero(common)),
-                         "opposite_steps": int(np.count_nonzero(opposite)),
-                         "first_opposite_step": int(np.flatnonzero(opposite)[0] + 1) if opposite.any() else None,
-                         "opposite_runs_5plus": first_runs(opposite),
-                         "actual_net_orbit_deg": float(np.sum(wa[common]) * dt * 180 / np.pi),
-                         "reference_net_orbit_deg": float(np.sum(wr[common]) * dt * 180 / np.pi)}
-    result = {"clip_id": clip_id, "dt_s": dt, "frames": len(frame_ids),
-              "definition": {"anchor_palm": "mean FK centers of index/middle/ring/pinky metacarpals",
-                             "finger_anchors": "actual/reference FK *_tip sites from actual/reference 21-joint states",
-                             "orbital_axis": "hand_base_link local +X; signed orbit in its YZ plane",
-                             "minimum_projected_radius_m": MIN_RADIUS_M,
-                             "A_top_local_x_m": 0.107, "A_bottom_local_x_m": -0.107,
-                             "outer_cap_face_local_x_m": [0.125, -0.125],
-                             "radial_y": "virtual pen local +Y orientation; physical cap artwork registration unverified"},
-              "summary": summary, "axis_dot_actual_reference": axis_dot.tolist(),
-              "first_opposite_end_axis_frame": int(np.flatnonzero(axis_dot < 0)[0]) if np.any(axis_dot < 0) else None,
-              "markers": {state: {k: finite_list(v) if v.ndim == 1 else v.tolist() for k, v in values.items()}
-                          for state, values in (("actual", marker_actual), ("reference", marker_reference))},
-              "orbit": orbit}
+        orbit[name] = {
+            "actual_radps": finite_list(wa),
+            "reference_radps": finite_list(wr),
+            "actual_radius_m": ra.tolist(),
+            "reference_radius_m": rr.tolist(),
+            "actual_anchor_w": aa.tolist(),
+            "reference_anchor_w": ar.tolist(),
+        }
+        summary[name] = {
+            "valid_steps": int(np.count_nonzero(common)),
+            "opposite_steps": int(np.count_nonzero(opposite)),
+            "first_opposite_step": int(np.flatnonzero(opposite)[0] + 1) if opposite.any() else None,
+            "opposite_runs_5plus": first_runs(opposite),
+            "actual_net_orbit_deg": float(np.sum(wa[common]) * dt * 180 / np.pi),
+            "reference_net_orbit_deg": float(np.sum(wr[common]) * dt * 180 / np.pi),
+        }
+    result = {
+        "clip_id": clip_id,
+        "dt_s": dt,
+        "frames": len(frame_ids),
+        "definition": {
+            "anchor_palm": "mean FK centers of index/middle/ring/pinky metacarpals",
+            "finger_anchors": "actual/reference FK *_tip sites from actual/reference 21-joint states",
+            "orbital_axis": "hand_base_link local +X; signed orbit in its YZ plane",
+            "minimum_projected_radius_m": MIN_RADIUS_M,
+            "A_top_local_x_m": 0.107,
+            "A_bottom_local_x_m": -0.107,
+            "outer_cap_face_local_x_m": [0.125, -0.125],
+            "radial_y": "virtual pen local +Y orientation; physical cap artwork registration unverified",
+        },
+        "summary": summary,
+        "axis_dot_actual_reference": axis_dot.tolist(),
+        "first_opposite_end_axis_frame": int(np.flatnonzero(axis_dot < 0)[0]) if np.any(axis_dot < 0) else None,
+        "markers": {
+            state: {k: finite_list(v) if v.ndim == 1 else v.tolist() for k, v in values.items()}
+            for state, values in (("actual", marker_actual), ("reference", marker_reference))
+        },
+        "orbit": orbit,
+    }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
     print(clip_id, json.dumps(summary, ensure_ascii=False))

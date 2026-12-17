@@ -10,9 +10,8 @@ import mujoco
 import numpy as np
 import torch
 from mjlab.envs import ManagerBasedRlEnv
-from scipy.spatial.transform import Rotation
-
 from p5_l20_dynamics_audit import pen_target
+from scipy.spatial.transform import Rotation
 from wuji_mjlab.tasks.pen_spin.config.linkerhand_l20_left.env_cfgs import l20_pen_spin_env_cfg
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,8 +26,9 @@ def axial_speed(previous, current, dt):
 
 
 def pose(entity):
-    return np.concatenate((entity.data.root_link_pos_w[0].detach().cpu().numpy(),
-                           entity.data.root_link_quat_w[0].detach().cpu().numpy())).astype(np.float64)
+    return np.concatenate(
+        (entity.data.root_link_pos_w[0].detach().cpu().numpy(), entity.data.root_link_quat_w[0].detach().cpu().numpy())
+    ).astype(np.float64)
 
 
 def contact_torques(env, pen_pose):
@@ -63,28 +63,30 @@ def contact_torques(env, pen_pose):
         if addr >= 0:
             if pyramidal and dim > 1:
                 for j in range(dim - 1):
-                    a, b = constraint[wid, addr + 2*j:addr + 2*j + 2]
+                    a, b = constraint[wid, addr + 2 * j : addr + 2 * j + 2]
                     local[0] += a + b
-                    local[j+1] = (a-b)*friction[k,j]
+                    local[j + 1] = (a - b) * friction[k, j]
             else:
                 for j in range(dim):
-                    a = int(addresses[k,j])
+                    a = int(addresses[k, j])
                     if a >= 0:
-                        local[j] = constraint[wid,a]
+                        local[j] = constraint[wid, a]
         sign = 1.0 if names[1].startswith("object/") else -1.0
         force = sign * (local[:3] @ frames[k])
         direct_torque = sign * (local[3:6] @ frames[k])
         torque = np.cross(point - pen_pose[:3], force) + direct_torque
-        records.append({
-            "segment": next(n.removeprefix("robot/col_") for n in names if n.startswith("robot/")),
-            "pen_geom": next(n for n in names if n.startswith("object/")),
-            "gap_mm": float(gap * 1000),
-            "force_N": float(np.linalg.norm(force)),
-            "normal_force_N": float(abs(local[0])),
-            "axial_torque_Nm": float(np.dot(torque, pen_axis)),
-            "transverse_torque_Nm": float(np.linalg.norm(torque - np.dot(torque, pen_axis) * pen_axis)),
-            "point_w": np.asarray(point, dtype=float).tolist(),
-        })
+        records.append(
+            {
+                "segment": next(n.removeprefix("robot/col_") for n in names if n.startswith("robot/")),
+                "pen_geom": next(n for n in names if n.startswith("object/")),
+                "gap_mm": float(gap * 1000),
+                "force_N": float(np.linalg.norm(force)),
+                "normal_force_N": float(abs(local[0])),
+                "axial_torque_Nm": float(np.dot(torque, pen_axis)),
+                "transverse_torque_Nm": float(np.linalg.norm(torque - np.dot(torque, pen_axis) * pen_axis)),
+                "point_w": np.asarray(point, dtype=float).tolist(),
+            }
+        )
     return records
 
 
@@ -93,7 +95,9 @@ def main():
     p.add_argument("--group", required=True)
     p.add_argument("--clip", required=True)
     p.add_argument("--steps", type=int, default=150)
-    p.add_argument("--substep-torque", action="store_true", help="Accumulate contact torque over each 1 ms physics substep")
+    p.add_argument(
+        "--substep-torque", action="store_true", help="Accumulate contact torque over each 1 ms physics substep"
+    )
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
     if not 1 <= args.steps <= 150:
@@ -136,22 +140,33 @@ def main():
                     for c in substep:
                         by_segment[c["segment"]] = by_segment.get(c["segment"], 0.0) + c["axial_torque_Nm"]
                 by_segment = {k: v / len(substep_contacts) for k, v in sorted(by_segment.items())}
-            frames.append({"step": step, "applied_frame": applied_frame,
-                           "post_step_frame": int(motion.frame_ids.item()),
-                           "actual_axial_radps": actual_axial,
-                           "reference_axial_radps": reference_axial,
-                           "actual_total_radps": actual_total,
-                           "reference_total_radps": reference_total,
-                           "net_hand_axial_torque_Nm": sum(c["axial_torque_Nm"] for c in contacts),
-                           "substep_mean_axial_torque_by_segment_Nm": by_segment,
-                           "substep_mean_net_axial_torque_Nm": sum(by_segment.values()),
-                           "contacts": contacts})
+            frames.append(
+                {
+                    "step": step,
+                    "applied_frame": applied_frame,
+                    "post_step_frame": int(motion.frame_ids.item()),
+                    "actual_axial_radps": actual_axial,
+                    "reference_axial_radps": reference_axial,
+                    "actual_total_radps": actual_total,
+                    "reference_total_radps": reference_total,
+                    "net_hand_axial_torque_Nm": sum(c["axial_torque_Nm"] for c in contacts),
+                    "substep_mean_axial_torque_by_segment_Nm": by_segment,
+                    "substep_mean_net_axial_torque_Nm": sum(by_segment.values()),
+                    "contacts": contacts,
+                }
+            )
             previous_actual, previous_reference = current_actual, current_reference
-        result = {"clip_id": f"{args.group}/{args.clip}", "dt_s": float(env.step_dt),
-                  "force_convention": "MJWarp contact_force in world frame; normal geom0->geom1; signed force on pen; torque about pen body +X axis",
-                  "contact_sample": "end of each 20 ms control step, not time-integrated over 20 physics substeps",
-                  "substep_torque_enabled": args.substep_torque,
-                  "frames": frames}
+        result = {
+            "clip_id": f"{args.group}/{args.clip}",
+            "dt_s": float(env.step_dt),
+            "force_convention": (
+                "MJWarp contact_force in world frame; normal geom0->geom1; signed force on pen; "
+                "torque about pen body +X axis"
+            ),
+            "contact_sample": "end of each 20 ms control step, not time-integrated over 20 physics substeps",
+            "substep_torque_enabled": args.substep_torque,
+            "frames": frames,
+        }
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, indent=2) + "\n")
         print(args.output, len(frames), "frames")

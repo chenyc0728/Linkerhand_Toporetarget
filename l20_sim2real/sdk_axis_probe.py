@@ -8,12 +8,13 @@ only the selected active field by 1..12 counts, observes at 50 Hz, returns to
 the measured baseline, and checks health again. Any anomalous feedback or fault
 stops all further writes and latches the experiment.
 """
+
 from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import time
+from pathlib import Path
 
 from .axis_map import (
     ACTIVE_AXES,
@@ -26,7 +27,7 @@ from .axis_map import (
     verify_calibration_slots,
 )
 from .axis_metrics import parse_probe_log
-from .sdk_query import ReadOnlyQueryBus, POSITION, FAULT, TEMPERATURE, CURRENT
+from .sdk_query import CURRENT, FAULT, POSITION, TEMPERATURE, ReadOnlyQueryBus
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CALIBRATION = ROOT / "l20_sim2real/l20_v11_left_provisional_calibration.json"
@@ -43,8 +44,9 @@ def main():
     ap.add_argument("--supervised", action="store_true", required=True)
     ap.add_argument("--axis", choices=ACTIVE_AXES, default="index_pip")
     ap.add_argument("--counts", type=int, default=5)
-    ap.add_argument("--sign", type=int, choices=(-1, 1), default=-1,
-                    help="-1 decreases the target code, +1 increases it")
+    ap.add_argument(
+        "--sign", type=int, choices=(-1, 1), default=-1, help="-1 decreases the target code, +1 increases it"
+    )
     ap.add_argument("--observe-seconds", type=float, default=0.8)
     ap.add_argument("--start-delay-seconds", type=float, default=0)
     ap.add_argument("--period-ms", type=float, default=20)
@@ -52,15 +54,19 @@ def main():
     ap.add_argument("--max-coupling-counts", type=int, default=3)
     ap.add_argument("--target-overshoot-counts", type=int, default=3)
     ap.add_argument("--restore-tolerance-counts", type=int, default=2)
-    ap.add_argument("--calibration", type=Path, default=DEFAULT_CALIBRATION,
-                    help="provisional calibration JSON used to cross-check slot mapping")
+    ap.add_argument(
+        "--calibration",
+        type=Path,
+        default=DEFAULT_CALIBRATION,
+        help="provisional calibration JSON used to cross-check slot mapping",
+    )
     ap.add_argument("--log", type=Path, required=True)
     args = ap.parse_args()
     if args.can_id != 0x28 or args.bitrate != 1000000:
         ap.error("this experiment is restricted to the verified left L20 interface")
     if not 1 <= args.counts <= 12:
         ap.error("counts must be 1..12")
-    if not .6 <= args.observe_seconds <= 2 or not 0 <= args.start_delay_seconds <= 5:
+    if not 0.6 <= args.observe_seconds <= 2 or not 0 <= args.start_delay_seconds <= 5:
         ap.error("observe 0.6–2 s and start delay 0–5 s")
     if not 10 <= args.period_ms <= 50:
         ap.error("period must be 10–50 ms")
@@ -84,6 +90,7 @@ def main():
 
     args.log.parent.mkdir(parents=True, exist_ok=True)
     with args.log.open("x", encoding="utf-8") as out:
+
         def record(kind, **values):
             row = dict(type=kind, **values)
             log_rows.append(row)
@@ -142,21 +149,25 @@ def main():
                     temperatures = [query(code) for code in TEMPERATURE]
                     active_temps = active_temperatures(temperatures)
                     if max(active_temps.values()) > args.max_temperature_c:
-                        raise RuntimeError(
-                            f"active joint temperature exceeds {args.max_temperature_c} C")
+                        raise RuntimeError(f"active joint temperature exceeds {args.max_temperature_c} C")
                     current = [query(code) for code in CURRENT] if full else None
                     values = {}
-                    for code, data in zip(FAULT, faults):
+                    for code, data in zip(FAULT, faults, strict=False):
                         values[f"0x{code:02X}"] = data
-                    for code, data in zip(TEMPERATURE, temperatures):
+                    for code, data in zip(TEMPERATURE, temperatures, strict=False):
                         values[f"0x{code:02X}"] = data
                     if current is not None:
-                        for code, data in zip(CURRENT, current):
+                        for code, data in zip(CURRENT, current, strict=False):
                             values[f"0x{code:02X}"] = data
-                    record("health", phase=phase, full=full,
-                           stamp_ns=time.perf_counter_ns(), values=values,
-                           active_temperatures_c=active_temps,
-                           max_active_temperature_c=max(active_temps.values()))
+                    record(
+                        "health",
+                        phase=phase,
+                        full=full,
+                        stamp_ns=time.perf_counter_ns(),
+                        values=values,
+                        active_temperatures_c=active_temps,
+                        max_active_temperature_c=max(active_temps.values()),
+                    )
                     return active_temps
 
                 def positions():
@@ -164,7 +175,8 @@ def main():
                     group_values = {}
                     group_times = {}
                     query_order = (spec["position_group"],) + tuple(
-                        group for group in POSITION if group != spec["position_group"])
+                        group for group in POSITION if group != spec["position_group"]
+                    )
                     for group in query_order:
                         response = reader.query(group)
                         record("read", phase=phase, **response)
@@ -175,32 +187,34 @@ def main():
                     codes = [value for gi in range(4) for value in group_values[gi]]
                     group_receive = [group_times[gi] for gi in range(4)]
                     observations.append((phase, query_start, codes))
-                    record("positions", phase=phase, stamp_ns=query_start,
-                           query_end_ns=query_end, group_receive_ns=group_receive,
-                           codes=codes)
+                    record(
+                        "positions",
+                        phase=phase,
+                        stamp_ns=query_start,
+                        query_end_ns=query_end,
+                        group_receive_ns=group_receive,
+                        codes=codes,
+                    )
                     if initial is not None:
                         for other in ACTIVE_SLOTS:
                             if other == slot:
                                 continue
                             if abs(codes[other] - initial[other]) > args.max_coupling_counts:
-                                raise RuntimeError(
-                                    f"unexpected feedback change on active slot {other}")
+                                raise RuntimeError(f"unexpected feedback change on active slot {other}")
                         if step_target_code is not None:
                             low = min(initial[slot], step_target_code) - args.target_overshoot_counts
                             high = max(initial[slot], step_target_code) + args.target_overshoot_counts
                             if not low <= codes[slot] <= high:
-                                raise RuntimeError(
-                                    "selected axis feedback exceeded the microstep envelope")
+                                raise RuntimeError("selected axis feedback exceeded the microstep envelope")
                     return codes
 
-                if (query(0xC3) != [0x28] or query(0xC4) != [11, 1, 0]
-                        or query(0xC2) != [1, 0, 10]):
+                if query(0xC3) != [0x28] or query(0xC4) != [11, 1, 0] or query(0xC2) != [1, 0, 10]:
                     raise RuntimeError("device identity/firmware differs from verified hand")
                 health(full=True)
                 initial = positions()
                 for _ in range(4):
-                    time.sleep(.02)
-                    if any(abs(a - b) > 1 for a, b in zip(initial, positions())):
+                    time.sleep(0.02)
+                    if any(abs(a - b) > 1 for a, b in zip(initial, positions(), strict=False)):
                         raise RuntimeError("initial hand feedback is not stationary")
 
                 serial = query(spec["finger_command"])
@@ -216,19 +230,19 @@ def main():
                 if not window_low <= baseline_code <= window_high:
                     raise RuntimeError(
                         f"{args.axis} baseline {baseline_code} is outside the verified open-baseline window "
-                        f"[{window_low}, {window_high}]")
+                        f"[{window_low}, {window_high}]"
+                    )
                 target_low, target_high = spec["target_bounds"]
                 if not target_low <= baseline_code <= target_high:
                     raise RuntimeError("baseline is outside the safe target bounds")
                 step_target = baseline_code + target_delta
                 if not 0 <= step_target <= 255 or not target_low <= step_target <= target_high:
                     raise RuntimeError(
-                        f"target {step_target} is outside the safe target bounds [{target_low}, {target_high}]")
+                        f"target {step_target} is outside the safe target bounds [{target_low}, {target_high}]"
+                    )
                 # Confirm the payload changes exactly one serial field.
                 probe_payload = build_serial_payload(args.axis, serial, step_target)
-                differences = [
-                    i for i, (a, b) in enumerate(zip(serial, probe_payload[1:])) if a != b
-                ]
+                differences = [i for i, (a, b) in enumerate(zip(serial, probe_payload[1:], strict=False)) if a != b]
                 if differences != [spec["serial_index"]]:
                     raise RuntimeError("serial payload does not change exactly one field")
 
@@ -257,23 +271,33 @@ def main():
                     if bus.recv(timeout=0) is not None:
                         raise RuntimeError("unexpected queued CAN traffic before microstep")
                     payload = build_serial_payload(args.axis, serial, target)
-                    request = can.Message(arbitration_id=args.can_id, data=payload,
-                                          is_extended_id=False)
+                    request = can.Message(arbitration_id=args.can_id, data=payload, is_extended_id=False)
                     sent = time.perf_counter_ns()
-                    bus.send(request, timeout=.05)
+                    bus.send(request, timeout=0.05)
                     target_count += 1
-                    record("target", phase=frame_phase, axis=args.axis,
-                           sent_ns=sent, data=list(payload), target_code=target,
-                           baseline_code=baseline_code, step_target=step_target)
-                    response = bus.recv(timeout=.05)
-                    if (response is None or response.arbitration_id != args.can_id
-                            or not response.is_rx or response.is_error_frame
-                            or response.is_remote_frame or response.is_extended_id
-                            or len(response.data) != 7
-                            or response.data[0] != spec["finger_command"]):
+                    record(
+                        "target",
+                        phase=frame_phase,
+                        axis=args.axis,
+                        sent_ns=sent,
+                        data=list(payload),
+                        target_code=target,
+                        baseline_code=baseline_code,
+                        step_target=step_target,
+                    )
+                    response = bus.recv(timeout=0.05)
+                    if (
+                        response is None
+                        or response.arbitration_id != args.can_id
+                        or not response.is_rx
+                        or response.is_error_frame
+                        or response.is_remote_frame
+                        or response.is_extended_id
+                        or len(response.data) != 7
+                        or response.data[0] != spec["finger_command"]
+                    ):
                         raise RuntimeError("invalid microstep response")
-                    record("ack", phase=frame_phase, receive_ns=time.perf_counter_ns(),
-                           data=list(response.data))
+                    record("ack", phase=frame_phase, receive_ns=time.perf_counter_ns(), data=list(response.data))
 
                 period_ns = int(args.period_ms * 1e6)
 
@@ -290,9 +314,9 @@ def main():
                 if args.start_delay_seconds:
                     until = time.perf_counter() + args.start_delay_seconds
                     while time.perf_counter() < until:
-                        if any(abs(a - b) > 1 for a, b in zip(initial, positions())):
+                        if any(abs(a - b) > 1 for a, b in zip(initial, positions(), strict=False)):
                             raise RuntimeError("hand changed position during start delay")
-                        time.sleep(.02)
+                        time.sleep(0.02)
                     health(full=False)
 
                 phase = "step"
@@ -309,7 +333,8 @@ def main():
                 restored_steady = metrics["restored_steady_code"]
                 other_final = {
                     axis: abs(metrics["coupling"][axis]["final_deviation_counts"])
-                    for axis in ACTIVE_AXES if axis != args.axis
+                    for axis in ACTIVE_AXES
+                    if axis != args.axis
                 }
                 max_other_final = max(other_final.values(), default=0)
                 restored_ok = abs(restored_steady - baseline_code) <= args.restore_tolerance_counts
@@ -327,8 +352,7 @@ def main():
                     restored_code=restored_steady,
                     restored_steady_code=restored_steady,
                     max_step_counts=max(
-                        abs(codes[slot] - baseline_code)
-                        for p, _, codes in observations if p == "step"
+                        abs(codes[slot] - baseline_code) for p, _, codes in observations if p == "step"
                     ),
                     observed_delta_counts=metrics["observed_delta_counts"],
                     command_delta_counts=metrics["command_delta_counts"],
@@ -352,10 +376,14 @@ def main():
                     other_axes_ok=others_ok,
                 )
         except Exception as error:
-            record("fault", phase=phase, reason=str(error),
-                   stamp_ns=time.perf_counter_ns(),
-                   motion_frames=target_count,
-                   note="no further position frames are written after a fault latch")
+            record(
+                "fault",
+                phase=phase,
+                reason=str(error),
+                stamp_ns=time.perf_counter_ns(),
+                motion_frames=target_count,
+                note="no further position frames are written after a fault latch",
+            )
             print(f"Probe stopped: {error}")
         summary = dict(
             state=state,

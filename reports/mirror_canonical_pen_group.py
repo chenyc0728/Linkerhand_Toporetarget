@@ -37,12 +37,12 @@ def main() -> None:
         pose[..., 1] *= -1
         rotation = Rotation.from_quat(pose[..., [4, 5, 6, 3]].reshape(-1, 4)).as_matrix()
         mirror_rotation = reflect @ rotation @ reflect
-        pose[..., 3:7] = Rotation.from_matrix(mirror_rotation).as_quat().reshape(pose.shape[:-1] + (4,))[..., [3, 0, 1, 2]]
-        np.savez_compressed(out / "motions" / path.name,
-                            mediapipe_landmarks_w=landmarks, object_pose_w=pose, fps=fps)
+        pose[..., 3:7] = (
+            Rotation.from_matrix(mirror_rotation).as_quat().reshape(pose.shape[:-1] + (4,))[..., [3, 0, 1, 2]]
+        )
+        np.savez_compressed(out / "motions" / path.name, mediapipe_landmarks_w=landmarks, object_pose_w=pose, fps=fps)
         meta["hands"] = ["left"]
-        meta["source"] = {"mirror_of": str(path), "reflection": "world Y=0",
-                          "original_source": meta.get("source")}
+        meta["source"] = {"mirror_of": str(path), "reflection": "world Y=0", "original_source": meta.get("source")}
         (out / "motions" / path.with_suffix(".meta.json").name).write_text(json.dumps(meta, indent=2) + "\n")
     print(f"mirrored {len(clips)} clips to {out}")
 

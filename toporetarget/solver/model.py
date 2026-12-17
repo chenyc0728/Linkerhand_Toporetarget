@@ -10,13 +10,13 @@ from typing import Any
 
 import mujoco
 import numpy as np
+import trimesh
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as RotLib
-import trimesh
 
 from toporetarget.config import COLLISION_SIDECAR
-from toporetarget.solver.hand import WRIST_DOF, HandPenetrationContact, HandSpec
 from toporetarget.solver.contact_patch import ContactPatch
+from toporetarget.solver.hand import WRIST_DOF, HandPenetrationContact, HandSpec
 
 
 def _set_zero_joint_damping(joint) -> None:
@@ -560,8 +560,7 @@ class MuJoCoFloatingHandModel:
                 for path, tree in zip(mesh_paths, self._obj_visual_trees, strict=True)
             ]
             self._obj_geom_index = {
-                geom_id: int(self.model.body_mocapid[self.model.geom_bodyid[geom_id]])
-                for geom_id in self._obj_geom_ids
+                geom_id: int(self.model.body_mocapid[self.model.geom_bodyid[geom_id]]) for geom_id in self._obj_geom_ids
             }
             for index in range(5):
                 body_id = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_BODY, f"source_tip_probe{index}")
@@ -623,9 +622,7 @@ class MuJoCoFloatingHandModel:
             if self._obj_visual_error_p95_m[obj_index] > max_visual_p95_m:
                 continue
             quat = self.data.mocap_quat[obj_index]
-            local = RotLib.from_quat(quat[[1, 2, 3, 0]]).inv().apply(
-                best_fromto[3:] - self.data.mocap_pos[obj_index]
-            )
+            local = RotLib.from_quat(quat[[1, 2, 3, 0]]).inv().apply(best_fromto[3:] - self.data.mocap_pos[obj_index])
             if self._obj_visual_trees[obj_index].query(local)[0] > max_visual_gap_m:
                 continue
             diff = best_fromto[:3] - best_fromto[3:]
@@ -637,7 +634,9 @@ class MuJoCoFloatingHandModel:
             rows.append((index, best_phi, normal @ jacobian))
         return rows
 
-    def robot_distal_patch_rows(self, targets: dict[int, np.ndarray | ContactPatch]) -> list[tuple[int, np.ndarray, np.ndarray]]:
+    def robot_distal_patch_rows(
+        self, targets: dict[int, np.ndarray | ContactPatch]
+    ) -> list[tuple[int, np.ndarray, np.ndarray]]:
         """Closest distal-surface point and Jacobian toward explicit object contact patches.
 
         ``targets`` are in the solver's palm frame. Existing source-tip probe spheres
@@ -662,15 +661,11 @@ class MuJoCoFloatingHandModel:
             else:
                 link = finger.links[-1]
             body = self.model.body(link).id
-            geoms = [
-                geom for geom in self._hand_col_geom_ids if self.model.geom_bodyid[geom] == body
-            ]
+            geoms = [geom for geom in self._hand_col_geom_ids if self.model.geom_bodyid[geom] == body]
             best = (float("inf"), None)
             for geom in geoms:
                 fromto = np.zeros(6)
-                phi = mujoco.mj_geomDistance(
-                    self.model, self.data, geom, self._source_tip_geom_ids[index], 0.1, fromto
-                )
+                phi = mujoco.mj_geomDistance(self.model, self.data, geom, self._source_tip_geom_ids[index], 0.1, fromto)
                 if abs(phi) < best[0]:
                     best = (abs(phi), fromto.copy())
             if best[1] is None:
@@ -678,7 +673,7 @@ class MuJoCoFloatingHandModel:
             witness = best[1][:3]
             jacp = np.zeros((3, self.model.nv))
             mujoco.mj_jac(self.model, self.data, jacp, None, witness, body)
-            rows.append((index, witness - np.asarray(point), jacp[:, :self.nq].copy()))
+            rows.append((index, witness - np.asarray(point), jacp[:, : self.nq].copy()))
         return rows
 
     def set_object_poses(self, positions: np.ndarray, quats_xyzw: np.ndarray) -> None:

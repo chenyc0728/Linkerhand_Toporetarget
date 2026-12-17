@@ -5,20 +5,19 @@ range, user-confirmed endpoint notes, simulation-derived provisional linear
 limits, and the actual encoder-code measurements from this campaign. It never
 converts the microstep response into a validated real radian curve.
 """
+
 from __future__ import annotations
 
 import argparse
-from datetime import datetime
 import json
+from datetime import datetime
 from pathlib import Path
 from statistics import median
 
 from .axis_map import (
     ACTIVE_AXES,
     AXIS_SPECS,
-    FINGER_NAMES,
     GROUP_NAMES,
-    ACTIVE_SLOTS,
     load_calibration,
     verify_calibration_slots,
 )
@@ -76,12 +75,9 @@ def _concise_test(m):
         "health": m["health"],
         "motion_frames": m["motion_frames"],
         "position_samples": m["position_samples"],
-        "baseline_drift_from_first_log_counts": m.get(
-            "baseline_drift_from_first_log_counts"),
-        "max_abs_baseline_drift_from_first_log_counts": m.get(
-            "max_abs_baseline_drift_from_first_log_counts"),
-        "target_axis_drift_from_first_log_counts": m.get(
-            "target_axis_drift_from_first_log_counts"),
+        "baseline_drift_from_first_log_counts": m.get("baseline_drift_from_first_log_counts"),
+        "max_abs_baseline_drift_from_first_log_counts": m.get("max_abs_baseline_drift_from_first_log_counts"),
+        "target_axis_drift_from_first_log_counts": m.get("target_axis_drift_from_first_log_counts"),
     }
 
 
@@ -92,43 +88,40 @@ def _aggregate(tests):
         "test_count": len(tests),
         "all_complete": all(t["state"] == "COMPLETE" for t in tests),
         "median_response_gain": _median_or_none([t["response_gain"] for t in tests]),
-        "median_observed_delta_counts": _median_or_none(
-            [t["observed_delta_counts"] for t in tests]),
-        "median_step_ss_error_counts": _median_or_none(
-            [t["step_ss_error_counts"] for t in tests]),
-        "median_restore_ss_error_counts": _median_or_none(
-            [t["restore_ss_error_counts"] for t in tests]),
-        "median_return_offset_counts": _median_or_none(
-            [t["return_offset_counts"] for t in tests]),
+        "median_observed_delta_counts": _median_or_none([t["observed_delta_counts"] for t in tests]),
+        "median_step_ss_error_counts": _median_or_none([t["step_ss_error_counts"] for t in tests]),
+        "median_restore_ss_error_counts": _median_or_none([t["restore_ss_error_counts"] for t in tests]),
+        "median_return_offset_counts": _median_or_none([t["return_offset_counts"] for t in tests]),
         "median_step_latency_first_change_ms": _median_or_none(
-            [t["step"].get("latency_first_change_ms") for t in tests]),
-        "median_step_latency_50_ms": _median_or_none(
-            [t["step"].get("latency_50_ms") for t in tests]),
-        "median_step_latency_90_ms": _median_or_none(
-            [t["step"].get("latency_90_ms") for t in tests]),
+            [t["step"].get("latency_first_change_ms") for t in tests]
+        ),
+        "median_step_latency_50_ms": _median_or_none([t["step"].get("latency_50_ms") for t in tests]),
+        "median_step_latency_90_ms": _median_or_none([t["step"].get("latency_90_ms") for t in tests]),
         "median_step_latency_reach_minus1_ms": _median_or_none(
-            [t["step"].get("latency_reach_minus1_ms") for t in tests]),
-        "median_step_settle_within_1_ms": _median_or_none(
-            [t["step"].get("settle_within_1_ms") for t in tests]),
+            [t["step"].get("latency_reach_minus1_ms") for t in tests]
+        ),
+        "median_step_settle_within_1_ms": _median_or_none([t["step"].get("settle_within_1_ms") for t in tests]),
         "median_restore_latency_first_change_ms": _median_or_none(
-            [t["restore"].get("latency_first_change_ms") for t in tests]),
-        "median_restore_latency_50_ms": _median_or_none(
-            [t["restore"].get("latency_50_ms") for t in tests]),
+            [t["restore"].get("latency_first_change_ms") for t in tests]
+        ),
+        "median_restore_latency_50_ms": _median_or_none([t["restore"].get("latency_50_ms") for t in tests]),
         "median_restore_latency_reach_minus1_ms": _median_or_none(
-            [t["restore"].get("latency_reach_minus1_ms") for t in tests]),
-        "median_restore_settle_within_1_ms": _median_or_none(
-            [t["restore"].get("settle_within_1_ms") for t in tests]),
+            [t["restore"].get("latency_reach_minus1_ms") for t in tests]
+        ),
+        "median_restore_settle_within_1_ms": _median_or_none([t["restore"].get("settle_within_1_ms") for t in tests]),
         "max_coupling_counts": max((t["max_coupling_counts"] for t in tests), default=0),
         "max_active_temperature_c": max(
-            (t["health"]["max_active_temperature_c"] for t in tests
-             if t["health"].get("max_active_temperature_c") is not None),
+            (
+                t["health"]["max_active_temperature_c"]
+                for t in tests
+                if t["health"].get("max_active_temperature_c") is not None
+            ),
             default=None,
         ),
     }
 
 
-def build_report(log_paths, calibration_path=DEFAULT_CALIBRATION,
-                 contract_path=DEFAULT_CONTRACT):
+def build_report(log_paths, calibration_path=DEFAULT_CALIBRATION, contract_path=DEFAULT_CONTRACT):
     calibration = load_calibration(calibration_path)
     verify_calibration_slots(calibration)
     contract = json.loads(Path(contract_path).read_text(encoding="utf-8"))
@@ -147,13 +140,11 @@ def build_report(log_paths, calibration_path=DEFAULT_CALIBRATION,
         first_codes = measurements[0]["baseline_codes"]
         for m in measurements:
             drift = {
-                axis: m["restore_steady_codes"][AXIS_SPECS[axis]["slot"]]
-                - first_codes[AXIS_SPECS[axis]["slot"]]
+                axis: m["restore_steady_codes"][AXIS_SPECS[axis]["slot"]] - first_codes[AXIS_SPECS[axis]["slot"]]
                 for axis in ACTIVE_AXES
             }
             m["baseline_drift_from_first_log_counts"] = drift
-            m["max_abs_baseline_drift_from_first_log_counts"] = max(
-                abs(v) for v in drift.values())
+            m["max_abs_baseline_drift_from_first_log_counts"] = max(abs(v) for v in drift.values())
             m["target_axis_drift_from_first_log_counts"] = drift[m["axis"]]
 
     by_axis = {axis: [] for axis in ACTIVE_AXES}
@@ -192,7 +183,10 @@ def build_report(log_paths, calibration_path=DEFAULT_CALIBRATION,
     provenance_layers = {
         "manufacturer_nominal": {
             "source": "L20_V10_V11 控制协议 V1.0.6 '实际参数和设定参数对应表'",
-            "note": "Protocol gives only the full 0..255 angular range per joint; it does not specify code direction, intermediate curve, hysteresis, or real DIP coupling.",
+            "note": (
+                "Protocol gives only the full 0..255 angular range per joint; it does not specify code "
+                "direction, intermediate curve, hysteresis, or real DIP coupling."
+            ),
             "axes": {
                 axis: {
                     "protocol_range_deg": calibration["axes"][axis].get("manufacturer_range_deg"),
@@ -204,7 +198,10 @@ def build_report(log_paths, calibration_path=DEFAULT_CALIBRATION,
             },
         },
         "user_confirmed": {
-            "source": "Existing provisional calibration record from user observations on 2026-12-17; not re-confirmed for every axis in this run.",
+            "source": (
+                "Existing provisional calibration record from user observations on 2026-12-17; "
+                "not re-confirmed for every axis in this run."
+            ),
             "axes": {
                 axis: {
                     "confirmed_endpoint": calibration["axes"][axis].get("confirmed_endpoint"),
@@ -214,7 +211,10 @@ def build_report(log_paths, calibration_path=DEFAULT_CALIBRATION,
             },
         },
         "simulation_estimate": {
-            "source": "solver XML joint limits carried in l20_v11_left_provisional_calibration.json; linear interpolation is a provisional estimate only.",
+            "source": (
+                "solver XML joint limits carried in l20_v11_left_provisional_calibration.json; "
+                "linear interpolation is a provisional estimate only."
+            ),
             "passive_dip_model_ratios": {
                 "thumb_dip_from_thumb_mcp": 1.1619,
                 "index_dip_from_index_pip": 0.8917,
@@ -233,11 +233,11 @@ def build_report(log_paths, calibration_path=DEFAULT_CALIBRATION,
         },
         "measured_code_response": {
             "source": "sdk_axis_probe JSONL logs from this campaign.",
-            "note": "All measured numbers below are encoder codes and host-monotonic timings. No real joint angle/radian measurement was made.",
-            "axes": {
-                axis: _aggregate([_concise_test(t) for t in by_axis[axis]])
-                for axis in ACTIVE_AXES
-            },
+            "note": (
+                "All measured numbers below are encoder codes and host-monotonic timings. "
+                "No real joint angle/radian measurement was made."
+            ),
+            "axes": {axis: _aggregate([_concise_test(t) for t in by_axis[axis]]) for axis in ACTIVE_AXES},
         },
     }
 
@@ -266,7 +266,7 @@ def build_report(log_paths, calibration_path=DEFAULT_CALIBRATION,
             if token and token[0].lstrip("-").isdigit():
                 confirmed_code = int(token[0])
         endpoint_provenance = []
-        for code, radian in zip(codes, radians):
+        for code, radian in zip(codes, radians, strict=False):
             if confirmed_code is not None and code == confirmed_code:
                 source = "user_confirmed_endpoint"
             elif confirmed_code is not None:
@@ -326,21 +326,22 @@ def build_report(log_paths, calibration_path=DEFAULT_CALIBRATION,
                 "axis": m["axis"],
                 "start_stamp_ns": m.get("start_stamp_ns"),
                 "state": m["state"],
-                "max_abs_baseline_drift_from_first_log_counts": m.get(
-                    "max_abs_baseline_drift_from_first_log_counts"),
-                "target_axis_drift_from_first_log_counts": m.get(
-                    "target_axis_drift_from_first_log_counts"),
-                "baseline_drift_from_first_log_counts": m.get(
-                    "baseline_drift_from_first_log_counts"),
+                "max_abs_baseline_drift_from_first_log_counts": m.get("max_abs_baseline_drift_from_first_log_counts"),
+                "target_axis_drift_from_first_log_counts": m.get("target_axis_drift_from_first_log_counts"),
+                "baseline_drift_from_first_log_counts": m.get("baseline_drift_from_first_log_counts"),
             }
             for m in measurements
         ],
         "limitations": [
             "Encoder code feedback only; no actual joint angle/radian curve was measured.",
-            "Single small step down and return per axis; return offset is a single-cycle hysteresis/deadband proxy, not a full bidirectional calibration.",
-            "Latency resolution is bounded by the feedback sampling period; target position group is queried first in each cycle.",
-            "Coupling is observed as feedback deviation on other active slots; mechanical linkage and passive DIP angles are not independently resolved.",
-            "User-confirmed endpoints beyond index_pip were carried from the existing provisional calibration and were not re-confirmed with external angle measurement in this run.",
+            "Single small step down and return per axis; return offset is a single-cycle "
+            "hysteresis/deadband proxy, not a full bidirectional calibration.",
+            "Latency resolution is bounded by the feedback sampling period; target position "
+            "group is queried first in each cycle.",
+            "Coupling is observed as feedback deviation on other active slots; mechanical linkage "
+            "and passive DIP angles are not independently resolved.",
+            "User-confirmed endpoints beyond index_pip were carried from the existing provisional "
+            "calibration and were not re-confirmed with external angle measurement in this run.",
         ],
     }
     return report
@@ -364,11 +365,17 @@ def render_markdown(report):
     lines.append(f"- 全部测试 COMPLETE：{report['all_tests_complete']}；存在活动故障：{report['any_active_fault']}")
     tr = report["temperature_range_c"]
     lines.append(f"- 活动关节最高温度范围：{_fmt(tr['min'])}–{_fmt(tr['max'])} °C")
-    lines.append(f"- 实测真实角度：**否**。当前 code↔rad 曲线仍为 `provisional_linear_sim_range`，不能用本次编码器响应替代真实角度标定。")
+    lines.append(
+        "- 实测真实角度：**否**。当前 code↔rad 曲线仍为 `provisional_linear_sim_range`，"
+        "不能用本次编码器响应替代真实角度标定。"
+    )
     lines.append("")
     lines.append("## 1. 关节映射与命令字段")
     lines.append("")
-    lines.append("| 轴 (contract) | 标签 | 契约索引 | 反馈 slot | 反馈组 | 串口命令 | 串口字节 | 厂家范围° | 现有 code→rad（provisional） | 用户确认端点 |")
+    lines.append(
+        "| 轴 (contract) | 标签 | 契约索引 | 反馈 slot | 反馈组 | 串口命令 | 串口字节 | 厂家范围° | "
+        "现有 code→rad（provisional） | 用户确认端点 |"
+    )
     lines.append("|---|---|---:|---:|---|---|---|---:|---|---|")
     for axis in ACTIVE_AXES:
         m = report["axis_mapping"][axis]
@@ -384,11 +391,19 @@ def render_markdown(report):
             f"{endpoint} |"
         )
     lines.append("")
-    lines.append("说明：现有 provisional 标定中 `thumb_cmc_yaw` 对应协议 ROLL 组 `0x01`（串口字节 1），`thumb_cmc_roll` 对应协议 YAW 组 `0x02`（串口字节 0）；四指 `*_mcp_roll` 对应协议 YAW 组 `0x02`（串口字节 0）。本次工具完全沿用现有 slot 映射并逐次核对串口/并联反馈一致，不新增未经核验的轴对应。")
+    lines.append(
+        "说明：现有 provisional 标定中 `thumb_cmc_yaw` 对应协议 ROLL 组 `0x01`（串口字节 1），"
+        "`thumb_cmc_roll` 对应协议 YAW 组 `0x02`（串口字节 0）；四指 `*_mcp_roll` 对应协议 "
+        "YAW 组 `0x02`（串口字节 0）。本次工具完全沿用现有 slot 映射并逐次核对串口/并联反馈一致，"
+        "不新增未经核验的轴对应。"
+    )
     lines.append("")
     lines.append("## 2. 实测编码器响应")
     lines.append("")
-    lines.append("| 轴 | 次数 | 命令 Δ | 实测 Δ | 方向 | 稳态误差 step/restore (counts) | 回程偏移 (counts) | 首次变化 ms | 50% ms | 90% ms | 到达-1 ms | 稳定±1 ms | 最大耦合 | 最高温°C | 状态 |")
+    lines.append(
+        "| 轴 | 次数 | 命令 Δ | 实测 Δ | 方向 | 稳态误差 step/restore (counts) | 回程偏移 (counts) | "
+        "首次变化 ms | 50% ms | 90% ms | 到达-1 ms | 稳定±1 ms | 最大耦合 | 最高温°C | 状态 |"
+    )
     lines.append("|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|")
     for axis in REPORT_AXES_ORDER(report):
         entry = report["measurements"].get(axis)
@@ -407,17 +422,23 @@ def render_markdown(report):
     lines.append("")
     lines.append("回程恢复延迟与耦合明细（每个已测轴）：")
     lines.append("")
-    lines.append("| 轴 | restore 首次变化 ms | restore 50% ms | restore 到达-1 ms | restore 稳定±1 ms | 耦合到的活动轴及最大/最终偏差 (counts) |")
+    lines.append(
+        "| 轴 | restore 首次变化 ms | restore 50% ms | restore 到达-1 ms | restore 稳定±1 ms | "
+        "耦合到的活动轴及最大/最终偏差 (counts) |"
+    )
     lines.append("|---|---:|---:|---:|---:|---|")
     for axis in REPORT_AXES_ORDER(report):
         entry = report["measurements"].get(axis)
         if not entry or not entry["tests"]:
             continue
         t = entry["tests"][-1]
-        coupled = ", ".join(
-            f"`{a}` max {c['max_signed_deviation_counts']:+d}, final {c['final_deviation_counts']:+d}"
-            for a, c in t["coupled_axes"].items()
-        ) or "无"
+        coupled = (
+            ", ".join(
+                f"`{a}` max {c['max_signed_deviation_counts']:+d}, final {c['final_deviation_counts']:+d}"
+                for a, c in t["coupled_axes"].items()
+            )
+            or "无"
+        )
         lines.append(
             f"| `{axis}` | {_fmt(t['restore'].get('latency_first_change_ms'))} | "
             f"{_fmt(t['restore'].get('latency_50_ms'))} | "
@@ -427,12 +448,27 @@ def render_markdown(report):
     lines.append("")
     lines.append("## 3. 指标定义与限制")
     lines.append("")
-    lines.append("- **码值方向**：命令 Δ 与稳态反馈 Δ 同号记为 `consistent`，反号记为 `opposite`。物理屈曲方向只在 `index_pip` 有现场用户确认“减码向掌心弯曲”；其余轴的真实物理方向仍需角度/目视确认。")
-    lines.append("- **响应延迟**：以目标位置反馈组 `receive_ns - target.sent_ns` 计算，分辨率受 20 ms 采样周期限制；每次周期先查询目标反馈组以减小固定查询顺序偏差。")
+    lines.append(
+        "- **码值方向**：命令 Δ 与稳态反馈 Δ 同号记为 `consistent`，反号记为 `opposite`。"
+        "物理屈曲方向只在 `index_pip` 有现场用户确认“减码向掌心弯曲”；"
+        "其余轴的真实物理方向仍需角度/目视确认。"
+    )
+    lines.append(
+        "- **响应延迟**：以目标位置反馈组 `receive_ns - target.sent_ns` 计算，分辨率受 20 ms "
+        "采样周期限制；每次周期先查询目标反馈组以减小固定查询顺序偏差。"
+    )
     lines.append("- **稳态误差**：取每阶段最后 200 ms（至少 3 个采样）码值中位数与下发目标的差。")
-    lines.append("- **回程偏移**：恢复到初始码后稳态反馈相对初始码的差；单次往返，是本实验中的回差/死区/漂移代理，不是完整双向回差标定。")
-    lines.append("- **耦合**：其他 15 个主动槽相对首次基线的最大绝对反馈变化及恢复后最终偏差。保留 slot 未纳入主动轴统计。")
-    lines.append("- 所有运动均为单轴 1–12 counts 小幅往返；每次写入只改变一个串口字段，其他 5 字段保持基线读回值。异常即锁定且不再写入。")
+    lines.append(
+        "- **回程偏移**：恢复到初始码后稳态反馈相对初始码的差；单次往返，是本实验中的"
+        "回差/死区/漂移代理，不是完整双向回差标定。"
+    )
+    lines.append(
+        "- **耦合**：其他 15 个主动槽相对首次基线的最大绝对反馈变化及恢复后最终偏差。保留 slot 未纳入主动轴统计。"
+    )
+    lines.append(
+        "- 所有运动均为单轴 1–12 counts 小幅往返；每次写入只改变一个串口字段，"
+        "其他 5 字段保持基线读回值。异常即锁定且不再写入。"
+    )
     lines.append("")
     lines.append("健康与安全记录：")
     lines.append("")
@@ -442,7 +478,7 @@ def render_markdown(report):
         if entry["tests"]:
             worst_coupling = max(worst_coupling, max(t["max_coupling_counts"] for t in entry["tests"]))
     lines.append(f"- 全实验最大单轴耦合变化：{worst_coupling} counts")
-    lines.append(f"- 每轴最高活动关节温度已在上表列出；温度上限为实验软件门限（默认 65 °C），不是厂家额定值。")
+    lines.append("- 每轴最高活动关节温度已在上表列出；温度上限为实验软件门限（默认 65 °C），不是厂家额定值。")
     lines.append("")
     if len(report["timeline"]) > 1:
         lines.append("## 4. 跨测试基线漂移检查")
@@ -470,11 +506,18 @@ def render_markdown(report):
         lines.append("")
     lines.append("## 5. 真实角度验证入口")
     lines.append("")
-    lines.append("当前 D415 外参未标定、深度流未验收，且尚无独立测角标定；下一阶段真实 code↔rad 标定见 `l20_sim2real/angle_measurement_plan.md`。只有完成外部角度同步测量并覆盖实际工作范围后，才应将标定状态从 provisional 升级，且需同时验证被动 DIP 关系。")
+    lines.append(
+        "当前 D415 外参未标定、深度流未验收，且尚无独立测角标定；下一阶段真实 code↔rad 标定见 "
+        "`l20_sim2real/angle_measurement_plan.md`。只有完成外部角度同步测量并覆盖实际工作范围后，"
+        "才应将标定状态从 provisional 升级，且需同时验证被动 DIP 关系。"
+    )
     lines.append("")
     lines.append("## 6. 结论")
     lines.append("")
-    lines.append(f"- 已完成 {len(report['measured_axes'])} 个主动轴的编码器级小幅往返辨识；未测轴：{', '.join(report['untested_axes']) or '无'}。")
+    lines.append(
+        f"- 已完成 {len(report['measured_axes'])} 个主动轴的编码器级小幅往返辨识；"
+        f"未测轴：{', '.join(report['untested_axes']) or '无'}。"
+    )
     lines.append("- 本次输出仅证明码位响应方向、时序、稳态、回程偏移和反馈耦合，不提供真实弧度曲线。")
     lines.append("- 现有 provisional 映射保持不变；未把模型线性插值或编码器命令当作真实角度。")
     lines.append("")
@@ -496,14 +539,21 @@ def main():
     report = build_report(args.logs, args.calibration, args.contract)
     args.out_json.parent.mkdir(parents=True, exist_ok=True)
     args.out_md.parent.mkdir(parents=True, exist_ok=True)
-    args.out_json.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
-                             encoding="utf-8")
+    args.out_json.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     args.out_md.write_text(render_markdown(report), encoding="utf-8")
-    print(json.dumps(dict(
-        out_json=str(args.out_json), out_md=str(args.out_md),
-        measured_axes=report["measured_axes"], test_count=report["test_count"],
-        all_tests_complete=report["all_tests_complete"],
-    ), ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            dict(
+                out_json=str(args.out_json),
+                out_md=str(args.out_md),
+                measured_axes=report["measured_axes"],
+                test_count=report["test_count"],
+                all_tests_complete=report["all_tests_complete"],
+            ),
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

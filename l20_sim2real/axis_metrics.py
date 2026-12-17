@@ -51,9 +51,7 @@ def _steady_rows(sample_rows, group_index, steady_ms=200.0):
     duration_ms = (max(stamps) - min(stamps)) / 1e6
     window_ms = min(steady_ms, max(0.25 * duration_ms, 20.0))
     threshold = max(stamps) - int(window_ms * 1e6)
-    chosen = [
-        row for row, stamp in zip(sample_rows, stamps) if stamp >= threshold
-    ]
+    chosen = [row for row, stamp in zip(sample_rows, stamps, strict=False) if stamp >= threshold]
     if len(chosen) < 3:
         chosen = sample_rows[-3:]
     return chosen
@@ -64,7 +62,7 @@ def _settle_time_ms(samples, sent_ns, steady_code, band=1):
     if not samples:
         return None
     last_outside = -1
-    for i, (t, code) in enumerate(samples):
+    for i, (_t, code) in enumerate(samples):
         if abs(code - steady_code) > band:
             last_outside = i
     if last_outside + 1 >= len(samples):
@@ -105,9 +103,7 @@ def _latency_metrics(samples, sent_ns, start_code, target_code, steady_code):
         settle_within_2_ms=_settle_time_ms(samples, sent_ns, steady_code, 2),
         max_progress_counts=max(p for _, p, _ in progress),
         opposite_excursion_counts=max(0.0, max(-p for _, p, _ in progress)),
-        overshoot_beyond_target_counts=max(
-            0.0, max(direction * (code - target_code) for _, _, code in progress)
-        ),
+        overshoot_beyond_target_counts=max(0.0, max(direction * (code - target_code) for _, _, code in progress)),
         num_samples=len(samples),
     )
     return result
@@ -122,10 +118,7 @@ def parse_probe_log(rows):
     spec = AXIS_SPECS[axis]
     slot = spec["slot"]
     group_index = spec["position_group_index"]
-    target_rows = {
-        r["phase"]: r for r in rows
-        if r.get("type") == "target" and r.get("phase") in ("step", "restore")
-    }
+    target_rows = {r["phase"]: r for r in rows if r.get("type") == "target" and r.get("phase") in ("step", "restore")}
     if "step" not in target_rows or "restore" not in target_rows:
         raise ValueError("log lacks step/restore target frames")
     baseline_row = next((r for r in rows if r.get("type") == "baseline"), {})
@@ -205,10 +198,7 @@ def parse_probe_log(rows):
         if other_axis == axis:
             continue
         j = AXIS_SPECS[other_axis]["slot"]
-        deviations = [
-            int(codes[j]) - int(initial_codes[j])
-            for codes in [r["codes"] for r in step_rows + restore_rows]
-        ]
+        deviations = [int(codes[j]) - int(initial_codes[j]) for codes in [r["codes"] for r in step_rows + restore_rows]]
         max_dev = max((abs(d) for d in deviations), default=0)
         final_dev = int(restore_steady_all[j]) - int(initial_codes[j])
         coupling[other_axis] = dict(
@@ -228,10 +218,7 @@ def parse_probe_log(rows):
             for command_hex, values in row.get("values", {}).items():
                 last_codes_by_command[int(command_hex, 16)] = list(values)
 
-    faults = {
-        f"0x{code:02X}": last_codes_by_command.get(code)
-        for code in FAULT_CODES
-    }
+    faults = {f"0x{code:02X}": last_codes_by_command.get(code) for code in FAULT_CODES}
     active_fault_nonzero = False
     for code, values in faults.items():
         if values is None:
@@ -248,9 +235,7 @@ def parse_probe_log(rows):
         for ax, sp in AXIS_SPECS.items():
             active_temps[ax] = int(temp_groups[sp["position_group_index"]][sp["group_index"]])
 
-    step_metrics = _latency_metrics(
-        step_pairs, step_sent, baseline_code, step_target, step_steady_code
-    )
+    step_metrics = _latency_metrics(step_pairs, step_sent, baseline_code, step_target, step_steady_code)
     restore_metrics = _latency_metrics(
         restore_pairs,
         restore_sent,
@@ -262,9 +247,11 @@ def parse_probe_log(rows):
     command_delta = step_target - baseline_code
     observed_delta = step_steady_code - baseline_code
     direction = (
-        "consistent" if command_delta * observed_delta > 0 else
-        "opposite" if command_delta * observed_delta < 0 else
-        "no_observed_motion"
+        "consistent"
+        if command_delta * observed_delta > 0
+        else "opposite"
+        if command_delta * observed_delta < 0
+        else "no_observed_motion"
     )
 
     summary = next((r for r in rows if r.get("type") == "summary"), {})
@@ -318,11 +305,8 @@ def parse_probe_log(rows):
 def load_probe_log(path):
     import json
     from pathlib import Path
-    rows = [
-        json.loads(line)
-        for line in Path(path).read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
+
+    rows = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
     return parse_probe_log(rows)
 
 

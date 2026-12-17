@@ -6,16 +6,16 @@ the saved verified open baseline, and it refuses to write unless device
 identity, health, stationary state, reserved slots, baseline windows and the
 per-slot movement envelope all pass. Any anomaly stops further writes.
 """
+
 from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import statistics
 import time
+from pathlib import Path
 
 from .axis_map import (
-    ACTIVE_AXES,
     ACTIVE_SLOTS,
     AXIS_SPECS,
     FINGER_COMMANDS,
@@ -24,7 +24,7 @@ from .axis_map import (
     load_calibration,
     verify_calibration_slots,
 )
-from .sdk_query import ReadOnlyQueryBus, POSITION, FAULT, TEMPERATURE, CURRENT
+from .sdk_query import CURRENT, FAULT, POSITION, TEMPERATURE, ReadOnlyQueryBus
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TARGET = ROOT / "l20_sim2real/l20_v11_left_verified_open_baseline.json"
@@ -36,7 +36,7 @@ FINGER_INDEX = {"thumb": 0, "index": 1, "middle": 2, "ring": 3, "pinky": 4}
 def _settled_codes(samples, tail=5):
     if not samples:
         raise RuntimeError("no feedback samples for settle estimate")
-    last = [list(codes) for _, codes in samples[-max(3, tail):]]
+    last = [list(codes) for _, codes in samples[-max(3, tail) :]]
     return [int(round(statistics.median(row[i] for row in last))) for i in range(20)]
 
 
@@ -51,23 +51,27 @@ def main():
     ap.add_argument("--supervised", action="store_true", required=True)
     ap.add_argument("--target", type=Path, default=DEFAULT_TARGET)
     ap.add_argument("--calibration", type=Path, default=DEFAULT_CALIBRATION)
-    ap.add_argument("--finger", choices=("all", "thumb", "index", "middle", "ring", "pinky"),
-                    default="all")
+    ap.add_argument("--finger", choices=("all", "thumb", "index", "middle", "ring", "pinky"), default="all")
     ap.add_argument("--observe-seconds", type=float, default=2.5)
     ap.add_argument("--period-ms", type=float, default=20)
-    ap.add_argument("--resend-hz", type=float, default=0.0,
-                    help="re-send the same baseline frame at this rate while observing (0 disables)")
+    ap.add_argument(
+        "--resend-hz",
+        type=float,
+        default=0.0,
+        help="re-send the same baseline frame at this rate while observing (0 disables)",
+    )
     ap.add_argument("--max-temperature-c", type=float, default=65)
     ap.add_argument("--max-delta-counts", type=int, default=12)
     ap.add_argument("--max-overshoot-counts", type=int, default=3)
     ap.add_argument("--residual-tolerance-counts", type=int, default=2)
-    ap.add_argument("--dry-run", action="store_true",
-                    help="verify and record planned frames without any position write")
+    ap.add_argument(
+        "--dry-run", action="store_true", help="verify and record planned frames without any position write"
+    )
     ap.add_argument("--log", type=Path, required=True)
     args = ap.parse_args()
     if args.can_id != 0x28 or args.bitrate != 1000000:
         ap.error("this experiment is restricted to the verified left L20 interface")
-    if not .5 <= args.observe_seconds <= 5:
+    if not 0.5 <= args.observe_seconds <= 5:
         ap.error("observe-seconds must be 0.5..5")
     if not 10 <= args.period_ms <= 50:
         ap.error("period must be 10..50 ms")
@@ -86,10 +90,8 @@ def main():
     expected_codes = target.get("expected_feedback_codes20", original_codes)
     if original_codes is None:
         raise SystemExit("target baseline lacks feedback codes")
-    for label, codes in (("original", original_codes), ("command", command_codes),
-                         ("expected", expected_codes)):
-        if (len(codes) != 20
-                or any(not isinstance(v, int) or not 0 <= v <= 255 for v in codes)):
+    for label, codes in (("original", original_codes), ("command", command_codes), ("expected", expected_codes)):
+        if len(codes) != 20 or any(not isinstance(v, int) or not 0 <= v <= 255 for v in codes):
             raise SystemExit(f"{label} baseline must contain twenty integer codes 0..255")
         if any(codes[slot] != 0 for slot in (1, 2, 3, 4)):
             raise SystemExit(f"{label} baseline reserved slots must be zero")
@@ -97,21 +99,16 @@ def main():
         expected = expected_codes[spec["slot"]]
         low, high = spec["baseline_window"]
         if not low <= expected <= high:
-            raise SystemExit(
-                f"expected feedback {axis}={expected} outside verified window [{low}, {high}]")
+            raise SystemExit(f"expected feedback {axis}={expected} outside verified window [{low}, {high}]")
         command = command_codes[spec["slot"]]
         tlow, thigh = spec["target_bounds"]
         if not tlow <= command <= thigh:
-            raise SystemExit(
-                f"command target {axis}={command} outside safe target bounds [{tlow}, {thigh}]")
-        if ("active_axis_codes" in target
-                and target["active_axis_codes"].get(axis) != original_codes[spec["slot"]]):
+            raise SystemExit(f"command target {axis}={command} outside safe target bounds [{tlow}, {thigh}]")
+        if "active_axis_codes" in target and target["active_axis_codes"].get(axis) != original_codes[spec["slot"]]:
             raise SystemExit(f"target active_axis_codes mismatch for {axis}")
-        if ("command_axis_codes" in target
-                and target["command_axis_codes"].get(axis) != command):
+        if "command_axis_codes" in target and target["command_axis_codes"].get(axis) != command:
             raise SystemExit(f"target command_axis_codes mismatch for {axis}")
-        if ("expected_feedback_axis_codes" in target
-                and target["expected_feedback_axis_codes"].get(axis) != expected):
+        if "expected_feedback_axis_codes" in target and target["expected_feedback_axis_codes"].get(axis) != expected:
             raise SystemExit(f"target expected_feedback_axis_codes mismatch for {axis}")
     for finger_index, finger in enumerate(("thumb", "index", "middle", "ring", "pinky")):
         payload = build_finger_target_payload(finger_index, command_codes)
@@ -132,6 +129,7 @@ def main():
 
     args.log.parent.mkdir(parents=True, exist_ok=True)
     with args.log.open("x", encoding="utf-8") as out:
+
         def record(kind, **values):
             row = dict(type=kind, **values)
             log_rows.append(row)
@@ -184,21 +182,25 @@ def main():
                     temperatures = [query(code) for code in TEMPERATURE]
                     active_temps = active_temperatures(temperatures)
                     if max(active_temps.values()) > args.max_temperature_c:
-                        raise RuntimeError(
-                            f"active joint temperature exceeds {args.max_temperature_c} C")
+                        raise RuntimeError(f"active joint temperature exceeds {args.max_temperature_c} C")
                     current = [query(code) for code in CURRENT] if full else None
                     values = {}
-                    for code, data in zip(FAULT, faults):
+                    for code, data in zip(FAULT, faults, strict=False):
                         values[f"0x{code:02X}"] = data
-                    for code, data in zip(TEMPERATURE, temperatures):
+                    for code, data in zip(TEMPERATURE, temperatures, strict=False):
                         values[f"0x{code:02X}"] = data
                     if current is not None:
-                        for code, data in zip(CURRENT, current):
+                        for code, data in zip(CURRENT, current, strict=False):
                             values[f"0x{code:02X}"] = data
-                    record("health", phase=phase, full=full,
-                           stamp_ns=time.perf_counter_ns(), values=values,
-                           active_temperatures_c=active_temps,
-                           max_active_temperature_c=max(active_temps.values()))
+                    record(
+                        "health",
+                        phase=phase,
+                        full=full,
+                        stamp_ns=time.perf_counter_ns(),
+                        values=values,
+                        active_temperatures_c=active_temps,
+                        max_active_temperature_c=max(active_temps.values()),
+                    )
                     return active_temps
 
                 def positions():
@@ -215,9 +217,14 @@ def main():
                     codes = [value for gi in range(4) for value in group_values[gi]]
                     group_receive = [group_times[gi] for gi in range(4)]
                     samples_all.append((phase, query_start, codes))
-                    record("positions", phase=phase, stamp_ns=query_start,
-                           query_end_ns=query_end, group_receive_ns=group_receive,
-                           codes=codes)
+                    record(
+                        "positions",
+                        phase=phase,
+                        stamp_ns=query_start,
+                        query_end_ns=query_end,
+                        group_receive_ns=group_receive,
+                        codes=codes,
+                    )
                     if any(codes[slot] != 0 for slot in (1, 2, 3, 4)):
                         raise RuntimeError("reserved feedback slots are no longer zero")
                     if target_ready:
@@ -226,17 +233,17 @@ def main():
                             high = max(initial[slot], command_codes[slot]) + args.max_overshoot_counts
                             if not low <= codes[slot] <= high:
                                 raise RuntimeError(
-                                    f"active slot {slot} feedback exceeded the baseline-restore envelope")
+                                    f"active slot {slot} feedback exceeded the baseline-restore envelope"
+                                )
                     return codes
 
-                if (query(0xC3) != [0x28] or query(0xC4) != [11, 1, 0]
-                        or query(0xC2) != [1, 0, 10]):
+                if query(0xC3) != [0x28] or query(0xC4) != [11, 1, 0] or query(0xC2) != [1, 0, 10]:
                     raise RuntimeError("device identity/firmware differs from verified hand")
                 health(full=True)
                 initial = positions()
                 for _ in range(4):
-                    time.sleep(.02)
-                    if any(abs(a - b) > 1 for a, b in zip(initial, positions())):
+                    time.sleep(0.02)
+                    if any(abs(a - b) > 1 for a, b in zip(initial, positions(), strict=False)):
                         raise RuntimeError("initial hand feedback is not stationary")
 
                 order = list(RESTORE_ORDER) if args.finger == "all" else [args.finger]
@@ -261,7 +268,8 @@ def main():
                     max_delta = max((abs(v["delta"]) for v in active_diffs.values()), default=0)
                     if max_delta > args.max_delta_counts:
                         raise RuntimeError(
-                            f"{finger} baseline restore delta {max_delta} exceeds {args.max_delta_counts} counts")
+                            f"{finger} baseline restore delta {max_delta} exceeds {args.max_delta_counts} counts"
+                        )
                     planned = dict(
                         finger=finger,
                         finger_index=finger_index,
@@ -277,8 +285,7 @@ def main():
 
                 if args.dry_run:
                     state = "DRY_RUN"
-                    record("result", state=state, initial_codes=initial,
-                           planned_frames=planned_frames, motion_frames=0)
+                    record("result", state=state, initial_codes=initial, planned_frames=planned_frames, motion_frames=0)
                 else:
                     period_ns = int(args.period_ms * 1e6)
 
@@ -304,39 +311,57 @@ def main():
                         if bus.recv(timeout=0) is not None:
                             raise RuntimeError("unexpected queued CAN traffic before baseline frame")
                         payload = bytes(planned["payload"])
-                        request = can.Message(arbitration_id=args.can_id, data=payload,
-                                              is_extended_id=False)
+                        request = can.Message(arbitration_id=args.can_id, data=payload, is_extended_id=False)
                         sent = time.perf_counter_ns()
-                        bus.send(request, timeout=.05)
+                        bus.send(request, timeout=0.05)
                         target_count += 1
                         if resent:
                             resend_count += 1
-                        record("target", phase=phase, finger=planned["finger"],
-                               sent_ns=sent, data=list(payload),
-                               active_diffs=planned["active_diffs"],
-                               resent=resent)
-                        response = bus.recv(timeout=.05)
-                        if (response is None or response.arbitration_id != args.can_id
-                                or not response.is_rx or response.is_error_frame
-                                or response.is_remote_frame or response.is_extended_id
-                                or len(response.data) != 7
-                                or response.data[0] != planned["finger_command"]):
+                        record(
+                            "target",
+                            phase=phase,
+                            finger=planned["finger"],
+                            sent_ns=sent,
+                            data=list(payload),
+                            active_diffs=planned["active_diffs"],
+                            resent=resent,
+                        )
+                        response = bus.recv(timeout=0.05)
+                        if (
+                            response is None
+                            or response.arbitration_id != args.can_id
+                            or not response.is_rx
+                            or response.is_error_frame
+                            or response.is_remote_frame
+                            or response.is_extended_id
+                            or len(response.data) != 7
+                            or response.data[0] != planned["finger_command"]
+                        ):
                             raise RuntimeError("invalid baseline restore response")
-                        record("ack", phase=phase, receive_ns=time.perf_counter_ns(),
-                               data=list(response.data), resent=resent)
+                        record(
+                            "ack",
+                            phase=phase,
+                            receive_ns=time.perf_counter_ns(),
+                            data=list(response.data),
+                            resent=resent,
+                        )
                         return sent
 
                     for planned in planned_frames:
                         finger = planned["finger"]
                         if not planned["needed"]:
-                            record("finger_result", phase=phase, finger=finger,
-                                   skipped=True, reason="already at target baseline")
+                            record(
+                                "finger_result",
+                                phase=phase,
+                                finger=finger,
+                                skipped=True,
+                                reason="already at target baseline",
+                            )
                             finger_results.append(dict(finger=finger, skipped=True))
                             continue
                         phase = f"restore_{finger}"
                         send_frame(planned)
-                        phase_samples = observe(args.observe_seconds, phase,
-                                                planned, args.resend_hz)
+                        phase_samples = observe(args.observe_seconds, phase, planned, args.resend_hz)
                         health(full=False)
                         steady = _settled_codes([(t, c) for t, c in phase_samples])
                         residuals = {
@@ -376,8 +401,7 @@ def main():
                         for axis, spec in AXIS_SPECS.items()
                     }
                     max_residual = max(abs(v["residual"]) for v in residuals.values())
-                    state = ("COMPLETE" if max_residual <= args.residual_tolerance_counts
-                             else "BASELINE_RESIDUAL")
+                    state = "COMPLETE" if max_residual <= args.residual_tolerance_counts else "BASELINE_RESIDUAL"
                     record(
                         "result",
                         state=state,
@@ -393,10 +417,14 @@ def main():
                         resend_frames=resend_count,
                     )
         except Exception as error:
-            record("fault", phase=phase, reason=str(error),
-                   stamp_ns=time.perf_counter_ns(),
-                   motion_frames=target_count,
-                   note="no further position frames are written after a fault latch")
+            record(
+                "fault",
+                phase=phase,
+                reason=str(error),
+                stamp_ns=time.perf_counter_ns(),
+                motion_frames=target_count,
+                note="no further position frames are written after a fault latch",
+            )
             print(f"Baseline restore stopped: {error}")
         summary = dict(
             state=state,
@@ -406,8 +434,7 @@ def main():
             resend_frames=resend_count,
             position_samples=len(samples_all),
             planned_fingers=[p["finger"] for p in planned_frames if p["needed"]],
-            max_planned_delta_counts=max(
-                (p["max_abs_delta_counts"] for p in planned_frames), default=0),
+            max_planned_delta_counts=max((p["max_abs_delta_counts"] for p in planned_frames), default=0),
         )
         record("summary", **summary)
         print(json.dumps(summary, indent=2))

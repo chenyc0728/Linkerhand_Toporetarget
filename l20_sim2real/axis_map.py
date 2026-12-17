@@ -42,8 +42,8 @@ GROUP_NAMES = ("ROLL_POS", "YAW_POS", "ROOT1_POS", "TIP_POS")
 FINGER_NAMES = ("thumb", "index", "middle", "ring", "little")
 FINGER_COMMANDS = (0x41, 0x42, 0x43, 0x44, 0x45)
 
-# Serial frame payload after the command byte:
-#   [yaw, roll, root1, reserve, reserve, tip]
+# Serial frame payload after the command byte contains the yaw, roll, root1,
+# reserve, reserve and tip fields, in that order.
 # Per the V1.0.6 protocol, four-finger roll is a reserved field.
 SERIAL_FIELDS = ("yaw", "roll", "root1", "reserve0", "reserve1", "tip")
 
@@ -179,17 +179,27 @@ def crosscheck_serial(axis: str, serial_payload, feedback_codes, tolerance=1):
     serial_fields.extend([(2, 10 + finger_index, "root1"), (5, 15 + finger_index, "tip")])
     for serial_index, slot, field in serial_fields:
         difference = abs(int(serial_payload[serial_index]) - int(feedback_codes[slot]))
-        checks.append(dict(field=field, serial_index=serial_index, slot=slot,
-                           serial_code=int(serial_payload[serial_index]),
-                           parallel_code=int(feedback_codes[slot]),
-                           difference=difference))
-    return dict(axis=axis, checks=checks,
-                max_difference=max(c["difference"] for c in checks),
-                ok=max(c["difference"] for c in checks) <= tolerance)
+        checks.append(
+            dict(
+                field=field,
+                serial_index=serial_index,
+                slot=slot,
+                serial_code=int(serial_payload[serial_index]),
+                parallel_code=int(feedback_codes[slot]),
+                difference=difference,
+            )
+        )
+    return dict(
+        axis=axis,
+        checks=checks,
+        max_difference=max(c["difference"] for c in checks),
+        ok=max(c["difference"] for c in checks) <= tolerance,
+    )
 
 
 def load_calibration(path):
     import json
+
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 

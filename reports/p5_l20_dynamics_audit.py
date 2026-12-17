@@ -10,25 +10,22 @@ from pathlib import Path
 import mujoco
 import numpy as np
 import torch
-from scipy.spatial.transform import Rotation
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.utils.lab_api.math import combine_frame_transforms
+from scipy.spatial.transform import Rotation
 from wuji_mjlab.tasks.pen_spin.config.linkerhand_l20_left.env_cfgs import (
     PASSIVE_INDICES,
     l20_pen_spin_env_cfg,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-RATIOS = ((4, 3, 1.1619), (8, 7, 0.8917), (12, 11, 0.8917),
-          (16, 15, 0.8917), (20, 19, 0.8917))
+RATIOS = ((4, 3, 1.1619), (8, 7, 0.8917), (12, 11, 0.8917), (16, 15, 0.8917), (20, 19, 0.8917))
 
 
 def pen_target(motion):
     wrist = motion.wrist_pose_w
     local = motion.object_pose
-    pos, quat = combine_frame_transforms(
-        wrist[:, :3], wrist[:, 3:], local[:, :3], local[:, 3:]
-    )
+    pos, quat = combine_frame_transforms(wrist[:, :3], wrist[:, 3:], local[:, :3], local[:, 3:])
     return pos.clone(), quat.clone()
 
 
@@ -53,22 +50,31 @@ def hand_pen_contacts(env):
     ):
         if not (int(kind) & 1):  # ContactType.CONSTRAINT
             continue
-        names = [mujoco.mj_id2name(env.sim.mj_model, mujoco.mjtObj.mjOBJ_GEOM, int(i))
-                 if int(i) >= 0 else None for i in ids]
+        names = [
+            mujoco.mj_id2name(env.sim.mj_model, mujoco.mjtObj.mjOBJ_GEOM, int(i)) if int(i) >= 0 else None for i in ids
+        ]
         if names[0] is None or names[1] is None:
             continue
         if any(n.startswith("robot/") for n in names) and any(n.startswith("object/") for n in names):
             point_local = np.empty(3, np.float64)
-            mujoco.mju_rotVecQuat(point_local, np.asarray(point, np.float64)-pen_pos, pen_quat_inv)
+            mujoco.mju_rotVecQuat(point_local, np.asarray(point, np.float64) - pen_pos, pen_quat_inv)
             normal_force = None
             if int(addr[0]) >= 0:
-                nrows = (2 * (int(dim) - 1) if int(env.sim.mj_model.opt.cone) == int(mujoco.mjtCone.mjCONE_PYRAMIDAL) else 1)
+                nrows = (
+                    2 * (int(dim) - 1) if int(env.sim.mj_model.opt.cone) == int(mujoco.mjtCone.mjCONE_PYRAMIDAL) else 1
+                )
                 row_ids = [int(a) for a in addr[:nrows] if int(a) >= 0]
                 normal_force = float(constraint_forces[int(worldid), row_ids].sum())
-            contacts.append({"geoms": names, "gap_m": float(gap), "normal_force_N": normal_force,
-                             "point_w": np.asarray(point, np.float64).tolist(),
-                             "pen_local_x_m": float(point_local[0]),
-                             "pen_local_radial_m": float(np.linalg.norm(point_local[1:]))})
+            contacts.append(
+                {
+                    "geoms": names,
+                    "gap_m": float(gap),
+                    "normal_force_N": normal_force,
+                    "point_w": np.asarray(point, np.float64).tolist(),
+                    "pen_local_x_m": float(point_local[0]),
+                    "pen_local_radial_m": float(np.linalg.norm(point_local[1:])),
+                }
+            )
     return contacts
 
 
@@ -81,30 +87,55 @@ def main():
     p.add_argument("--clip", default="clip_001")
     p.add_argument("--kp-scale", type=float, default=1.0)
     p.add_argument("--kv-scale", type=float, default=1.0)
-    p.add_argument("--thumb-kp-scale", type=float, default=1.0,
-                   help="Diagnostic thumb-only multiplier applied before MJLab compiles the hand")
+    p.add_argument(
+        "--thumb-kp-scale",
+        type=float,
+        default=1.0,
+        help="Diagnostic thumb-only multiplier applied before MJLab compiles the hand",
+    )
     p.add_argument("--thumb-kv-scale", type=float, default=1.0)
     p.add_argument("--pen-mass-kg", type=float, default=0.0255)
     p.add_argument("--pen-friction-scale", type=float, default=1.0)
-    p.add_argument("--cone", choices=("pyramidal", "elliptic"), default="pyramidal",
-                   help="Diagnostic solver cone override; Task default is untouched")
-    p.add_argument("--pair-friction-scale", action="append", default=[], metavar="SEGMENT=SCALE",
-                   help="Diagnostic per-contact-pair hand-geom friction multiplier, e.g. ring_distal=1.5")
-    p.add_argument("--pen-collision-mesh-segments", type=int, default=0,
-                   help="Replace the pen cylinder collision geom with an N-sided convex mesh to enable multicontact")
+    p.add_argument(
+        "--cone",
+        choices=("pyramidal", "elliptic"),
+        default="pyramidal",
+        help="Diagnostic solver cone override; Task default is untouched",
+    )
+    p.add_argument(
+        "--pair-friction-scale",
+        action="append",
+        default=[],
+        metavar="SEGMENT=SCALE",
+        help="Diagnostic per-contact-pair hand-geom friction multiplier, e.g. ring_distal=1.5",
+    )
+    p.add_argument(
+        "--pen-collision-mesh-segments",
+        type=int,
+        default=0,
+        help="Replace the pen cylinder collision geom with an N-sided convex mesh to enable multicontact",
+    )
     p.add_argument("--lead-frames", type=int, default=0)
-    p.add_argument("--object-feedforward", choices=("none", "linear", "full"), default="none",
-                   help="Diagnostic inertial wrench m*a, optionally I*alpha + omega x I*omega; no gravity cancellation")
+    p.add_argument(
+        "--object-feedforward",
+        choices=("none", "linear", "full"),
+        default="none",
+        help="Diagnostic inertial wrench m*a, optionally I*alpha + omega x I*omega; no gravity cancellation",
+    )
     p.add_argument("--save-trajectory", action="store_true")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
     if not 1 <= args.steps <= 150:
         raise ValueError("steps must be within a short 1..150 control-tick window")
     cfg = l20_pen_spin_env_cfg(
-        group=args.group, clip=args.clip,
-        mimic_solref_s=args.mimic_solref, physics_dt=args.physics_dt,
-        kp_scale=args.kp_scale, kv_scale=args.kv_scale,
-        pen_mass_kg=args.pen_mass_kg, pen_friction_scale=args.pen_friction_scale,
+        group=args.group,
+        clip=args.clip,
+        mimic_solref_s=args.mimic_solref,
+        physics_dt=args.physics_dt,
+        kp_scale=args.kp_scale,
+        kv_scale=args.kv_scale,
+        pen_mass_kg=args.pen_mass_kg,
+        pen_friction_scale=args.pen_friction_scale,
         lead_frames=args.lead_frames,
     )
     cfg.sim.mujoco.cone = args.cone
@@ -173,30 +204,41 @@ def main():
             v = np.cross(axis, u)
             angles = np.linspace(0.0, 2.0 * np.pi, args.pen_collision_mesh_segments, endpoint=False)
             ring = radius * (np.cos(angles)[:, None] * u + np.sin(angles)[:, None] * v)
-            verts = [center + sign * half_length * axis
-                     for sign in (-1.0, 1.0) for center in ring]
+            verts = [center + sign * half_length * axis for sign in (-1.0, 1.0) for center in ring]
             verts.extend((-half_length * axis, half_length * axis))
             n = args.pen_collision_mesh_segments
             c0, c1 = 2 * n, 2 * n + 1
             faces = []
             for i in range(n):
                 j = (i + 1) % n
-                faces.extend(((i, j, n + j), (i, n + j, n + i),
-                              (c0, j, i), (c1, n + i, n + j)))
+                faces.extend(((i, j, n + j), (i, n + j, n + i), (c0, j, i), (c1, n + i, n + j)))
             props = dict(
-                contype=old.contype, conaffinity=old.conaffinity, group=old.group,
-                condim=old.condim, friction=np.asarray(old.friction, dtype=float).copy(),
-                priority=old.priority, solref=np.asarray(old.solref, dtype=float).copy(),
-                solimp=np.asarray(old.solimp, dtype=float).copy(), material=old.material,
+                contype=old.contype,
+                conaffinity=old.conaffinity,
+                group=old.group,
+                condim=old.condim,
+                friction=np.asarray(old.friction, dtype=float).copy(),
+                priority=old.priority,
+                solref=np.asarray(old.solref, dtype=float).copy(),
+                solimp=np.asarray(old.solimp, dtype=float).copy(),
+                material=old.material,
             )
             body = old.parent
             spec.delete(old)
-            spec.add_mesh(name="pen_cylinder_mesh",
-                          uservert=np.asarray(verts, dtype=float).ravel(),
-                          userface=np.asarray(faces, dtype=np.int32).ravel())
-            body.add_geom(name="cube", type=mujoco.mjtGeom.mjGEOM_MESH,
-                          meshname="pen_cylinder_mesh", size=[0.0, 0.0, 0.0],
-                          pos=[0.0, 0.0, 0.0], quat=[1.0, 0.0, 0.0, 0.0], **props)
+            spec.add_mesh(
+                name="pen_cylinder_mesh",
+                uservert=np.asarray(verts, dtype=float).ravel(),
+                userface=np.asarray(faces, dtype=np.int32).ravel(),
+            )
+            body.add_geom(
+                name="cube",
+                type=mujoco.mjtGeom.mjGEOM_MESH,
+                meshname="pen_cylinder_mesh",
+                size=[0.0, 0.0, 0.0],
+                pos=[0.0, 0.0, 0.0],
+                quat=[1.0, 0.0, 0.0, 0.0],
+                **props,
+            )
             return spec
 
         cfg.scene.entities["object"].spec_fn = pen_collision_mesh_spec
@@ -217,9 +259,11 @@ def main():
         assert env.action_manager.total_action_dim == 16
         q0 = robot.data.joint_pos[:, ids]
         root0, _ = pen_target(motion)
-        reset = {"joint_max_error_rad": float((q0-motion.joint_pos).abs().max()),
-                 "pen_pos_error_m": float((pen.data.root_link_pos_w-root0).norm(dim=-1).max()),
-                 "frame": int(motion.frame_ids.item())}
+        reset = {
+            "joint_max_error_rad": float((q0 - motion.joint_pos).abs().max()),
+            "pen_pos_error_m": float((pen.data.root_link_pos_w - root0).norm(dim=-1).max()),
+            "frame": int(motion.frame_ids.item()),
+        }
         assert reset["frame"] == 0 and reset["joint_max_error_rad"] < 1e-5
         assert reset["pen_pos_error_m"] < 1e-5
         dt = float(env.step_dt)
@@ -232,10 +276,18 @@ def main():
         inertial_orientation = Rotation.from_quat(np.asarray(pen_model.iquat)[[1, 2, 3, 0]]).as_matrix()
         inertia_body = inertial_orientation @ np.diag(pen_model.inertia) @ inertial_orientation.T
         frames = []
-        trajectory = {key: [] for key in (
-            "joint_pos", "hand_pose_w", "pen_actual_pose_w", "pen_reference_pose_w",
-            "reference_link_pos_palm", "frame_ids",
-        )}
+        trajectory = {
+            key: []
+            for key in (
+                "joint_pos",
+                "hand_pose_w",
+                "pen_actual_pose_w",
+                "pen_reference_pose_w",
+                "reference_link_pos_palm",
+                "frame_ids",
+            )
+        }
+
         def capture_frame():
             root = robot.data.body_link_pos_w[:, robot.find_bodies(("hand_base_link",))[0][0]][0]
             root_q = robot.data.body_link_quat_w[:, robot.find_bodies(("hand_base_link",))[0][0]][0]
@@ -250,6 +302,7 @@ def main():
             }
             for key, value in values.items():
                 trajectory[key].append(value.detach().cpu().numpy().copy())
+
         if args.save_trajectory:
             capture_frame()
         for step in range(args.steps):
@@ -280,16 +333,17 @@ def main():
                 np.divide(forces, limits[:, 0], out=np.zeros_like(forces), where=forces < 0),
             )
             contacts = hand_pen_contacts(env)
-            residuals = [float((q[:, d]-ratio*q[:, a]).abs().max()) for d,a,ratio in RATIOS]
+            residuals = [float((q[:, d] - ratio * q[:, a]).abs().max()) for d, a, ratio in RATIOS]
             actual_pen = pen.data.root_link_pos_w
             record = {
-                "step": step+1, "applied_frame": applied_frame,
+                "step": step + 1,
+                "applied_frame": applied_frame,
                 "post_step_command_frame": int(motion.frame_ids.item()),
-                "active_error_to_applied_ref_rad": float((q[:, active]-q_applied_ref[:, active]).abs().max()),
-                "active_error_to_issued_target_rad": float((q[:, active]-action._targets).abs().max()),
-                "all_joint_error_to_current_ref_rad": float((q-motion.joint_pos).abs().max()),
-                "pen_error_to_applied_ref_m": float((actual_pen-pen_applied_ref).norm(dim=-1).max()),
-                "pen_error_to_current_ref_m": float((actual_pen-pen_current_ref).norm(dim=-1).max()),
+                "active_error_to_applied_ref_rad": float((q[:, active] - q_applied_ref[:, active]).abs().max()),
+                "active_error_to_issued_target_rad": float((q[:, active] - action._targets).abs().max()),
+                "all_joint_error_to_current_ref_rad": float((q - motion.joint_pos).abs().max()),
+                "pen_error_to_applied_ref_m": float((actual_pen - pen_applied_ref).norm(dim=-1).max()),
+                "pen_error_to_current_ref_m": float((actual_pen - pen_current_ref).norm(dim=-1).max()),
                 "mimic_residual_rad": residuals,
                 "max_actuator_force_ratio": float(force_ratio.max()),
                 "saturated_actuators": int(np.count_nonzero(force_ratio >= 0.99)),
@@ -303,11 +357,16 @@ def main():
                 capture_frame()
         summary = {
             "clip_id": f"{args.group}/{args.clip}",
-            "steps": args.steps, "physics_dt_s": args.physics_dt,
-            "control_dt_s": env.step_dt, "mimic_solref_s": args.mimic_solref,
-            "reset": reset, "elapsed_s": time.monotonic()-started,
-            "kp_scale": args.kp_scale, "kv_scale": args.kv_scale,
-            "thumb_kp_scale": args.thumb_kp_scale, "thumb_kv_scale": args.thumb_kv_scale,
+            "steps": args.steps,
+            "physics_dt_s": args.physics_dt,
+            "control_dt_s": env.step_dt,
+            "mimic_solref_s": args.mimic_solref,
+            "reset": reset,
+            "elapsed_s": time.monotonic() - started,
+            "kp_scale": args.kp_scale,
+            "kv_scale": args.kv_scale,
+            "thumb_kp_scale": args.thumb_kp_scale,
+            "thumb_kv_scale": args.thumb_kv_scale,
             "pen_mass_kg": args.pen_mass_kg,
             "pen_friction_scale": args.pen_friction_scale,
             "cone": args.cone,
@@ -324,8 +383,15 @@ def main():
             "frames_with_saturation": sum(f["saturated_actuators"] > 0 for f in frames),
             "frames_with_hand_pen_contact": sum(bool(f["hand_pen_contacts"]) for f in frames),
             "min_hand_pen_gap_m": min((c["gap_m"] for f in frames for c in f["hand_pen_contacts"]), default=None),
-            "max_hand_pen_normal_force_N": max((c["normal_force_N"] for f in frames for c in f["hand_pen_contacts"]
-                if c["normal_force_N"] is not None), default=None),
+            "max_hand_pen_normal_force_N": max(
+                (
+                    c["normal_force_N"]
+                    for f in frames
+                    for c in f["hand_pen_contacts"]
+                    if c["normal_force_N"] is not None
+                ),
+                default=None,
+            ),
         }
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps({"summary": summary, "frames": frames}, indent=2) + "\n")

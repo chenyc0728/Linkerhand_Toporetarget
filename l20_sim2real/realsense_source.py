@@ -7,6 +7,7 @@ frameset returns from the RealSense SDK.  Device/hardware timestamps, frame
 numbers, frame metadata and their timestamp domains are recorded separately;
 they are not silently treated as host monotonic time.
 """
+
 from __future__ import annotations
 
 import importlib.metadata
@@ -272,9 +273,13 @@ def opencv_distortion(model, coeffs):
     if model in ("modified_brown_conrady", "brown_conrady") and len(coeffs) >= 5:
         return coeffs[:5], True, None
     if model == "inverse_brown_conrady":
-        return None, False, (
-            "non-zero inverse_brown_conrady coefficients require image "
-            "rectification before OpenCV PnP; raw coefficients are retained"
+        return (
+            None,
+            False,
+            (
+                "non-zero inverse_brown_conrady coefficients require image "
+                "rectification before OpenCV PnP; raw coefficients are retained"
+            ),
         )
     return None, False, f"unsupported distortion model for OpenCV: {model}"
 
@@ -319,41 +324,39 @@ def choose_profile(records, stream, spec=None):
     """
     allowed = SUPPORTED_COLOR_FORMATS if stream == "color" else SUPPORTED_DEPTH_FORMATS
     candidates = [
-        (record, profile) for record, profile in records
-        if record["stream"] == stream and record["format"] in allowed
+        (record, profile) for record, profile in records if record["stream"] == stream and record["format"] in allowed
     ]
     if not candidates:
-        available = sorted({(r["width"], r["height"], r["fps"], r["format"])
-                            for r, _ in records if r["stream"] == stream})
-        raise RealSenseError(
-            f"no supported {stream} profiles (allowed formats {allowed}); available={available}"
+        available = sorted(
+            {(r["width"], r["height"], r["fps"], r["format"]) for r, _ in records if r["stream"] == stream}
         )
+        raise RealSenseError(f"no supported {stream} profiles (allowed formats {allowed}); available={available}")
     if spec is not None:
-        matching = [item for item in candidates
-                    if item[0]["width"] == spec["width"]
-                    and item[0]["height"] == spec["height"]
-                    and (spec["fps"] is None or item[0]["fps"] == spec["fps"])]
+        matching = [
+            item
+            for item in candidates
+            if item[0]["width"] == spec["width"]
+            and item[0]["height"] == spec["height"]
+            and (spec["fps"] is None or item[0]["fps"] == spec["fps"])
+        ]
         if not matching:
-            available = sorted({(r["width"], r["height"], r["fps"], r["format"])
-                                for r, _ in candidates})
-            raise RealSenseError(
-                f"requested {stream} profile {spec} is not supported; available={available}"
-            )
+            available = sorted({(r["width"], r["height"], r["fps"], r["format"]) for r, _ in candidates})
+            raise RealSenseError(f"requested {stream} profile {spec} is not supported; available={available}")
     else:
         preference = DEFAULT_COLOR_PREFERENCE if stream == "color" else DEFAULT_DEPTH_PREFERENCE
         matching = []
         for width, height, fps in preference:
-            matching = [item for item in candidates
-                        if item[0]["width"] == width
-                        and item[0]["height"] == height
-                        and item[0]["fps"] == fps]
+            matching = [
+                item
+                for item in candidates
+                if item[0]["width"] == width and item[0]["height"] == height and item[0]["fps"] == fps
+            ]
             if matching:
                 break
         if not matching:
             matching = sorted(
                 candidates,
-                key=lambda item: (item[0]["width"] * item[0]["height"],
-                                  item[0]["fps"]),
+                key=lambda item: (item[0]["width"] * item[0]["height"], item[0]["fps"]),
                 reverse=True,
             )
     # Prefer an explicit format order if the same profile appears with several
@@ -434,9 +437,7 @@ def depth_stats(depth_frame, *, detailed=False):
         "raw_max": int(arr.max()) if arr.size else None,
     }
     if detailed and nonzero.size:
-        out["nonzero_raw_p1_p50_p99"] = [
-            float(v) for v in np.percentile(nonzero, [1, 50, 99])
-        ]
+        out["nonzero_raw_p1_p50_p99"] = [float(v) for v in np.percentile(nonzero, [1, 50, 99])]
     if detailed:
         out["raw_array"] = arr.copy()
     return out
@@ -463,9 +464,14 @@ def ms_stats(values):
 def frame_number_gaps(numbers):
     values = [int(v) for v in numbers if v is not None]
     if len(values) < 2:
-        return {"count": len(values), "gaps": 0, "missing_frames": 0,
-                "non_monotonic": 0, "first": values[0] if values else None,
-                "last": values[-1] if values else None}
+        return {
+            "count": len(values),
+            "gaps": 0,
+            "missing_frames": 0,
+            "non_monotonic": 0,
+            "first": values[0] if values else None,
+            "last": values[-1] if values else None,
+        }
     diff = np.diff(np.asarray(values, dtype=np.int64))
     gaps = int(np.sum(diff > 1))
     return {
@@ -514,8 +520,7 @@ def fit_device_clock(rows, stream):
         "offset_at_device_zero_s": float(absolute_intercept_ns / 1e9),
         "median_host_minus_device_ms": median_offset_ms,
         "residual_ms": ms_stats(residual_ms),
-        "note": "fit offset includes device clock origin and delivery pipeline; "
-                "not absolute exposure-to-host latency",
+        "note": "fit offset includes device clock origin and delivery pipeline; not absolute exposure-to-host latency",
     }
 
 
@@ -573,17 +578,12 @@ class RealSenseCapture:
         self.metadata_keys = tuple(metadata_keys)
         devices = list(rs.context().query_devices())
         if not devices:
-            raise RealSenseUnavailable(
-                "no RealSense device enumerated; check USB cable/port and driver"
-            )
+            raise RealSenseUnavailable("no RealSense device enumerated; check USB cable/port and driver")
         if serial is not None:
-            matches = [d for d in devices
-                       if _safe_info(d, "serial_number") == str(serial)]
+            matches = [d for d in devices if _safe_info(d, "serial_number") == str(serial)]
             if not matches:
                 available = [_safe_info(d, "serial_number") for d in devices]
-                raise RealSenseUnavailable(
-                    f"RealSense serial {serial!r} not found; available={available}"
-                )
+                raise RealSenseUnavailable(f"RealSense serial {serial!r} not found; available={available}")
             device = matches[0]
         else:
             device = devices[0]
@@ -612,10 +612,9 @@ class RealSenseCapture:
         self.depth_profile = None
         self.depth_intrinsics = None
         pair_selected = False
-        if (self.enable_depth and color_spec is None and depth_spec is None):
+        if self.enable_depth and color_spec is None and depth_spec is None:
             usb = str(self.device_info.get("usb_type_descriptor") or "")
-            prefs = (DEFAULT_PAIR_PREFERENCE_USB2 if usb.startswith("2")
-                     else DEFAULT_PAIR_PREFERENCE_USB3)
+            prefs = DEFAULT_PAIR_PREFERENCE_USB2 if usb.startswith("2") else DEFAULT_PAIR_PREFERENCE_USB3
             for width, height, fps in prefs:
                 pair_spec = {"width": width, "height": height, "fps": fps}
                 try:
@@ -628,9 +627,7 @@ class RealSenseCapture:
                 pair_selected = True
                 break
         if not pair_selected:
-            self.selected_color, self.color_profile = choose_profile(
-                color_records, "color", color_spec
-            )
+            self.selected_color, self.color_profile = choose_profile(color_records, "color", color_spec)
         self.color_intrinsics = intrinsics_report(self.color_profile)
 
         if self.enable_depth and not pair_selected:
@@ -643,9 +640,7 @@ class RealSenseCapture:
                     "fps": self.selected_color["fps"],
                 }
                 try:
-                    self.selected_depth, self.depth_profile = choose_profile(
-                        depth_records, "depth", pair_spec
-                    )
+                    self.selected_depth, self.depth_profile = choose_profile(depth_records, "depth", pair_spec)
                 except RealSenseError:
                     same_resolution = {
                         "width": self.selected_color["width"],
@@ -657,13 +652,9 @@ class RealSenseCapture:
                             depth_records, "depth", same_resolution
                         )
                     except RealSenseError:
-                        self.selected_depth, self.depth_profile = choose_profile(
-                            depth_records, "depth", None
-                        )
+                        self.selected_depth, self.depth_profile = choose_profile(depth_records, "depth", None)
             else:
-                self.selected_depth, self.depth_profile = choose_profile(
-                    depth_records, "depth", depth_spec
-                )
+                self.selected_depth, self.depth_profile = choose_profile(depth_records, "depth", depth_spec)
         if self.enable_depth:
             self.depth_intrinsics = intrinsics_report(self.depth_profile)
 
@@ -672,14 +663,10 @@ class RealSenseCapture:
             "depth_to_color": None,
         }
         if self.depth_profile is not None:
-            self.extrinsics["color_to_depth"] = extrinsics_report(
-                self.color_profile, self.depth_profile
-            )
+            self.extrinsics["color_to_depth"] = extrinsics_report(self.color_profile, self.depth_profile)
             self.extrinsics["color_to_depth"]["from_stream"] = "color"
             self.extrinsics["color_to_depth"]["to_stream"] = "depth"
-            self.extrinsics["depth_to_color"] = extrinsics_report(
-                self.depth_profile, self.color_profile
-            )
+            self.extrinsics["depth_to_color"] = extrinsics_report(self.depth_profile, self.color_profile)
             self.extrinsics["depth_to_color"]["from_stream"] = "depth"
             self.extrinsics["depth_to_color"]["to_stream"] = "color"
 
@@ -727,9 +714,7 @@ class RealSenseCapture:
                 self.depth_scale = float(self.depth_sensor.get_depth_scale())
             except Exception:
                 try:
-                    self.depth_scale = float(
-                        self.depth_sensor.get_option(rs.option.depth_units)
-                    )
+                    self.depth_scale = float(self.depth_sensor.get_option(rs.option.depth_units))
                 except Exception:
                     self.depth_scale = None
 
@@ -737,24 +722,18 @@ class RealSenseCapture:
         self.active_depth_intrinsics = self.depth_intrinsics
         try:
             active_color = self.active_profile.get_stream(rs.stream.color)
-            self.active_color_intrinsics = intrinsics_report(
-                active_color.as_video_stream_profile()
-            )
+            self.active_color_intrinsics = intrinsics_report(active_color.as_video_stream_profile())
         except Exception:
             pass
         if self.enable_depth:
             try:
                 active_depth = self.active_profile.get_stream(rs.stream.depth)
-                self.active_depth_intrinsics = intrinsics_report(
-                    active_depth.as_video_stream_profile()
-                )
+                self.active_depth_intrinsics = intrinsics_report(active_depth.as_video_stream_profile())
             except Exception:
                 pass
 
         self.color_poststart_options = read_sensor_options(self.color_sensor)
-        self.depth_poststart_options = (
-            read_sensor_options(self.depth_sensor) if self.enable_depth else {}
-        )
+        self.depth_poststart_options = read_sensor_options(self.depth_sensor) if self.enable_depth else {}
         self.timeouts = 0
         self.bad_framesets = 0
         self.read_count = 0
@@ -875,14 +854,11 @@ class RealSenseCapture:
         n = len(rows)
         arrivals = [r["arrival_ns"] for r in rows]
         waits = [r["wait_ms"] for r in rows]
-        arrival_intervals = [
-            (arrivals[i] - arrivals[i - 1]) / 1e6 for i in range(1, n)
+        arrival_intervals = [(arrivals[i] - arrivals[i - 1]) / 1e6 for i in range(1, n)]
+        color_ts = [
+            r["color"]["timestamp_ms"] for r in rows if r.get("color") and r["color"].get("timestamp_ms") is not None
         ]
-        color_ts = [r["color"]["timestamp_ms"] for r in rows
-                    if r.get("color") and r["color"].get("timestamp_ms") is not None]
-        color_intervals = [
-            color_ts[i] - color_ts[i - 1] for i in range(1, len(color_ts))
-        ]
+        color_intervals = [color_ts[i] - color_ts[i - 1] for i in range(1, len(color_ts))]
         color_domains = {}
         for r in rows:
             domain = r.get("color", {}).get("timestamp_domain", "unknown")
@@ -902,9 +878,7 @@ class RealSenseCapture:
                 c = r.get("color", {}).get("timestamp_ms")
                 if c is not None:
                     skew.append(d["timestamp_ms"] - c)
-        depth_intervals = [
-            depth_ts[i] - depth_ts[i - 1] for i in range(1, len(depth_ts))
-        ]
+        depth_intervals = [depth_ts[i] - depth_ts[i - 1] for i in range(1, len(depth_ts))]
         duration_s = (arrivals[-1] - arrivals[0]) / 1e9 if n > 1 else 0.0
         actual_fps = (n - 1) / duration_s if duration_s > 0 else None
         depth_stats_rows = [r["depth_stats"] for r in rows if r.get("depth_stats")]
@@ -921,17 +895,14 @@ class RealSenseCapture:
             if "actual_exposure" in meta:
                 exposure.append(float(meta["actual_exposure"]))
             arrival_wall = r.get("arrival_wall_ns")
-            if (arrival_wall is not None
-                    and c.get("timestamp_domain") == "system_time"
-                    and c.get("timestamp_ms") is not None):
-                wall_minus_system.append(
-                    (arrival_wall - float(c["timestamp_ms"]) * 1e6) / 1e6
-                )
-            if (arrival_wall is not None
-                    and meta.get("backend_timestamp") is not None):
-                wall_minus_backend.append(
-                    (arrival_wall - float(meta["backend_timestamp"]) * 1e6) / 1e6
-                )
+            if (
+                arrival_wall is not None
+                and c.get("timestamp_domain") == "system_time"
+                and c.get("timestamp_ms") is not None
+            ):
+                wall_minus_system.append((arrival_wall - float(c["timestamp_ms"]) * 1e6) / 1e6)
+            if arrival_wall is not None and meta.get("backend_timestamp") is not None:
+                wall_minus_backend.append((arrival_wall - float(meta["backend_timestamp"]) * 1e6) / 1e6)
         return {
             "device_info": self.device_info,
             "selected_color": self.selected_color,
@@ -947,7 +918,8 @@ class RealSenseCapture:
             "actual_fps": actual_fps,
             "requested_color_fps": self.selected_color["fps"],
             "fps_ratio": (actual_fps / self.selected_color["fps"])
-            if actual_fps is not None and self.selected_color["fps"] else None,
+            if actual_fps is not None and self.selected_color["fps"]
+            else None,
             "arrival_intervals_ms": ms_stats(arrival_intervals),
             "wait_for_frames_ms": ms_stats(waits),
             "color_device_intervals_ms": ms_stats(color_intervals),
@@ -955,12 +927,9 @@ class RealSenseCapture:
             "color_timestamp_domains": color_domains,
             "depth_timestamp_domains": depth_domains,
             "depth_minus_color_timestamp_ms": ms_stats(skew),
-            "color_frame_numbers": frame_number_gaps(
-                [r.get("color", {}).get("frame_number") for r in rows]
-            ),
+            "color_frame_numbers": frame_number_gaps([r.get("color", {}).get("frame_number") for r in rows]),
             "depth_frame_numbers": frame_number_gaps(
-                [r.get("depth", {}).get("frame_number") if r.get("depth") else None
-                 for r in rows]
+                [r.get("depth", {}).get("frame_number") if r.get("depth") else None for r in rows]
             ),
             "clock_fit_color": fit_device_clock(rows, "color"),
             "clock_fit_depth": fit_device_clock(rows, "depth"),
@@ -969,20 +938,16 @@ class RealSenseCapture:
             "color_metadata_present_in_frames": metadata_keys_seen,
             "actual_exposure_metadata_stats": ms_stats(exposure),
             "color_stats": {
-                "mean": [float(np.mean([s["mean"][i] for s in color_stats_rows]))
-                         for i in range(3)]
-                if color_stats_rows and color_stats_rows[0].get("mean") else None,
-                "mean_std_over_time": [float(np.mean([s["std"][i] for s in color_stats_rows]))
-                                       for i in range(3)]
-                if color_stats_rows and color_stats_rows[0].get("std") else None,
+                "mean": [float(np.mean([s["mean"][i] for s in color_stats_rows])) for i in range(3)]
+                if color_stats_rows and color_stats_rows[0].get("mean")
+                else None,
+                "mean_std_over_time": [float(np.mean([s["std"][i] for s in color_stats_rows])) for i in range(3)]
+                if color_stats_rows and color_stats_rows[0].get("std")
+                else None,
                 "flat_frames": int(sum(1 for s in color_stats_rows if s.get("flat_frame"))),
             },
-            "depth_valid_fraction": ms_stats(
-                [s["valid_fraction"] for s in depth_stats_rows]
-            ),
-            "depth_nonzero_pixels": ms_stats(
-                [s["nonzero_pixels"] for s in depth_stats_rows]
-            ),
+            "depth_valid_fraction": ms_stats([s["valid_fraction"] for s in depth_stats_rows]),
+            "depth_nonzero_pixels": ms_stats([s["nonzero_pixels"] for s in depth_stats_rows]),
         }
 
     def close(self):

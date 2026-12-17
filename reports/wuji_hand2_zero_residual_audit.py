@@ -17,23 +17,17 @@ import numpy as np
 import torch
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.utils.lab_api.math import combine_frame_transforms
-
 from wuji_mjlab.tasks.pen_spin.config.wuji_hand2.env_cfgs import (
     wuji_hand2_pen_spin_env_cfg,
 )
 
-DEFAULT_CLIPS_ROOT = (
-    "/home/chenyc/codes/wuji-mjlab/wuji-mjlab-v2026.10.22-assets/"
-    "pen_spin/data/rawdata/clips"
-)
+DEFAULT_CLIPS_ROOT = "/home/chenyc/codes/wuji-mjlab/wuji-mjlab-v2026.10.22-assets/pen_spin/data/rawdata/clips"
 
 
 def pen_target(motion):
     wrist = motion.wrist_pose_w
     local = motion.object_pose
-    pos, quat = combine_frame_transforms(
-        wrist[:, :3], wrist[:, 3:], local[:, :3], local[:, 3:]
-    )
+    pos, quat = combine_frame_transforms(wrist[:, :3], wrist[:, 3:], local[:, :3], local[:, 3:])
     return pos, quat
 
 
@@ -55,19 +49,13 @@ def hand_pen_contacts(env):
         if not (int(kind) & 1):
             continue
         names = [
-            mujoco.mj_id2name(env.sim.mj_model, mujoco.mjtObj.mjOBJ_GEOM, int(i))
-            if int(i) >= 0 else None
-            for i in ids
+            mujoco.mj_id2name(env.sim.mj_model, mujoco.mjtObj.mjOBJ_GEOM, int(i)) if int(i) >= 0 else None for i in ids
         ]
         if names[0] is None or names[1] is None:
             continue
-        if any(n.startswith("robot/") for n in names) and any(
-            n.startswith("object/") for n in names
-        ):
+        if any(n.startswith("robot/") for n in names) and any(n.startswith("object/") for n in names):
             local = np.empty(3, np.float64)
-            mujoco.mju_rotVecQuat(
-                local, np.asarray(point, np.float64) - pen_pos, pen_quat_inv
-            )
+            mujoco.mju_rotVecQuat(local, np.asarray(point, np.float64) - pen_pos, pen_quat_inv)
             contacts.append(
                 {
                     "geoms": names,
@@ -85,21 +73,26 @@ def main():
     parser.add_argument("--steps", type=int, default=150)
     parser.add_argument("--clip-id", default="05_multi_axis_two_rotations/clip_001")
     parser.add_argument("--clips-root", default=DEFAULT_CLIPS_ROOT)
-    parser.add_argument("--hold-s", type=float, default=None,
-                        help="Override play first_frame_hold_s to this value (still probability 1)")
-    parser.add_argument("--cone", choices=("pyramidal", "elliptic"), default=None,
-                        help="Optional diagnostic solver cone override")
-    parser.add_argument("--policy-onnx", type=Path, default=None,
-                        help="Optional released policy ONNX; omit for zero raw actions")
-    parser.add_argument("--full-clip", action="store_true",
-                        help="Run to the final reference frame with auto_reset disabled")
+    parser.add_argument(
+        "--hold-s",
+        type=float,
+        default=None,
+        help="Override play first_frame_hold_s to this value (still probability 1)",
+    )
+    parser.add_argument(
+        "--cone", choices=("pyramidal", "elliptic"), default=None, help="Optional diagnostic solver cone override"
+    )
+    parser.add_argument(
+        "--policy-onnx", type=Path, default=None, help="Optional released policy ONNX; omit for zero raw actions"
+    )
+    parser.add_argument(
+        "--full-clip", action="store_true", help="Run to the final reference frame with auto_reset disabled"
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     recipe_path = args.output.with_suffix(".recipe.json")
-    recipe_path.write_text(json.dumps(
-        {"schema": "wuji_pen_spin_recipe:1", "clips": [args.clip_id]}, indent=2
-    ) + "\n")
+    recipe_path.write_text(json.dumps({"schema": "wuji_pen_spin_recipe:1", "clips": [args.clip_id]}, indent=2) + "\n")
 
     cfg = wuji_hand2_pen_spin_env_cfg(play=True)
     cfg.seed = 7
@@ -112,6 +105,7 @@ def main():
     trajectory_length = None
     if args.full_clip:
         import numpy as _np
+
         clip_path = Path(args.clips_root) / f"{args.clip_id}.npz"
         with _np.load(clip_path, allow_pickle=False) as _d:
             trajectory_length = int(_d["reference_qpos"].shape[0])
@@ -157,21 +151,25 @@ def main():
             "source_object_linvel_w": motion.object_linvel_w[0].detach().cpu().numpy().tolist(),
             "source_object_angvel_w": motion.object_angvel_w[0].detach().cpu().numpy().tolist(),
             "joint_pos_error_max": float(
-                (env.scene["robot"].data.joint_pos[0]
-                 - motion.joint_pos[0]).abs().max().item()
+                (env.scene["robot"].data.joint_pos[0] - motion.joint_pos[0]).abs().max().item()
             ),
         }
         config = dict(started_config)
-        config.update({
-            "total_action_dim": action_dim,
-            "action_class": type(action_term).__name__,
-            "pen_mass_kg": float(model.body("object/cube").mass[0]),
-            "pen_geom_friction": model.geom_friction[model.geom("object/cube").id].tolist(),
-            "pen_geom_condim": int(model.geom_condim[model.geom("object/cube").id]),
-            "hand_geom_examples": {},
-        })
-        for name in ("robot/right_finger1_link4_col", "robot/right_finger1_tip_sensor_col",
-                     "robot/right_palm_collision"):
+        config.update(
+            {
+                "total_action_dim": action_dim,
+                "action_class": type(action_term).__name__,
+                "pen_mass_kg": float(model.body("object/cube").mass[0]),
+                "pen_geom_friction": model.geom_friction[model.geom("object/cube").id].tolist(),
+                "pen_geom_condim": int(model.geom_condim[model.geom("object/cube").id]),
+                "hand_geom_examples": {},
+            }
+        )
+        for name in (
+            "robot/right_finger1_link4_col",
+            "robot/right_finger1_tip_sensor_col",
+            "robot/right_palm_collision",
+        ):
             try:
                 gid = model.geom(name).id
                 config["hand_geom_examples"][name] = {
@@ -182,6 +180,7 @@ def main():
                 }
             except Exception:
                 pass
+
         def current_obs():
             return obs_buf["policy"] if isinstance(obs_buf, dict) else obs_buf
 
@@ -195,12 +194,11 @@ def main():
             else:
                 observation = current_obs()
                 observation = (
-                    observation.detach().cpu().numpy()
-                    if hasattr(observation, "detach") else np.asarray(observation)
+                    observation.detach().cpu().numpy() if hasattr(observation, "detach") else np.asarray(observation)
                 )
-                raw_action = session.run(
-                    None, {"obs": np.asarray(observation, dtype=np.float32).reshape(1, -1)}
-                )[0].reshape(-1)
+                raw_action = session.run(None, {"obs": np.asarray(observation, dtype=np.float32).reshape(1, -1)})[
+                    0
+                ].reshape(-1)
             obs_buf, _, _terminated, _truncated, _ = env.step(
                 torch.as_tensor(raw_action, device=env.device).reshape(1, -1)
             )
@@ -208,11 +206,14 @@ def main():
             actual = pen.data.root_link_pos_w[0].detach().cpu().numpy()
             current_ref = current_ref_pos[0].detach().cpu().numpy()
             contacts = hand_pen_contacts(env)
-            segments = sorted({
-                (c["geoms"][0] if c["geoms"][0].startswith("robot/") else c["geoms"][1])
-                .removeprefix("robot/").removeprefix("col_")
-                for c in contacts
-            })
+            segments = sorted(
+                {
+                    (c["geoms"][0] if c["geoms"][0].startswith("robot/") else c["geoms"][1])
+                    .removeprefix("robot/")
+                    .removeprefix("col_")
+                    for c in contacts
+                }
+            )
             frames.append(
                 {
                     "step": step,
@@ -222,18 +223,11 @@ def main():
                     "holding_first_frame": bool(motion.holding_first_frame.item()),
                     "raw_action_max_abs": float(action_term._raw_actions.abs().max().item()),
                     "processed_action_max_abs": float(action_term._processed_actions.abs().max().item()),
-                    "target_minus_reference_max": float(
-                        (action_term._targets - motion.joint_pos).abs().max().item()
-                    ),
-                    "pen_error_to_applied_ref_m": float(
-                        np.linalg.norm(actual - applied_ref_pos)
-                    ),
-                    "pen_error_to_current_ref_m": float(
-                        np.linalg.norm(actual - current_ref)
-                    ),
+                    "target_minus_reference_max": float((action_term._targets - motion.joint_pos).abs().max().item()),
+                    "pen_error_to_applied_ref_m": float(np.linalg.norm(actual - applied_ref_pos)),
+                    "pen_error_to_current_ref_m": float(np.linalg.norm(actual - current_ref)),
                     "joint_error_to_current_ref_max_rad": float(
-                        (env.scene["robot"].data.joint_pos[0] - motion.joint_pos[0])
-                        .abs().max().item()
+                        (env.scene["robot"].data.joint_pos[0] - motion.joint_pos[0]).abs().max().item()
                     ),
                     "hand_pen_contacts": contacts,
                     "contact_segments": segments,
@@ -280,11 +274,11 @@ def main():
             "processed_near_clip_share": float(np.mean(processed >= 0.552)),
             "max_target_minus_reference": max(f["target_minus_reference_max"] for f in frames),
             "first_frame_contact_segments": frames[0]["contact_segments"],
-            "stop_reason": "terminated" if frames[-1].get("terminated") else ("time_out" if frames[-1].get("time_out") else None),
+            "stop_reason": "terminated"
+            if frames[-1].get("terminated")
+            else ("time_out" if frames[-1].get("time_out") else None),
         }
-        args.output.write_text(
-            json.dumps({"summary": summary, "frames": frames}, indent=2) + "\n"
-        )
+        args.output.write_text(json.dumps({"summary": summary, "frames": frames}, indent=2) + "\n")
         print(json.dumps(summary, indent=2))
     finally:
         env.close()

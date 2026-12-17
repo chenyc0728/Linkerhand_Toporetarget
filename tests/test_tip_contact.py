@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import trimesh
 
-from toporetarget.solver.model import MuJoCoFloatingHandModel
 from toporetarget.solver.materialize import FloatingSceneFK
+from toporetarget.solver.model import MuJoCoFloatingHandModel
 from toporetarget.solver.qp import build_contact_patch_cost, build_tip_contact_cost
 
 
@@ -47,8 +47,13 @@ def test_tip_contact_cost_preserves_nonzero_source_gap():
             return [(2, 0.015, np.array([1.0, 0.0]))]
 
     cost = build_tip_contact_cost(
-        DistanceHand(), {12: 0.008}, weight=10.0, target_distance_m=0.001,
-        max_visual_gap_m=0.003, max_visual_p95_m=0.006, nq=2,
+        DistanceHand(),
+        {12: 0.008},
+        weight=10.0,
+        target_distance_m=0.001,
+        max_visual_gap_m=0.003,
+        max_visual_p95_m=0.006,
+        nq=2,
     )
     assert cost is not None
     assert np.allclose(cost.H, np.diag([10.0, 0.0]))
@@ -59,12 +64,9 @@ def test_distal_patch_cost_uses_surface_witness_jacobian():
     class PatchHand:
         def robot_distal_patch_rows(self, targets):
             assert np.allclose(targets[2], [0.1, 0.2, 0.3])
-            return [(2, np.array([0.002, -0.003, 0.0]),
-                     np.array([[1.0, 0.0], [0.0, 2.0], [0.0, 0.0]]))]
+            return [(2, np.array([0.002, -0.003, 0.0]), np.array([[1.0, 0.0], [0.0, 2.0], [0.0, 0.0]]))]
 
-    cost = build_contact_patch_cost(
-        PatchHand(), {2: np.array([0.1, 0.2, 0.3])}, weight=1000.0, nq=2
-    )
+    cost = build_contact_patch_cost(PatchHand(), {2: np.array([0.1, 0.2, 0.3])}, weight=1000.0, nq=2)
     assert cost is not None
     assert np.allclose(cost.H, np.diag([1000.0, 4000.0]))
     assert np.allclose(cost.c, [2.0, -6.0])

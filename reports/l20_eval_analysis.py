@@ -66,21 +66,15 @@ def clip_metrics(result_file: str) -> dict:
         "hold_mean_mm": float(hold.mean() * 1000.0),
         "hold_max_mm": float(hold.max() * 1000.0),
         "max_error_applied_frame": int(applied[int(np.argmax(errors))]),
-        "first_applied_frame_over_50mm": (
-            int(applied[int(np.argmax(over50))]) if over50.any() else None
-        ),
+        "first_applied_frame_over_50mm": (int(applied[int(np.argmax(over50))]) if over50.any() else None),
         "frames_over_50mm_count": int(over50.sum()),
         "no_contact_steps": len(no_contact),
         "error_windows": windows,
         "min_gap_mm": float(min(gaps) * 1000.0) if gaps else None,
         "max_processed_action_abs": float(processed.max()),
         "mean_processed_action_abs": float(processed.mean()),
-        "processed_saturation_share": (
-            float(np.mean(processed >= hi - 1e-3)) if hi is not None else None
-        ),
-        "processed_near_clip_share": (
-            float(np.mean(processed >= 0.92 * hi)) if hi is not None else None
-        ),
+        "processed_saturation_share": (float(np.mean(processed >= hi - 1e-3)) if hi is not None else None),
+        "processed_near_clip_share": (float(np.mean(processed >= 0.92 * hi)) if hi is not None else None),
         "max_mimic_residual_rad": max(f.get("mimic_residual_rad", 0.0) for f in frames),
         "contact_segment_frame_counts": segment_counts,
     }
@@ -102,12 +96,14 @@ def main() -> None:
             if result_file is None or not Path(result_file).exists():
                 continue
             metrics = clip_metrics(result_file)
-            metrics.update({
-                "group": entry["group"],
-                "clip": entry["clip"],
-                "clip_id": entry["clip_id"],
-                "result_file": result_file,
-            })
+            metrics.update(
+                {
+                    "group": entry["group"],
+                    "clip": entry["clip"],
+                    "clip_id": entry["clip_id"],
+                    "result_file": result_file,
+                }
+            )
             rows.append(metrics)
         groups: dict[str, dict] = {}
         for group in sorted({r["group"] for r in rows}):
@@ -130,13 +126,17 @@ def main() -> None:
                 "steps_total": total_steps,
                 "contact_share": total_contact / max(1, total_steps),
                 "mean_saturated_share": float(
-                    np.mean([r["processed_saturation_share"] for r in sel
-                             if r["processed_saturation_share"] is not None])
-                ) if any(r["processed_saturation_share"] is not None for r in sel) else None,
+                    np.mean(
+                        [r["processed_saturation_share"] for r in sel if r["processed_saturation_share"] is not None]
+                    )
+                )
+                if any(r["processed_saturation_share"] is not None for r in sel)
+                else None,
                 "mean_near_clip_share": float(
-                    np.mean([r["processed_near_clip_share"] for r in sel
-                             if r["processed_near_clip_share"] is not None])
-                ) if any(r["processed_near_clip_share"] is not None for r in sel) else None,
+                    np.mean([r["processed_near_clip_share"] for r in sel if r["processed_near_clip_share"] is not None])
+                )
+                if any(r["processed_near_clip_share"] is not None for r in sel)
+                else None,
                 "max_mimic_residual_rad": max(r["max_mimic_residual_rad"] for r in sel),
                 "clips_any_over_50mm": sum(1 for r in sel if r["frames_over_50mm_count"] > 0),
                 "total_frames_over_50mm": sum(r["frames_over_50mm_count"] for r in sel),

@@ -7,7 +7,6 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data/pen_spin"
 DEST = ROOT / "output/pen_spin_left_mirror"
@@ -49,9 +48,11 @@ def main() -> None:
     out = motions / f"{CLIP}.npz"
     if out.exists():
         with np.load(out, allow_pickle=False) as existing:
-            if not (np.array_equal(existing["mediapipe_landmarks_w"], landmarks)
-                    and np.array_equal(existing["object_pose_w"], poses)
-                    and np.array_equal(existing["fps"], fps)):
+            if not (
+                np.array_equal(existing["mediapipe_landmarks_w"], landmarks)
+                and np.array_equal(existing["object_pose_w"], poses)
+                and np.array_equal(existing["fps"], fps)
+            ):
                 raise FileExistsError(f"refusing to overwrite different data at {out}")
     else:
         np.savez_compressed(out, mediapipe_landmarks_w=landmarks, object_pose_w=poses, fps=fps)

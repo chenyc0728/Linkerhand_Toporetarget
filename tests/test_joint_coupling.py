@@ -15,7 +15,6 @@ from toporetarget.solver.selfcol import optimize_trajectory
 from toporetarget.solver.session import FrameSolver
 from toporetarget.solver.settings import SelfColConfig
 
-
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "toporetarget/robots/linkerhand_l20_left.json"
 
@@ -80,8 +79,6 @@ def test_frame_solver_and_selfcol_keep_all_five_relations(l20_hand):
     assert finger_coupling is not None
     q_ref = np.repeat(q[None, 6:], 4, axis=0)
     q_ref[:, finger_model.joint("index_dip").qposadr[0]] += 0.1
-    cleaned, _ = optimize_trajectory(
-        q_ref, hand=l20_hand, config=SelfColConfig(max_iters=2, max_window=4, overlap=1)
-    )
+    cleaned, _ = optimize_trajectory(q_ref, hand=l20_hand, config=SelfColConfig(max_iters=2, max_window=4, overlap=1))
     expected = cleaned[:, finger_coupling.independent] @ finger_coupling.lift.T + finger_coupling.offset
     assert np.max(np.abs(cleaned - expected)) < 1e-10

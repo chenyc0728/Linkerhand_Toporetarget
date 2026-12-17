@@ -111,7 +111,8 @@ class FloatingSceneFK:
         self.palm_bid = self.link_ids[0]
         self.object_bids = {b for b in range(self.model.nbody) if self.model.body_mocapid[b] >= 0}
         self.object_geom_ids = [
-            g for g in range(self.model.ngeom)
+            g
+            for g in range(self.model.ngeom)
             if int(self.model.geom_bodyid[g]) in self.object_bids
             and int(self.model.geom_contype[g]) & OBJECT_CONTYPE_BIT
         ]

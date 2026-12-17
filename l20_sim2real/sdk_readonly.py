@@ -5,10 +5,11 @@ instantiates LinkerHandApi or calls SDK getters that transmit requests. Position
 groups follow the audited SDK 9997c5d implementation. Without confirmed firmware
 and per-axis calibration, raw codes remain diagnostic only.
 """
+
 import argparse
 import json
-from pathlib import Path
 import time
+from pathlib import Path
 
 from .core import Contract, read_json
 from .feedback import FeedbackGroups, JointCalibration
@@ -41,6 +42,7 @@ def main():
     publisher = None
     if args.publish_port:
         import zmq
+
         publisher = zmq.Context.instance().socket(zmq.PUB)
         publisher.setsockopt(zmq.SNDHWM, 1)
         publisher.bind(f"tcp://127.0.0.1:{args.publish_port}")
@@ -50,11 +52,12 @@ def main():
         logreader = can.LogReader(str(args.trace))
         frames = iter(logreader)
     else:
-        from can.interfaces.pcan.basic import PCAN_LISTEN_ONLY, PCAN_PARAMETER_ON, PCAN_ERROR_OK
         from can.interfaces.pcan import PcanBus
+        from can.interfaces.pcan.basic import PCAN_ERROR_OK, PCAN_LISTEN_ONLY, PCAN_PARAMETER_ON
 
-        bus = PcanBus(channel=args.pcan_channel, bitrate=args.bitrate, state=can.BusState.PASSIVE,
-                      receive_own_messages=False)
+        bus = PcanBus(
+            channel=args.pcan_channel, bitrate=args.bitrate, state=can.BusState.PASSIVE, receive_own_messages=False
+        )
         try:
             result, value = bus.m_objPCANBasic.GetValue(bus.m_PcanHandle, PCAN_LISTEN_ONLY)
             if result != PCAN_ERROR_OK or value != PCAN_PARAMETER_ON:
@@ -66,7 +69,7 @@ def main():
         def receive():
             end = time.perf_counter() + args.seconds
             while time.perf_counter() < end:
-                msg = bus.recv(timeout=.05)
+                msg = bus.recv(timeout=0.05)
                 if msg is not None:
                     yield msg
 
@@ -83,15 +86,23 @@ def main():
                 host_ns = time.perf_counter_ns()
                 # A replay's historical timestamp is retained for group skew;
                 # it is never presented as a current host-time measurement.
-                stamp = int(msg.timestamp*1e9) if args.trace else host_ns
+                stamp = int(msg.timestamp * 1e9) if args.trace else host_ns
                 if first_stamp is None:
                     first_stamp = stamp
                 n += 1
-                row = dict(type="can_rx", can_id=msg.arbitration_id, data=list(msg.data),
-                           is_rx=msg.is_rx, error=msg.is_error_frame, remote=msg.is_remote_frame,
-                           extended=msg.is_extended_id, adapter_timestamp=msg.timestamp,
-                           receive_ns=host_ns if bus else None, trace_relative_ns=stamp-first_stamp if args.trace else None)
-                out.write(json.dumps(row)+"\n")
+                row = dict(
+                    type="can_rx",
+                    can_id=msg.arbitration_id,
+                    data=list(msg.data),
+                    is_rx=msg.is_rx,
+                    error=msg.is_error_frame,
+                    remote=msg.is_remote_frame,
+                    extended=msg.is_extended_id,
+                    adapter_timestamp=msg.timestamp,
+                    receive_ns=host_ns if bus else None,
+                    trace_relative_ns=stamp - first_stamp if args.trace else None,
+                )
+                out.write(json.dumps(row) + "\n")
                 if msg.is_error_frame or msg.is_remote_frame or msg.is_extended_id:
                     continue
                 if msg.arbitration_id == args.can_id and msg.data:
@@ -102,25 +113,37 @@ def main():
                     snapshots += 1
                     skews.append(snapshot["group_skew_ms"])
                     if last_snapshot is not None:
-                        snapshot_gaps.append((snapshot["stamp_ns"]-last_snapshot)/1e6)
+                        snapshot_gaps.append((snapshot["stamp_ns"] - last_snapshot) / 1e6)
                     last_snapshot = snapshot["stamp_ns"]
                     if mapper:
                         mapped = mapper.map(snapshot)
                         if mapped is not None:
                             snapshot = mapped
-                    row = dict(type="raw_snapshot", **snapshot,
-                               timestamp_source="trace_timestamp" if args.trace else "host_receive",
-                               valid=False, synthetic=False, publish_ns=time.perf_counter_ns() if bus else None)
-                    out.write(json.dumps(row)+"\n")
+                    row = dict(
+                        type="raw_snapshot",
+                        **snapshot,
+                        timestamp_source="trace_timestamp" if args.trace else "host_receive",
+                        valid=False,
+                        synthetic=False,
+                        publish_ns=time.perf_counter_ns() if bus else None,
+                    )
+                    out.write(json.dumps(row) + "\n")
                     if publisher:
                         # Position responses alone cannot establish that the hand
                         # is fault-free. Publish diagnostics, leaving actor gate invalid.
                         publisher.send_json(row)
             from .__main__ import stats
-            summary = dict(type="summary", messages=n, complete_groups=snapshots,
-                           source="trace" if args.trace else "passive_pcan", response_counts=response_counts,
-                           group_skew_ms=stats(skews), snapshot_interval_ms=stats(snapshot_gaps))
-            out.write(json.dumps(summary)+"\n")
+
+            summary = dict(
+                type="summary",
+                messages=n,
+                complete_groups=snapshots,
+                source="trace" if args.trace else "passive_pcan",
+                response_counts=response_counts,
+                group_skew_ms=stats(skews),
+                snapshot_interval_ms=stats(snapshot_gaps),
+            )
+            out.write(json.dumps(summary) + "\n")
     finally:
         if bus:
             bus.shutdown()

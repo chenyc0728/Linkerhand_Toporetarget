@@ -59,16 +59,13 @@ def segment_stats(data: dict) -> dict:
     segments: dict[str, list] = {}
     for substep in data["substeps"]:
         for contact in substep["contacts"]:
-            segments.setdefault(contact["segment"], []).append(
-                (substep["step"], substep["substep"], contact)
-            )
+            segments.setdefault(contact["segment"], []).append((substep["step"], substep["substep"], contact))
     result = {}
     for segment, items in sorted(segments.items()):
         valid = [
             contact
             for _, _, contact in items
-            if contact["cone_utilization_l1"] is not None
-            and contact["normal_force_N"] > 1e-9
+            if contact["cone_utilization_l1"] is not None and contact["normal_force_N"] > 1e-9
         ]
         l1 = np.array([c["cone_utilization_l1"] for c in valid])
         l2 = np.array([c["cone_utilization_l2"] for c in valid])
@@ -88,9 +85,7 @@ def segment_stats(data: dict) -> dict:
         for step, substep in sorted(groups):
             group = groups[(step, substep)]
             key = step * 100 + substep
-            normals = np.asarray(
-                [np.asarray(c["normal_hand_to_pen_w"], np.float64) for c in group]
-            )
+            normals = np.asarray([np.asarray(c["normal_hand_to_pen_w"], np.float64) for c in group])
             points = np.asarray([np.asarray(c["point_w"], np.float64) for c in group])
             normal = normals.mean(axis=0)
             normal /= max(float(np.linalg.norm(normal)), 1e-12)
@@ -101,9 +96,7 @@ def segment_stats(data: dict) -> dict:
                 dots = np.clip(normals @ normals.T, -1.0, 1.0)
                 normal_spread.append(float(np.degrees(np.arccos(dots.min()))))
             if previous_key is not None and key == previous_key + 1:
-                angle = np.degrees(
-                    np.arccos(np.clip(np.dot(previous_normal, normal), -1.0, 1.0))
-                )
+                angle = np.degrees(np.arccos(np.clip(np.dot(previous_normal, normal), -1.0, 1.0)))
                 move = float(np.linalg.norm(point - previous_point))
                 jumps.append((angle, move))
             previous_key, previous_normal, previous_point = key, normal, point
@@ -115,21 +108,15 @@ def segment_stats(data: dict) -> dict:
             "active_contacts": len(valid),
             "normal_impulse_Ns": float(fn.sum() * dt),
             "tangent_impulse_Ns": float(ft.sum() * dt),
-            "impulse_ratio_tangent_over_normal": float(ft.sum() / fn.sum())
-            if fn.sum() > 0
-            else None,
+            "impulse_ratio_tangent_over_normal": float(ft.sum() / fn.sum()) if fn.sum() > 0 else None,
             "normal_force_median_N": float(np.median(fn)),
             "normal_force_max_N": float(fn.max()),
             "cone_l1_median": float(np.median(l1)) if len(l1) else None,
             "cone_l1_max": float(l1.max()) if len(l1) else None,
-            "cone_l1_at_solver_boundary_fraction": float(np.mean(l1 >= 0.999))
-            if len(l1)
-            else None,
+            "cone_l1_at_solver_boundary_fraction": float(np.mean(l1 >= 0.999)) if len(l1) else None,
             "cone_l2_median": float(np.median(l2)) if len(l2) else None,
             "cone_l2_max": float(l2.max()) if len(l2) else None,
-            "cone_l2_at_circular_boundary_fraction": float(np.mean(l2 >= 0.999))
-            if len(l2)
-            else None,
+            "cone_l2_at_circular_boundary_fraction": float(np.mean(l2 >= 0.999)) if len(l2) else None,
             "tangent_speed_median_mps": float(np.median(vt)),
             "tangent_speed_max_mps": float(vt.max()),
             "normal_speed_abs_median_mps": float(np.median(np.abs(vn))),
@@ -155,11 +142,7 @@ def per_step_stats(data: dict, segment: str, steps: int) -> list[dict]:
             for contact in substep["contacts"]
             if contact["segment"] == segment
         ]
-        valid = [
-            c
-            for c in items
-            if c["cone_utilization_l1"] is not None and c["normal_force_N"] > 1e-9
-        ]
+        valid = [c for c in items if c["cone_utilization_l1"] is not None and c["normal_force_N"] > 1e-9]
         l1 = np.array([c["cone_utilization_l1"] for c in valid])
         l2 = np.array([c["cone_utilization_l2"] for c in valid])
         vt = np.array([c["relative_tangent_speed_mps"] for c in items])
@@ -176,9 +159,7 @@ def per_step_stats(data: dict, segment: str, steps: int) -> list[dict]:
                 "normal_force_max_N": float(fn.max()) if len(fn) else None,
                 "cone_l1_median": float(np.median(l1)) if len(l1) else None,
                 "cone_l1_max": float(l1.max()) if len(l1) else None,
-                "cone_l1_at_solver_boundary_fraction": float(np.mean(l1 >= 0.999))
-                if len(l1)
-                else None,
+                "cone_l1_at_solver_boundary_fraction": float(np.mean(l1 >= 0.999)) if len(l1) else None,
                 "cone_l2_max": float(l2.max()) if len(l2) else None,
                 "tangent_speed_mean_mps": float(vt.mean()) if len(vt) else None,
                 "tangent_speed_max_mps": float(vt.max()) if len(vt) else None,
@@ -201,19 +182,11 @@ def wrench_table(data: dict, clip_path: Path) -> dict:
     inertia_body = np.asarray(data["pen_inertia_body_kgm2"], np.float64)
     gravity = np.array([0.0, 0.0, -9.81])
     rows = []
-    source_lin = np.asarray(
-        [row["source_linear_vel_mps"] for row in data["reference"]]
-    )
-    source_ang = np.asarray(
-        [row["source_angular_vel_radps"] for row in data["reference"]]
-    )
+    source_lin = np.asarray([row["source_linear_vel_mps"] for row in data["reference"]])
+    source_ang = np.asarray([row["source_angular_vel_radps"] for row in data["reference"]])
     velocity_error = {
-        "linear_max_abs_mps": float(
-            np.abs(source_lin - linear[: len(source_lin)]).max()
-        ),
-        "angular_max_abs_radps": float(
-            np.abs(source_ang - angular[: len(source_ang)]).max()
-        ),
+        "linear_max_abs_mps": float(np.abs(source_lin - linear[: len(source_lin)]).max()),
+        "angular_max_abs_radps": float(np.abs(source_ang - angular[: len(source_ang)]).max()),
     }
     for reference in data["reference"]:
         step = int(reference["step"])
@@ -225,9 +198,7 @@ def wrench_table(data: dict, clip_path: Path) -> dict:
         alpha_smooth = angular_accel_smooth[frame]
         force_req = mass * linear_accel[frame] - mass * gravity
         torque_req = inertia_world @ alpha + np.cross(omega, inertia_world @ omega)
-        torque_req_smooth = inertia_world @ alpha_smooth + np.cross(
-            omega, inertia_world @ omega
-        )
+        torque_req_smooth = inertia_world @ alpha_smooth + np.cross(omega, inertia_world @ omega)
         forces = []
         torques = []
         for substep in data["substeps"]:
@@ -258,9 +229,7 @@ def wrench_table(data: dict, clip_path: Path) -> dict:
                 "torque_contact_Nm": torque_contact.tolist(),
                 "force_required_norm_N": float(np.linalg.norm(force_req)),
                 "torque_required_norm_Nm": float(np.linalg.norm(torque_req)),
-                "torque_required_smoothed_norm_Nm": float(
-                    np.linalg.norm(torque_req_smooth)
-                ),
+                "torque_required_smoothed_norm_Nm": float(np.linalg.norm(torque_req_smooth)),
                 "force_contact_norm_N": float(np.linalg.norm(force_contact)),
                 "torque_contact_norm_Nm": float(np.linalg.norm(torque_contact)),
                 "force_cosine": cosine(force_req, force_contact),
@@ -276,15 +245,18 @@ def wrench_table(data: dict, clip_path: Path) -> dict:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--baseline", type=Path,
+        "--baseline",
+        type=Path,
         default=Path("output/p5_l20_clip/contact_mech_05_001_mu1.0.json"),
     )
     parser.add_argument(
-        "--comparison", type=Path,
+        "--comparison",
+        type=Path,
         default=Path("output/p5_l20_clip/contact_mech_05_001_mu1.5.json"),
     )
     parser.add_argument(
-        "--clip", type=Path,
+        "--clip",
+        type=Path,
         default=Path("output/p5_l20_clip/clips/05_multi_axis_two_rotations/clip_001.npz"),
     )
     parser.add_argument("--output", type=Path, required=True)
@@ -321,13 +293,13 @@ def main():
         for name, stats in result[label]["segments"].items():
             print(
                 f"{name:15s} rec={stats['contact_records']:3d} n={stats['substeps']:3d} "
-                f"Jn={1000*stats['normal_impulse_Ns']:7.2f}mNs "
-                f"Jt={1000*stats['tangent_impulse_Ns']:7.2f}mNs "
+                f"Jn={1000 * stats['normal_impulse_Ns']:7.2f}mNs "
+                f"Jt={1000 * stats['tangent_impulse_Ns']:7.2f}mNs "
                 f"L1sat={stats['cone_l1_at_solver_boundary_fraction']:.2f} "
                 f"L2med={stats['cone_l2_median']:.2f} "
                 f"L2max={stats['cone_l2_max']:.2f} "
                 f"L2sat={stats['cone_l2_at_circular_boundary_fraction']:.2f} "
-                f"vtmed={1000*stats['tangent_speed_median_mps']:5.1f}mm/s "
+                f"vtmed={1000 * stats['tangent_speed_median_mps']:5.1f}mm/s "
                 f"normaljump={stats['normal_jump_max_deg']:.2f}deg "
                 f"ptmove={stats['point_move_max_mm']:.2f}mm "
                 f"patch={stats['patch_extent_max_mm']:.2f}mm "

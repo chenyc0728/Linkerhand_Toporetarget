@@ -186,15 +186,21 @@ class FrameSolver:
             metrics=dict(self._retargeter.runtime.optimizer.frame_np_metrics),
         )
 
-    def step_palm(self, landmarks_palm, object_t_palm, object_q_palm, *, source_surface_targets=None,
-                  source_contact_patches=None) -> np.ndarray:
+    def step_palm(
+        self, landmarks_palm, object_t_palm, object_q_palm, *, source_surface_targets=None, source_contact_patches=None
+    ) -> np.ndarray:
         """Solve one frame whose input is already in the palm frame; returns the qpos."""
-        return self._solve_palm(landmarks_palm, object_t_palm, object_q_palm,
-                                source_surface_targets=source_surface_targets,
-                                source_contact_patches=source_contact_patches)
+        return self._solve_palm(
+            landmarks_palm,
+            object_t_palm,
+            object_q_palm,
+            source_surface_targets=source_surface_targets,
+            source_contact_patches=source_contact_patches,
+        )
 
-    def _solve_palm(self, landmarks_palm, object_t_palm, object_q_palm, *, source_surface_targets=None,
-                    source_contact_patches=None) -> np.ndarray:
+    def _solve_palm(
+        self, landmarks_palm, object_t_palm, object_q_palm, *, source_surface_targets=None, source_contact_patches=None
+    ) -> np.ndarray:
         """The one per-frame primitive: palm-frame input -> qpos, advancing ``q_prev``."""
         object_inputs = build_object_frame_inputs(
             self._object_points_local,

@@ -159,7 +159,8 @@ def distal_mesh_pairs(model, hand: HandSpec) -> list[tuple[int, int]]:
     for name in hand.link_names:
         body = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, name)
         geoms[name] = [
-            i for i in range(model.ngeom)
+            i
+            for i in range(model.ngeom)
             if int(model.geom_bodyid[i]) == body and model.geom_type[i] == mujoco.mjtGeom.mjGEOM_MESH
         ]
     pairs = []
@@ -183,7 +184,10 @@ def build_exact_mesh_constraints(model, data, pairs: Sequence[tuple[int, int]], 
     rows: list[np.ndarray] = []
     limits: list[float] = []
     for a, b in pairs:
-        if np.linalg.norm(data.geom_xpos[a] - data.geom_xpos[b]) - model.geom_rbound[a] - model.geom_rbound[b] >= spec.query_band:
+        if (
+            np.linalg.norm(data.geom_xpos[a] - data.geom_xpos[b]) - model.geom_rbound[a] - model.geom_rbound[b]
+            >= spec.query_band
+        ):
             continue
         phi, fromto = proxy_distance(model, data, a, b, distmax=spec.distmax)
         if phi >= spec.query_band or np.linalg.norm(fromto) < 1e-9:
@@ -473,9 +477,7 @@ def optimize_window(
         constraints = ConstraintSet.from_rows(G=np.asarray(g_rows), h=np.asarray(h_rows))
         task = QpTask(cost=cost, bounds=StepBounds(lb=lb, ub=ub), constraints=constraints)
         result = (
-            solve_qp_task(task, _HARD_OPTS)
-            if window_coupling is None
-            else window_coupling.solve_task(task, _HARD_OPTS)
+            solve_qp_task(task, _HARD_OPTS) if window_coupling is None else window_coupling.solve_task(task, _HARD_OPTS)
         )
         hard_feasible = result.found
         if not hard_feasible:

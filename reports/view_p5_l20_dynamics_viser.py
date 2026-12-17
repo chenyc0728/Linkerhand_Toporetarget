@@ -14,9 +14,9 @@ from pathlib import Path
 
 import mujoco
 import numpy as np
+from view_p5_l20_dynamics import add_pen, load_source_points
 
 from toporetarget.viewer import _geom_surface, _rgb255, mediapipe_chain_edges
-from view_p5_l20_dynamics import add_pen, load_source_points
 
 ROOT = Path(__file__).resolve().parents[1]
 HAND_XML = ROOT / "linkerhand_l20/left/linkerhand_l20_left_solver_hand.xml"
@@ -65,11 +65,21 @@ def load_trajectory(path: Path):
     points = load_source_points(group, clip, frame_ids, hand_pose)
     if points.shape != (n, 21, 3):
         raise ValueError("source MANO point contract must be (frames, 21, 3)")
-    return {"clip_id": clip_id, "group": group, "clip": clip, "source_count": source_count,
-            "joint_names": tuple(contract["joint_names"]), "actual_q": actual_q,
-            "reference_q": reference_q, "hand_pose": hand_pose,
-            "actual_pen": actual_pen, "reference_pen": reference_pen,
-            "source_points": points, "frame_ids": frame_ids, "frame_dt": frame_dt}
+    return {
+        "clip_id": clip_id,
+        "group": group,
+        "clip": clip,
+        "source_count": source_count,
+        "joint_names": tuple(contract["joint_names"]),
+        "actual_q": actual_q,
+        "reference_q": reference_q,
+        "hand_pose": hand_pose,
+        "actual_pen": actual_pen,
+        "reference_pen": reference_pen,
+        "source_points": points,
+        "frame_ids": frame_ids,
+        "frame_dt": frame_dt,
+    }
 
 
 def build_model(joint_names):
@@ -94,15 +104,27 @@ def build_model(joint_names):
     reference_pen_mocap = int(model.body("reference_pen").mocapid[0])
     actual_tips = [int(model.site(name + "_tip").id) for name in TIPS]
     reference_tips = [int(model.site("reference_" + name + "_tip").id) for name in TIPS]
-    return model, data, (actual_free, reference_free, actual_joint, reference_joint,
-                         actual_pen_mocap, reference_pen_mocap, actual_tips, reference_tips)
+    return (
+        model,
+        data,
+        (
+            actual_free,
+            reference_free,
+            actual_joint,
+            reference_joint,
+            actual_pen_mocap,
+            reference_pen_mocap,
+            actual_tips,
+            reference_tips,
+        ),
+    )
 
 
 def set_frame(model, data, addresses, trajectory, frame):
     af, rf, aj, rj, ap, rp, actual_tips, reference_tips = addresses
     hand = trajectory["hand_pose"][frame]
-    data.qpos[af:af + 7] = hand
-    data.qpos[rf:rf + 7] = hand
+    data.qpos[af : af + 7] = hand
+    data.qpos[rf : rf + 7] = hand
     data.qpos[aj] = trajectory["actual_q"][frame]
     data.qpos[rj] = trajectory["reference_q"][frame]
     for mocap, key in ((ap, "actual_pen"), (rp, "reference_pen")):
@@ -135,8 +157,12 @@ class ViserP5Viewer:
         scene = self.server.scene
         focus = self.trajectory["hand_pose"][0, :3]
         self.world = scene.add_frame("/world", show_axes=False, position=-focus)
-        scene.add_grid("/world/grid", cell_size=0.05, section_size=0.25,
-                       position=(float(focus[0]), float(focus[1]), float(focus[2] - 0.15)))
+        scene.add_grid(
+            "/world/grid",
+            cell_size=0.05,
+            section_size=0.25,
+            position=(float(focus[0]), float(focus[1]), float(focus[2] - 0.15)),
+        )
         self.server.initial_camera.position = (0.42, -0.42, 0.29)
         self.server.initial_camera.look_at = (0.0, 0.0, 0.0)
         for body in range(1, self.model.nbody):
@@ -152,8 +178,12 @@ class ViserP5Viewer:
             geoms = [g for g in range(self.model.ngeom) if int(self.model.geom_bodyid[g]) == body]
             if not geoms:
                 continue
-            handle = scene.add_frame(f"/world/{kind}/body_{body}", show_axes=False,
-                                     position=self.data.xpos[body].copy(), wxyz=self.data.xquat[body].copy())
+            handle = scene.add_frame(
+                f"/world/{kind}/body_{body}",
+                show_axes=False,
+                position=self.data.xpos[body].copy(),
+                wxyz=self.data.xquat[body].copy(),
+            )
             for g in geoms:
                 surface = _geom_surface(self.model, g)
                 if surface is None:
@@ -163,34 +193,62 @@ class ViserP5Viewer:
                 else:
                     color = _rgb255(self.model.geom_rgba[g])
                     opacity = 0.34 if kind == "reference_pen" else None
-                scene.add_mesh_simple(f"/world/{kind}/body_{body}/geom_{g}",
-                                      vertices=np.asarray(surface.vertices, dtype=np.float32),
-                                      faces=np.asarray(surface.faces, dtype=np.uint32),
-                                      color=color, opacity=opacity,
-                                      position=self.model.geom_pos[g].copy(),
-                                      wxyz=self.model.geom_quat[g].copy(),
-                                      side="double")
+                scene.add_mesh_simple(
+                    f"/world/{kind}/body_{body}/geom_{g}",
+                    vertices=np.asarray(surface.vertices, dtype=np.float32),
+                    faces=np.asarray(surface.faces, dtype=np.uint32),
+                    color=color,
+                    opacity=opacity,
+                    position=self.model.geom_pos[g].copy(),
+                    wxyz=self.model.geom_quat[g].copy(),
+                    side="double",
+                )
             self.frames[kind].append((body, handle))
         points = self.trajectory["source_points"][self.start].astype(np.float32)
-        self.source_cloud = scene.add_point_cloud("/world/source_mano/keypoints", points=points,
-                                                  colors=(60, 120, 255), point_size=0.008,
-                                                  point_shape="circle", precision="float32")
-        self.source_bones = scene.add_line_segments("/world/source_mano/bones",
-                                                    points=points[mediapipe_chain_edges()],
-                                                    colors=(60, 120, 255), thickness=0.0015)
-        self.actual_tips = scene.add_point_cloud("/world/actual_hand/tips", points=np.zeros((5, 3), np.float32),
-                                                 colors=(255, 65, 160), point_size=0.010,
-                                                 point_shape="circle", precision="float32")
-        self.reference_tips = scene.add_point_cloud("/world/reference_hand/tips", points=np.zeros((5, 3), np.float32),
-                                                    colors=(45, 225, 110), point_size=0.010,
-                                                    point_shape="circle", precision="float32")
+        self.source_cloud = scene.add_point_cloud(
+            "/world/source_mano/keypoints",
+            points=points,
+            colors=(60, 120, 255),
+            point_size=0.008,
+            point_shape="circle",
+            precision="float32",
+        )
+        self.source_bones = scene.add_line_segments(
+            "/world/source_mano/bones", points=points[mediapipe_chain_edges()], colors=(60, 120, 255), thickness=0.0015
+        )
+        self.actual_tips = scene.add_point_cloud(
+            "/world/actual_hand/tips",
+            points=np.zeros((5, 3), np.float32),
+            colors=(255, 65, 160),
+            point_size=0.010,
+            point_shape="circle",
+            precision="float32",
+        )
+        self.reference_tips = scene.add_point_cloud(
+            "/world/reference_hand/tips",
+            points=np.zeros((5, 3), np.float32),
+            colors=(45, 225, 110),
+            point_size=0.010,
+            point_shape="circle",
+            precision="float32",
+        )
         marker_colors = np.array(((255, 40, 90), (75, 80, 255), (250, 250, 250)), dtype=np.uint8)
         self.actual_pen_markers = scene.add_point_cloud(
-            "/world/actual_pen/markers", points=pen_markers(self.trajectory["actual_pen"][self.start]),
-            colors=marker_colors, point_size=0.014, point_shape="circle", precision="float32")
+            "/world/actual_pen/markers",
+            points=pen_markers(self.trajectory["actual_pen"][self.start]),
+            colors=marker_colors,
+            point_size=0.014,
+            point_shape="circle",
+            precision="float32",
+        )
         self.reference_pen_markers = scene.add_point_cloud(
-            "/world/reference_pen/markers", points=pen_markers(self.trajectory["reference_pen"][self.start]),
-            colors=marker_colors, point_size=0.011, point_shape="circle", precision="float32")
+            "/world/reference_pen/markers",
+            points=pen_markers(self.trajectory["reference_pen"][self.start]),
+            colors=marker_colors,
+            point_size=0.011,
+            point_shape="circle",
+            precision="float32",
+        )
 
     def _build_gui(self):
         gui = self.server.gui
@@ -207,15 +265,30 @@ class ViserP5Viewer:
             self.show_reference_pen = gui.add_checkbox("Reference pen (cyan translucent)", initial_value=True)
             self.show_source = gui.add_checkbox("Source MANO keypoints (blue)", initial_value=True)
             self.show_tips = gui.add_checkbox("Actual/reference fingertip sites", initial_value=True)
-            gui.add_markdown("Both L20 hand surfaces are solver collision meshes. The green hand uses the clip's reference 21-joint state; the gray hand uses simulated joint states. Pen markers: red=A_top, blue=A_bottom, white=virtual off-axis +Y dot, which reveals shaft roll. The pen is free only in the recorded dynamics run.")
-        for toggle in (self.show_actual_hand, self.show_reference_hand, self.show_actual_pen,
-                       self.show_reference_pen, self.show_source, self.show_tips):
+            gui.add_markdown(
+                "Both L20 hand surfaces are solver collision meshes. The green hand uses the clip's "
+                "reference 21-joint state; the gray hand uses simulated joint states. Pen markers: "
+                "red=A_top, blue=A_bottom, white=virtual off-axis +Y dot, which reveals shaft roll. "
+                "The pen is free only in the recorded dynamics run."
+            )
+        for toggle in (
+            self.show_actual_hand,
+            self.show_reference_hand,
+            self.show_actual_pen,
+            self.show_reference_pen,
+            self.show_source,
+            self.show_tips,
+        ):
             toggle.on_update(lambda _: self._apply_visibility())
         self._apply_visibility()
 
     def _apply_visibility(self):
-        for name, toggle in (("actual_hand", self.show_actual_hand), ("reference_hand", self.show_reference_hand),
-                             ("actual_pen", self.show_actual_pen), ("reference_pen", self.show_reference_pen)):
+        for name, toggle in (
+            ("actual_hand", self.show_actual_hand),
+            ("reference_hand", self.show_reference_hand),
+            ("actual_pen", self.show_actual_pen),
+            ("reference_pen", self.show_reference_pen),
+        ):
             for _, handle in self.frames[name]:
                 handle.visible = bool(toggle.value)
         self.source_cloud.visible = self.source_bones.visible = bool(self.show_source.value)
@@ -238,16 +311,22 @@ class ViserP5Viewer:
             self.reference_tips.points = reference_tips.astype(np.float32)
             self.actual_pen_markers.points = pen_markers(self.trajectory["actual_pen"][frame])
             self.reference_pen_markers.points = pen_markers(self.trajectory["reference_pen"][frame])
-        delta_mm = np.linalg.norm(self.trajectory["actual_pen"][frame, :3] -
-                                  self.trajectory["reference_pen"][frame, :3]) * 1000
-        self.status.content = (f"Frame {frame}/{len(self.trajectory['actual_q']) - 1}, "
-                               f"t={frame * self.trajectory['frame_dt']:.2f} s; "
-                               f"pen center separation {delta_mm:.1f} mm")
+        delta_mm = (
+            np.linalg.norm(self.trajectory["actual_pen"][frame, :3] - self.trajectory["reference_pen"][frame, :3])
+            * 1000
+        )
+        self.status.content = (
+            f"Frame {frame}/{len(self.trajectory['actual_q']) - 1}, "
+            f"t={frame * self.trajectory['frame_dt']:.2f} s; "
+            f"pen center separation {delta_mm:.1f} mm"
+        )
         self.last_frame = frame
 
     def run(self, *, smoke_server=False):
-        print(f"[viser] http://localhost:{self.server.get_port()} ; clip={self.trajectory['clip_id']} "
-              f"saved={len(self.trajectory['actual_q'])} source={self.trajectory['source_count']} frames")
+        print(
+            f"[viser] http://localhost:{self.server.get_port()} ; clip={self.trajectory['clip_id']} "
+            f"saved={len(self.trajectory['actual_q'])} source={self.trajectory['source_count']} frames"
+        )
         if smoke_server:
             self.update(self.end)
             self.server.stop()
@@ -311,13 +390,18 @@ def main():
                 marker = pen_markers(trajectory[kind][frame])
                 assert np.isclose(np.linalg.norm(marker[0] - marker[1]), 0.214, atol=1e-6)
                 assert np.isclose(np.linalg.norm(marker[2] - marker[0]), 0.012, atol=1e-6)
-            print(f"[dry-run] frame={frame} actual/reference pen center mm="
-                  f"{np.linalg.norm(actual_pen - reference_pen) * 1000:.3f}")
-        print(f"[dry-run] {trajectory['clip_id']} nq={model.nq} nbody={model.nbody} "
-              f"saved={len(trajectory['actual_q'])} source={trajectory['source_count']} ; no server opened")
+            print(
+                f"[dry-run] frame={frame} actual/reference pen center mm="
+                f"{np.linalg.norm(actual_pen - reference_pen) * 1000:.3f}"
+            )
+        print(
+            f"[dry-run] {trajectory['clip_id']} nq={model.nq} nbody={model.nbody} "
+            f"saved={len(trajectory['actual_q'])} source={trajectory['source_count']} ; no server opened"
+        )
         return
-    ViserP5Viewer(trajectory, model, data, addresses, host=args.host, port=args.port,
-                  start=args.start, end=end).run(smoke_server=args.smoke_server)
+    ViserP5Viewer(trajectory, model, data, addresses, host=args.host, port=args.port, start=args.start, end=end).run(
+        smoke_server=args.smoke_server
+    )
 
 
 if __name__ == "__main__":

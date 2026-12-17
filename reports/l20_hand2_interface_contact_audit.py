@@ -11,15 +11,13 @@ import json
 import re
 from pathlib import Path
 
-import mujoco
 import numpy as np
-
 from wuji_mjlab.tasks.pen_spin.config.linkerhand_l20_left.env_cfgs import (
-  l20_pen_spin_env_cfg,
-  l20_pen_spin_train_env_cfg,
+    l20_pen_spin_env_cfg,
+    l20_pen_spin_train_env_cfg,
 )
 from wuji_mjlab.tasks.pen_spin.config.wuji_hand2.env_cfgs import (
-  wuji_hand2_pen_spin_env_cfg,
+    wuji_hand2_pen_spin_env_cfg,
 )
 
 
@@ -58,8 +56,17 @@ def _apply_geom_cfgs(spec, entity_cfg):
             if not any(re.match(pattern, name) for pattern in patterns):
                 continue
             for field in (
-                "group", "contype", "conaffinity", "condim", "priority",
-                "friction", "solref", "solimp", "margin", "gap", "solmix",
+                "group",
+                "contype",
+                "conaffinity",
+                "condim",
+                "priority",
+                "friction",
+                "solref",
+                "solimp",
+                "margin",
+                "gap",
+                "solmix",
             ):
                 value = getattr(geom_cfg, field, None)
                 if value is not None:
@@ -75,9 +82,7 @@ def _describe(name, cfg, joints, links, active_count, extra):
     object_model = object_spec.compile()
     action_cfg = cfg.actions["joint_pos"]
     policy = cfg.observations["policy"]
-    robot_collision = np.flatnonzero(
-        (robot_model.geom_contype > 0) | (robot_model.geom_conaffinity > 0)
-    )
+    robot_collision = np.flatnonzero((robot_model.geom_contype > 0) | (robot_model.geom_conaffinity > 0))
     type_counts = {}
     for gid in robot_collision:
         key = int(robot_model.geom_type[gid])
@@ -109,8 +114,7 @@ def _describe(name, cfg, joints, links, active_count, extra):
             "class": type(action_cfg).__name__,
             "action_dim": active_count,
             "scale": float(action_cfg.scale),
-            "residual_clip": list(action_cfg.residual_clip)
-            if action_cfg.residual_clip is not None else None,
+            "residual_clip": list(action_cfg.residual_clip) if action_cfg.residual_clip is not None else None,
             "alpha": float(action_cfg.alpha),
             "mask_prob": float(action_cfg.mask_prob),
             "mask_num_dofs": int(action_cfg.mask_num_dofs),
@@ -155,7 +159,8 @@ def _describe(name, cfg, joints, links, active_count, extra):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--output", type=Path,
+        "--output",
+        type=Path,
         default=Path("output/p5_l20_clip/l20_hand2_interface_contact_audit.json"),
     )
     args = parser.parse_args()
@@ -167,31 +172,41 @@ def main():
         _describe(
             "L20_train_aligned",
             l20_pen_spin_train_env_cfg(),
-            l20_joints, l20_links, 16,
+            l20_joints,
+            l20_links,
+            16,
             {"active_joints": 16, "passive_mimic_joints": 5, "collision_proxy": "mesh"},
         ),
         _describe(
             "L20_play_aligned",
             l20_pen_spin_train_env_cfg(play=True),
-            l20_joints, l20_links, 16,
+            l20_joints,
+            l20_links,
+            16,
             {"active_joints": 16, "passive_mimic_joints": 5, "collision_proxy": "mesh"},
         ),
         _describe(
             "L20_diagnostic_legacy",
             l20_pen_spin_env_cfg(group="05_multi_axis_two_rotations", clip="clip_001"),
-            l20_joints, l20_links, 16,
+            l20_joints,
+            l20_links,
+            16,
             {"active_joints": 16, "passive_mimic_joints": 5, "collision_proxy": "mesh"},
         ),
         _describe(
             "Hand2_train",
             wuji_hand2_pen_spin_env_cfg(),
-            hand2_joints, hand2_links, 20,
+            hand2_joints,
+            hand2_links,
+            20,
             {"active_joints": 20, "passive_mimic_joints": 0, "collision_proxy": "capsule_overlay"},
         ),
         _describe(
             "Hand2_play",
             wuji_hand2_pen_spin_env_cfg(play=True),
-            hand2_joints, hand2_links, 20,
+            hand2_joints,
+            hand2_links,
+            20,
             {"active_joints": 20, "passive_mimic_joints": 0, "collision_proxy": "capsule_overlay"},
         ),
     ]

@@ -13,6 +13,7 @@ from pathlib import Path
 
 import mujoco
 import numpy as np
+from source_mano_proxy import ManoKeypointProxy
 
 from toporetarget.config import load_config
 from toporetarget.datasets.import_hoi import hand_points
@@ -20,7 +21,6 @@ from toporetarget.datasets.mano_model import ManoModel
 from toporetarget.datasets.readers import reader
 from toporetarget.solver.hand import HandSpec
 from toporetarget.viewer import BrowserViewer, clip_id_of, load_clip, playback_model, set_frame
-from source_mano_proxy import ManoKeypointProxy
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "toporetarget/robots/linkerhand_l20_left.json"
@@ -60,7 +60,7 @@ def reconstruct_mano(clip, result: Path, raw: Path, mano_dir: Path) -> tuple[np.
     mismatch = np.linalg.norm(keypoints - clip.hands[0].landmarks_w, axis=-1)
     max_error = float(mismatch.max())
     if max_error > 0.001:
-        raise ValueError(f"reconstructed MANO points differ from displayed blue points by {1000*max_error:.2f} mm")
+        raise ValueError(f"reconstructed MANO points differ from displayed blue points by {1000 * max_error:.2f} mm")
     faces = ManoModel.load("left", mano_dir).faces.astype(np.uint32)
     return vertices.astype(np.float32), faces, max_error
 
@@ -108,8 +108,7 @@ class L20KeypointViewer(BrowserViewer):
         self.show_robot_points.on_update(lambda _: self._apply_visibility())
         self.show_point_labels.on_update(lambda _: self._apply_visibility())
         with self.server.gui.add_folder("Source MANO mesh"):
-            self.show_mano_mesh = self.server.gui.add_checkbox(
-                f"Show {self.source_surface_label}", initial_value=True)
+            self.show_mano_mesh = self.server.gui.add_checkbox(f"Show {self.source_surface_label}", initial_value=True)
             if self.args.source_mano_proxy:
                 self.server.gui.add_markdown(
                     "Cyan: estimated MANO-template surface driven by the blue captured keypoints. "
@@ -128,26 +127,44 @@ class L20KeypointViewer(BrowserViewer):
         scene = self.server.scene
         self.robot_clouds = [
             scene.add_point_cloud(
-                "/world/l20_points/wrist", points=points[[0]].astype(np.float32),
-                colors=(50, 230, 90), point_size=0.012, point_shape="circle", precision="float32"
+                "/world/l20_points/wrist",
+                points=points[[0]].astype(np.float32),
+                colors=(50, 230, 90),
+                point_size=0.012,
+                point_shape="circle",
+                precision="float32",
             ),
             scene.add_point_cloud(
-                "/world/l20_points/joints", points=points[[i for i in range(1, 21) if i not in TIP_INDICES]].astype(np.float32),
-                colors=(255, 205, 30), point_size=0.010, point_shape="circle", precision="float32"
+                "/world/l20_points/joints",
+                points=points[[i for i in range(1, 21) if i not in TIP_INDICES]].astype(np.float32),
+                colors=(255, 205, 30),
+                point_size=0.010,
+                point_shape="circle",
+                precision="float32",
             ),
             scene.add_point_cloud(
-                "/world/l20_points/tips", points=points[list(TIP_INDICES)].astype(np.float32),
-                colors=(255, 50, 200), point_size=0.012, point_shape="circle", precision="float32"
+                "/world/l20_points/tips",
+                points=points[list(TIP_INDICES)].astype(np.float32),
+                colors=(255, 50, 200),
+                point_size=0.012,
+                point_shape="circle",
+                precision="float32",
             ),
         ]
         self.robot_labels = [
-            scene.add_label(f"/world/l20_points/label_{i}", text=names[i], position=points[i].copy(),
-                            font_screen_scale=0.7)
+            scene.add_label(
+                f"/world/l20_points/label_{i}", text=names[i], position=points[i].copy(), font_screen_scale=0.7
+            )
             for i in range(21)
         ]
         self.mano_mesh = scene.add_mesh_simple(
-            "/world/source_mano/mesh", vertices=self.mano_vertices[0], faces=self.mano_faces,
-            color=(60, 200, 255), opacity=0.35, side="double", cast_shadow=False,
+            "/world/source_mano/mesh",
+            vertices=self.mano_vertices[0],
+            faces=self.mano_faces,
+            color=(60, 200, 255),
+            opacity=0.35,
+            side="double",
+            cast_shadow=False,
         )
         self._apply_visibility()
         print("[L20 keypoints] green=wrist body origin, yellow=finger body origins, magenta=tip sites")
@@ -174,8 +191,13 @@ class L20KeypointViewer(BrowserViewer):
         if self.mano_mesh is not None:
             self.mano_mesh.remove()
         self.mano_mesh = self.server.scene.add_mesh_simple(
-            "/world/source_mano/mesh", vertices=self.mano_vertices[frame], faces=self.mano_faces,
-            color=(60, 200, 255), opacity=0.35, side="double", cast_shadow=False,
+            "/world/source_mano/mesh",
+            vertices=self.mano_vertices[frame],
+            faces=self.mano_faces,
+            color=(60, 200, 255),
+            opacity=0.35,
+            side="double",
+            cast_shadow=False,
             visible=bool(self.show_mano_mesh.value),
         )
 
@@ -190,8 +212,11 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true", help="Print point coordinates without opening viser")
     parser.add_argument("--raw", type=Path, default=DEFAULT_RAW, help="Read-only original GRAB dataset root")
     parser.add_argument("--mano-dir", type=Path, default=DEFAULT_MANO, help="Read-only MANO model directory")
-    parser.add_argument("--source-mano-proxy", action="store_true",
-                        help="Estimate a MANO-template surface from source 21 keypoints (pen capture has no MANO mesh)")
+    parser.add_argument(
+        "--source-mano-proxy",
+        action="store_true",
+        help="Estimate a MANO-template surface from source 21 keypoints (pen capture has no MANO mesh)",
+    )
     args = parser.parse_args()
     args.result = args.result.resolve()
     clip = load_clip([args.result], args.data)
@@ -205,15 +230,17 @@ def main() -> None:
         args.mano_vertices = proxy.sequence(clip.hands[0].landmarks_w)
         args.mano_faces = proxy.faces
         args.source_surface_label = "estimated MANO-template source surface"
-        print(f"[source proxy] {len(args.mano_vertices)} frames, {len(args.mano_vertices[0])} vertices/frame; "
-              "estimated from captured 21 keypoints, not an original MANO mesh")
-    else:
-        args.mano_vertices, args.mano_faces, max_error = reconstruct_mano(
-            clip, args.result, args.raw, args.mano_dir
+        print(
+            f"[source proxy] {len(args.mano_vertices)} frames, {len(args.mano_vertices[0])} vertices/frame; "
+            "estimated from captured 21 keypoints, not an original MANO mesh"
         )
+    else:
+        args.mano_vertices, args.mano_faces, max_error = reconstruct_mano(clip, args.result, args.raw, args.mano_dir)
         args.source_surface_label = "original fitted MANO source mesh"
-        print(f"[MANO] {len(args.mano_vertices)} frames, {len(args.mano_vertices[0])} vertices/frame; "
-              f"max mesh-keypoint alignment error {1000*max_error:.4f} mm")
+        print(
+            f"[MANO] {len(args.mano_vertices)} frames, {len(args.mano_vertices[0])} vertices/frame; "
+            f"max mesh-keypoint alignment error {1000 * max_error:.4f} mm"
+        )
     if args.dry_run:
         if not 0 <= args.frame < clip.n_frames:
             parser.error(f"--frame must be in [0, {clip.n_frames})")

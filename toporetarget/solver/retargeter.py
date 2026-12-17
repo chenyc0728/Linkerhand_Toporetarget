@@ -470,9 +470,7 @@ def build_mesh_sqp_program(runtime: RetargetRuntime) -> MeshSqpProgram:
 
     proxy_clearance = FingerClearance(runtime.spec, cfg.selfcol, runtime.nq)
     exact_clearance = (
-        ExactDistalClearance(runtime.spec, cfg.selfcol, runtime.nq)
-        if runtime.spec.distal_collision_pairs()
-        else None
+        ExactDistalClearance(runtime.spec, cfg.selfcol, runtime.nq) if runtime.spec.distal_collision_pairs() else None
     )
 
     def finger_clearance(q: np.ndarray) -> ConstraintSet:
@@ -564,7 +562,9 @@ class InteractionMeshHandRetargeter:
             mesh_sqp_program = mesh_sqp_program or default_mesh_sqp
 
         points = self.setup_frame_points(
-            landmarks, object_inputs, source_surface_targets=source_surface_targets,
+            landmarks,
+            object_inputs,
+            source_surface_targets=source_surface_targets,
             source_contact_patches=source_contact_patches,
         )
         topology = self.setup_frame_laplacian(points)
@@ -783,8 +783,10 @@ def build_prepared_retargeter(config: HandRetargetConfig, assets: RetargeterAsse
     retargeter = InteractionMeshHandRetargeter(cfg, assets.hand)
     q_lb = retargeter.runtime.q_lb.copy()
     q_ub = retargeter.runtime.q_ub.copy()
-    if (cfg.penetration.enabled_any or cfg.tip_contact.enabled) and object_meshes and isinstance(
-        retargeter.runtime.hand, ObjectAwareHandModel
+    if (
+        (cfg.penetration.enabled_any or cfg.tip_contact.enabled)
+        and object_meshes
+        and isinstance(retargeter.runtime.hand, ObjectAwareHandModel)
     ):
         if isinstance(retargeter.runtime.hand, MuJoCoFloatingHandModel):
             retargeter.runtime.hand.inject_object_meshes(

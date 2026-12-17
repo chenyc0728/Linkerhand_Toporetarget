@@ -1,6 +1,7 @@
 """Offline tests for the 16-axis mapping, probe metrics and report builder."""
-from pathlib import Path
+
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from .axis_map import (
@@ -42,7 +43,7 @@ class AxisMappingTests(unittest.TestCase):
             payload = build_serial_payload(axis, baseline, target)
             self.assertEqual(len(payload), 7)
             self.assertEqual(payload[0], spec["finger_command"])
-            differences = [i for i, (a, b) in enumerate(zip(baseline, payload[1:])) if a != b]
+            differences = [i for i, (a, b) in enumerate(zip(baseline, payload[1:], strict=False)) if a != b]
             self.assertEqual(differences, [spec["serial_index"]])
             self.assertEqual(payload[1 + spec["serial_index"]], target)
         with self.assertRaises(ValueError):
@@ -55,8 +56,7 @@ class AxisMappingTests(unittest.TestCase):
     def test_serial_crosscheck_uses_protocol_field_order(self):
         # Thumb serial: [yaw, roll, root1, res, res, tip]
         # Feedback: slot 5=yaw, slot 0=roll, slot 10=root1, slot 15=tip.
-        codes = [251, 0, 0, 0, 0] + [255, 100, 101, 100, 100] + \
-                [255, 252, 254, 254, 254] + [254, 252, 254, 254, 255]
+        codes = [251, 0, 0, 0, 0] + [255, 100, 101, 100, 100] + [255, 252, 254, 254, 254] + [254, 252, 254, 254, 255]
         thumb_serial = [255, 251, 255, 0, 0, 254]
         result = crosscheck_serial("thumb_cmc_yaw", thumb_serial, codes)
         self.assertTrue(result["ok"])
@@ -71,8 +71,7 @@ class AxisMappingTests(unittest.TestCase):
         self.assertTrue(crosscheck_serial("index_mcp_roll", index_serial, codes)["ok"])
 
     def test_verified_open_baseline_serial_frames(self):
-        baseline = load_calibration(
-            ROOT / "l20_sim2real/l20_v11_left_verified_open_baseline.json")
+        baseline = load_calibration(ROOT / "l20_sim2real/l20_v11_left_verified_open_baseline.json")
         original = baseline["original_feedback_codes20"]
         command = baseline["command_codes20"]
         expected = baseline["expected_feedback_codes20"]
@@ -113,48 +112,77 @@ class AxisMappingTests(unittest.TestCase):
 
 def _synthetic_probe_rows():
     rows = []
-    rows.append(dict(type="manifest", test_axis="index_pip", axis="index_pip",
-                     relative_code=-5, counts=5, sign=-1, supervised=True,
-                     calibration_id="synthetic", calibration_status="provisional"))
-    codes = [251, 0, 0, 0, 0, 255, 100, 101, 100, 100, 255, 252, 254, 254, 254,
-             254, 252, 254, 254, 255]
-    rows.append(dict(type="baseline", axis="index_pip", baseline_code=254,
-                     step_target=249, target_code=249, serial=[100, 0, 254, 0, 0, 254]))
+    rows.append(
+        dict(
+            type="manifest",
+            test_axis="index_pip",
+            axis="index_pip",
+            relative_code=-5,
+            counts=5,
+            sign=-1,
+            supervised=True,
+            calibration_id="synthetic",
+            calibration_status="provisional",
+        )
+    )
+    codes = [251, 0, 0, 0, 0, 255, 100, 101, 100, 100, 255, 252, 254, 254, 254, 254, 252, 254, 254, 255]
+    rows.append(
+        dict(
+            type="baseline",
+            axis="index_pip",
+            baseline_code=254,
+            step_target=249,
+            target_code=249,
+            serial=[100, 0, 254, 0, 0, 254],
+        )
+    )
     rows.append(dict(type="serial_crosscheck", max_difference=0, ok=True, checks=[]))
     base = 1_000_000_000
-    rows.append(dict(type="target", phase="step", sent_ns=base, target_code=249,
-                     data=[0x42, 100, 0, 254, 0, 0, 249]))
+    rows.append(dict(type="target", phase="step", sent_ns=base, target_code=249, data=[0x42, 100, 0, 254, 0, 0, 249]))
     step_codes = [254, 254, 253, 251, 250, 249, 248, 248]
     step_delay = [2, 22, 42, 62, 82, 102, 122, 142]
-    for i, (code, delay_ms) in enumerate(zip(step_codes, step_delay)):
+    for i, (code, delay_ms) in enumerate(zip(step_codes, step_delay, strict=False)):
         c = list(codes)
         c[16] = code
         c[11] = 252 + (1 if i >= 2 else 0)  # one-count coupling on index root
         stamp = base + delay_ms * 1_000_000
-        rows.append(dict(type="positions", phase="step", stamp_ns=stamp,
-                         group_receive_ns=[stamp] * 4, codes=c))
+        rows.append(dict(type="positions", phase="step", stamp_ns=stamp, group_receive_ns=[stamp] * 4, codes=c))
     restore_sent = base + 300_000_000
-    rows.append(dict(type="target", phase="restore", sent_ns=restore_sent,
-                     target_code=254, data=[0x42, 100, 0, 254, 0, 0, 254]))
+    rows.append(
+        dict(type="target", phase="restore", sent_ns=restore_sent, target_code=254, data=[0x42, 100, 0, 254, 0, 0, 254])
+    )
     restore_codes = [248, 250, 252, 253, 253, 253]
     restore_delay = [20, 40, 60, 80, 100, 120]
-    for code, delay_ms in zip(restore_codes, restore_delay):
+    for code, delay_ms in zip(restore_codes, restore_delay, strict=False):
         c = list(codes)
         c[16] = code
         c[11] = 252 + (1 if code >= 250 else 0)
         stamp = restore_sent + delay_ms * 1_000_000
-        rows.append(dict(type="positions", phase="restore", stamp_ns=stamp,
-                         group_receive_ns=[stamp] * 4, codes=c))
+        rows.append(dict(type="positions", phase="restore", stamp_ns=stamp, group_receive_ns=[stamp] * 4, codes=c))
     for code, values in [
-        (0x19, [0, 0, 0, 0, 0]), (0x1A, [0, 0, 0, 0, 0]),
-        (0x1B, [0, 0, 0, 0, 0]), (0x1E, [0, 0, 0, 0, 0]),
-        (0x21, [48, 0, 0, 0, 0]), (0x22, [39, 38, 38, 38, 38]),
-        (0x23, [44, 38, 38, 38, 38]), (0x26, [43, 38, 38, 38, 38]),
-        (0x11, [20, 0, 0, 0, 0]), (0x12, [0, 0, 0, 0, 0]),
-        (0x13, [0, 0, 0, 0, 0]), (0x16, [0, 0, 0, 0, 0]),
+        (0x19, [0, 0, 0, 0, 0]),
+        (0x1A, [0, 0, 0, 0, 0]),
+        (0x1B, [0, 0, 0, 0, 0]),
+        (0x1E, [0, 0, 0, 0, 0]),
+        (0x21, [48, 0, 0, 0, 0]),
+        (0x22, [39, 38, 38, 38, 38]),
+        (0x23, [44, 38, 38, 38, 38]),
+        (0x26, [43, 38, 38, 38, 38]),
+        (0x11, [20, 0, 0, 0, 0]),
+        (0x12, [0, 0, 0, 0, 0]),
+        (0x13, [0, 0, 0, 0, 0]),
+        (0x16, [0, 0, 0, 0, 0]),
     ]:
-        rows.append(dict(type="read", phase="preflight", command=code,
-                         sent_ns=base - 1000, receive_ns=base - 500, data=[code, *values]))
+        rows.append(
+            dict(
+                type="read",
+                phase="preflight",
+                command=code,
+                sent_ns=base - 1000,
+                receive_ns=base - 500,
+                data=[code, *values],
+            )
+        )
     rows.append(dict(type="summary", state="COMPLETE", motion_frames=2, position_samples=14))
     return rows
 

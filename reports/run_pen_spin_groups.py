@@ -8,7 +8,6 @@ from pathlib import Path
 from toporetarget.config import load_config
 from toporetarget.solver.run import retarget_hand
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "output/pen_spin_groups/left_mirror"
 OUT = ROOT / "output/pen_spin_groups/results"

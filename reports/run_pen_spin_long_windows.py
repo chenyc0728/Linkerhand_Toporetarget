@@ -8,7 +8,6 @@ from pathlib import Path
 from toporetarget.config import load_config
 from toporetarget.solver.run import retarget_hand
 
-
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "output/pen_spin_groups"
 
@@ -37,7 +36,7 @@ def main() -> None:
                 print(f"[solve] {key}", flush=True)
                 t0 = time.perf_counter()
                 try:
-                    retarget_hand(config, data=group, clip_id=clip, start=start, max_frames=end-start, out=out)
+                    retarget_hand(config, data=group, clip_id=clip, start=start, max_frames=end - start, out=out)
                     status[key] = {"ok": True, "seconds": round(time.perf_counter() - t0, 2)}
                 except Exception as exc:
                     status[key] = {"ok": False, "error": str(exc)}

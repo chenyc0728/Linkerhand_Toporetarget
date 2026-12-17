@@ -16,27 +16,24 @@ import numpy as np
 import torch
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.utils.lab_api.math import combine_frame_transforms
-
 from wuji_mjlab.tasks.pen_spin.config.linkerhand_l20_left.env_cfgs import (
-  CLIPS_ROOT,
-  l20_pen_spin_train_env_cfg,
+    CLIPS_ROOT,
+    l20_pen_spin_train_env_cfg,
 )
 
 MIMIC_PAIRS = (
-  (4, 3, 1.1619),
-  (8, 7, 0.8917),
-  (12, 11, 0.8917),
-  (16, 15, 0.8917),
-  (20, 19, 0.8917),
+    (4, 3, 1.1619),
+    (8, 7, 0.8917),
+    (12, 11, 0.8917),
+    (16, 15, 0.8917),
+    (20, 19, 0.8917),
 )
 
 
 def pen_target(motion):
     wrist = motion.wrist_pose_w
     local = motion.object_pose
-    pos, quat = combine_frame_transforms(
-        wrist[:, :3], wrist[:, 3:], local[:, :3], local[:, 3:]
-    )
+    pos, quat = combine_frame_transforms(wrist[:, :3], wrist[:, 3:], local[:, :3], local[:, 3:])
     return pos, quat
 
 
@@ -54,20 +51,18 @@ def hand_pen_contacts(env):
         if not (int(kind) & 1):
             continue
         names = [
-            mujoco.mj_id2name(env.sim.mj_model, mujoco.mjtObj.mjOBJ_GEOM, int(i))
-            if int(i) >= 0 else None
-            for i in ids
+            mujoco.mj_id2name(env.sim.mj_model, mujoco.mjtObj.mjOBJ_GEOM, int(i)) if int(i) >= 0 else None for i in ids
         ]
         if names[0] is None or names[1] is None:
             continue
-        if any(n.startswith("robot/") for n in names) and any(
-            n.startswith("object/") for n in names
-        ):
-            contacts.append({
-                "geoms": names,
-                "gap_m": float(gap),
-                "point_w": np.asarray(point, np.float64).tolist(),
-            })
+        if any(n.startswith("robot/") for n in names) and any(n.startswith("object/") for n in names):
+            contacts.append(
+                {
+                    "geoms": names,
+                    "gap_m": float(gap),
+                    "point_w": np.asarray(point, np.float64).tolist(),
+                }
+            )
     return contacts
 
 
@@ -83,12 +78,8 @@ def main():
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     recipe_path = args.output.with_suffix(".recipe.json")
-    recipe_path.write_text(json.dumps(
-        {"schema": "wuji_pen_spin_recipe:1", "clips": [args.clip_id]}, indent=2
-    ) + "\n")
-    cfg = l20_pen_spin_train_env_cfg(
-        play=True, recipe_path=str(recipe_path), clips_root=args.clips_root
-    )
+    recipe_path.write_text(json.dumps({"schema": "wuji_pen_spin_recipe:1", "clips": [args.clip_id]}, indent=2) + "\n")
+    cfg = l20_pen_spin_train_env_cfg(play=True, recipe_path=str(recipe_path), clips_root=args.clips_root)
     cfg.seed = 7
     if args.hold_s is not None:
         cfg.commands["motion"].first_frame_hold_s = (args.hold_s, args.hold_s)
@@ -113,9 +104,7 @@ def main():
             "pen_qvel_w": pen.data.root_link_vel_w[0].detach().cpu().numpy().tolist(),
             "source_object_linvel_w": motion.object_linvel_w[0].detach().cpu().numpy().tolist(),
             "source_object_angvel_w": motion.object_angvel_w[0].detach().cpu().numpy().tolist(),
-            "joint_pos_error_max": float(
-                (robot.data.joint_pos[0] - motion.joint_pos[0]).abs().max().item()
-            ),
+            "joint_pos_error_max": float((robot.data.joint_pos[0] - motion.joint_pos[0]).abs().max().item()),
         }
         config = {
             "task": "LinkerHand_L20_PenSpin",
@@ -157,57 +146,51 @@ def main():
             else:
                 observation = obs_buf["policy"] if isinstance(obs_buf, dict) else obs_buf
                 observation = (
-                    observation.detach().cpu().numpy()
-                    if hasattr(observation, "detach") else np.asarray(observation)
+                    observation.detach().cpu().numpy() if hasattr(observation, "detach") else np.asarray(observation)
                 )
-                raw_action = session.run(
-                    None, {"obs": np.asarray(observation, dtype=np.float32).reshape(1, -1)}
-                )[0].reshape(-1)
-            obs_buf, _, _, _, _ = env.step(
-                torch.as_tensor(raw_action, device=env.device).reshape(1, -1)
-            )
+                raw_action = session.run(None, {"obs": np.asarray(observation, dtype=np.float32).reshape(1, -1)})[
+                    0
+                ].reshape(-1)
+            obs_buf, _, _, _, _ = env.step(torch.as_tensor(raw_action, device=env.device).reshape(1, -1))
             current_ref_pos, _ = pen_target(motion)
             actual = pen.data.root_link_pos_w[0].detach().cpu().numpy()
             current_ref = current_ref_pos[0].detach().cpu().numpy()
             contacts = hand_pen_contacts(env)
-            segments = sorted({
-                (c["geoms"][0] if c["geoms"][0].startswith("robot/") else c["geoms"][1])
-                .removeprefix("robot/").removeprefix("col_")
-                for c in contacts
-            })
-            q = robot.data.joint_pos[0].detach().cpu().numpy()
-            mimic = max(
-                abs(float(q[d] - ratio * q[a])) for d, a, ratio in MIMIC_PAIRS
+            segments = sorted(
+                {
+                    (c["geoms"][0] if c["geoms"][0].startswith("robot/") else c["geoms"][1])
+                    .removeprefix("robot/")
+                    .removeprefix("col_")
+                    for c in contacts
+                }
             )
+            q = robot.data.joint_pos[0].detach().cpu().numpy()
+            mimic = max(abs(float(q[d] - ratio * q[a])) for d, a, ratio in MIMIC_PAIRS)
             reference_active = (
                 motion.joint_pos
                 if action_term._reference_indices is None
                 else motion.joint_pos[:, action_term._reference_indices]
             )
-            frames.append({
-                "step": step,
-                "applied_frame": applied_frame,
-                "post_frame": int(motion.frame_ids.item()),
-                "time_steps": int(motion.time_steps.item()),
-                "holding_first_frame": bool(motion.holding_first_frame.item()),
-                "raw_action_max_abs": float(action_term._raw_actions.abs().max().item()),
-                "processed_action_max_abs": float(action_term._processed_actions.abs().max().item()),
-                "target_minus_ref_max": float(
-                    (action_term._targets - reference_active).abs().max().item()
-                ),
-                "pen_error_to_applied_ref_m": float(
-                    np.linalg.norm(actual - applied_ref_pos)
-                ),
-                "pen_error_to_current_ref_m": float(
-                    np.linalg.norm(actual - current_ref)
-                ),
-                "joint_error_to_current_ref_max_rad": float(
-                    (robot.data.joint_pos[0] - motion.joint_pos[0]).abs().max().item()
-                ),
-                "mimic_residual_rad": float(mimic),
-                "hand_pen_contacts": contacts,
-                "contact_segments": segments,
-            })
+            frames.append(
+                {
+                    "step": step,
+                    "applied_frame": applied_frame,
+                    "post_frame": int(motion.frame_ids.item()),
+                    "time_steps": int(motion.time_steps.item()),
+                    "holding_first_frame": bool(motion.holding_first_frame.item()),
+                    "raw_action_max_abs": float(action_term._raw_actions.abs().max().item()),
+                    "processed_action_max_abs": float(action_term._processed_actions.abs().max().item()),
+                    "target_minus_ref_max": float((action_term._targets - reference_active).abs().max().item()),
+                    "pen_error_to_applied_ref_m": float(np.linalg.norm(actual - applied_ref_pos)),
+                    "pen_error_to_current_ref_m": float(np.linalg.norm(actual - current_ref)),
+                    "joint_error_to_current_ref_max_rad": float(
+                        (robot.data.joint_pos[0] - motion.joint_pos[0]).abs().max().item()
+                    ),
+                    "mimic_residual_rad": float(mimic),
+                    "hand_pen_contacts": contacts,
+                    "contact_segments": segments,
+                }
+            )
         errors = np.asarray([f["pen_error_to_applied_ref_m"] for f in frames])
         gaps = [c["gap_m"] for f in frames for c in f["hand_pen_contacts"]]
         summary = {
@@ -220,15 +203,11 @@ def main():
             "frames_with_hand_pen_contact": int(sum(bool(f["hand_pen_contacts"]) for f in frames)),
             "max_raw_action_abs": max(f["raw_action_max_abs"] for f in frames),
             "max_processed_action_abs": max(f["processed_action_max_abs"] for f in frames),
-            "mean_processed_action_abs": float(np.mean([
-                f["processed_action_max_abs"] for f in frames
-            ])),
+            "mean_processed_action_abs": float(np.mean([f["processed_action_max_abs"] for f in frames])),
             "max_mimic_residual_rad": max(f["mimic_residual_rad"] for f in frames),
             "first_frame_contact_segments": frames[0]["contact_segments"],
         }
-        args.output.write_text(
-            json.dumps({"summary": summary, "frames": frames}, indent=2) + "\n"
-        )
+        args.output.write_text(json.dumps({"summary": summary, "frames": frames}, indent=2) + "\n")
         print(json.dumps(summary, indent=2))
     finally:
         env.close()

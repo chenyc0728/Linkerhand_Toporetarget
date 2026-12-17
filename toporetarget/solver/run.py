@@ -108,12 +108,15 @@ def solve_clip(
                         rotation.apply(target.point) + object_position[frame, 0],
                         target.segment,
                         None if target.normal is None else rotation.apply(target.normal),
-                        target.layer, target.source_bone,
+                        target.layer,
+                        target.source_bone,
                     )
                 else:
                     patches_palm[index] = rotation.apply(target) + object_position[frame, 0]
         qpos[frame] = solver.step_palm(
-            track.landmarks[frame], object_position[frame], object_quaternion[frame],
+            track.landmarks[frame],
+            object_position[frame],
+            object_quaternion[frame],
             source_surface_targets=None if source_surface_targets is None else source_surface_targets[frame],
             source_contact_patches=patches_palm,
         )
@@ -228,7 +231,10 @@ def retarget_hand(
 
     solve_start = time.perf_counter()
     qpos, object_points_local, metrics, solver, object_position, object_quaternion = solve_clip(
-        clip, cfg, hand, source_surface_targets=source_surface_targets,
+        clip,
+        cfg,
+        hand,
+        source_surface_targets=source_surface_targets,
         source_contact_patches=source_contact_patches,
     )
     solve_time = time.perf_counter() - solve_start

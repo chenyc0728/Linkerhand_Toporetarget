@@ -16,7 +16,6 @@ from toporetarget.config import load_config
 from toporetarget.solver.hand import HandSpec
 from toporetarget.solver.materialize import FloatingSceneFK, add_viz_objects
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -36,7 +35,8 @@ def point_object_gaps(mesh_paths: list[Path], object_poses: np.ndarray, points_b
     model = spec.compile()
     data = mujoco.MjData(model)
     object_geoms = [
-        geom for geom in range(model.ngeom)
+        geom
+        for geom in range(model.ngeom)
         if model.geom(geom).name.startswith("viz_obj") and "visual" not in model.geom(geom).name
     ]
     tip_geoms = [mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"source_tip_sphere{i}") for i in range(5)]
@@ -74,7 +74,8 @@ def summarize(path: Path) -> dict:
     for finger in hand.fingers:
         body = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, finger.links[-1])
         finger_geoms[finger.name] = [
-            geom for geom in range(model.ngeom)
+            geom
+            for geom in range(model.ngeom)
             if model.geom_bodyid[geom] == body and (model.geom_contype[geom] or model.geom_conaffinity[geom])
         ]
         if not finger_geoms[finger.name]:
@@ -96,14 +97,12 @@ def summarize(path: Path) -> dict:
                     if distance < gaps[t, f]:
                         gaps[t, f] = distance
                         body = model.geom_bodyid[hand_geom]
-                        contact_witness_local[t, f] = (
-                            fk.data.xmat[body].reshape(3, 3).T @ (fromto[:3] - fk.data.xpos[body])
+                        contact_witness_local[t, f] = fk.data.xmat[body].reshape(3, 3).T @ (
+                            fromto[:3] - fk.data.xpos[body]
                         )
                         obj_index = model.body_mocapid[model.geom_bodyid[object_geom]]
                         pose = object_poses[t, obj_index]
-                        local = RotLib.from_quat(pose[3:7][[1, 2, 3, 0]]).inv().apply(
-                            fromto[3:] - pose[:3]
-                        )
+                        local = RotLib.from_quat(pose[3:7][[1, 2, 3, 0]]).inv().apply(fromto[3:] - pose[:3])
                         object_witness_visual_gap[t, f] = visual_trees[obj_index].query(local)[0]
     robot_tip_gaps = point_object_gaps(mesh_paths, object_poses, robot_tip_points)
     return {

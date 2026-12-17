@@ -657,6 +657,7 @@ def build_contact_patch_cost(hand, targets: dict[int, np.ndarray] | None, *, wei
         return None
     terms = []
     from toporetarget.solver.contact_patch import ContactPatch
+
     for index, residual, jacobian in hand.robot_distal_patch_rows(targets):
         if residual.shape != (3,) or jacobian.shape != (3, nq):
             raise ValueError("distal patch residual/Jacobian shape mismatch")
@@ -669,14 +670,19 @@ def build_contact_patch_cost(hand, targets: dict[int, np.ndarray] | None, *, wei
             # Only penalize crossing to the opposite side of the source surface.
             if side < -0.0005:
                 row = normal @ jacobian
-                terms.append(CostTerm(H=4 * weight * np.outer(row, row),
-                                      c=4 * weight * row * (side + 0.0005)))
+                terms.append(CostTerm(H=4 * weight * np.outer(row, row), c=4 * weight * row * (side + 0.0005)))
     return CostTerm.sum(terms, nq=nq) if terms else None
 
 
 def build_tip_contact_cost(
-    hand, targets: dict[int, float] | None, *, weight: float, target_distance_m: float,
-    max_visual_gap_m: float, max_visual_p95_m: float, nq: int
+    hand,
+    targets: dict[int, float] | None,
+    *,
+    weight: float,
+    target_distance_m: float,
+    max_visual_gap_m: float,
+    max_visual_p95_m: float,
+    nq: int,
 ) -> CostTerm | None:
     """Attract active tip sites to their nearest object surface without tangential pulling."""
     if not targets or weight <= 0 or not hasattr(hand, "robot_tip_surface_rows"):

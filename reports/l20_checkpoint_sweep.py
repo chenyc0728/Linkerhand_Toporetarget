@@ -10,7 +10,6 @@ files and evaluation results are never overwritten.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import shutil
 import subprocess
@@ -70,15 +69,9 @@ def main() -> None:
     env.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     env.setdefault("XDG_CACHE_HOME", str(OUT / "cache"))
     env.setdefault("TMPDIR", str(OUT))
-    env.setdefault(
-        "WARP_CACHE_PATH", str(OUT / "cache/warp")
-    )
-    env.setdefault(
-        "TORCHINDUCTOR_CACHE_DIR", str(OUT / "cache/torch")
-    )
-    env.setdefault(
-        "MPLCONFIGDIR", str(OUT / "cache/matplotlib")
-    )
+    env.setdefault("WARP_CACHE_PATH", str(OUT / "cache/warp"))
+    env.setdefault("TORCHINDUCTOR_CACHE_DIR", str(OUT / "cache/torch"))
+    env.setdefault("MPLCONFIGDIR", str(OUT / "cache/matplotlib"))
 
     started = time.time()
     for iteration in args.iterations:
@@ -103,7 +96,10 @@ def main() -> None:
             with log_path.open("w") as log:
                 result = subprocess.run(
                     [sys.executable, "-m", "wuji_mjlab.rl.onnx_export", str(temp_ckpt)],
-                    cwd=str(ROOT), env=env, stdout=log, stderr=subprocess.STDOUT,
+                    cwd=str(ROOT),
+                    env=env,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
                 )
             if result.returncode != 0:
                 print(f"[export failed] iter {iteration} rc={result.returncode}", flush=True)
@@ -122,18 +118,18 @@ def main() -> None:
         if summary_path.is_file():
             print(f"[eval] iter {iteration} already evaluated ({summary_path.name})", flush=True)
             continue
-        groups = (
-            list(GROUPS)
-            if iteration in args.all_groups_iterations
-            else list(DEFAULT_GROUPS)
-        )
+        groups = list(GROUPS) if iteration in args.all_groups_iterations else list(DEFAULT_GROUPS)
         cmd = [
             sys.executable,
             str(ROOT / "reports" / "l20_eval_batch.py"),
-            "--label", label,
-            "--policy-onnx", str(onnx_path),
-            "--groups", *groups,
-            "--workers", str(args.workers),
+            "--label",
+            label,
+            "--policy-onnx",
+            str(onnx_path),
+            "--groups",
+            *groups,
+            "--workers",
+            str(args.workers),
         ]
         if args.residual_clip is not None:
             cmd += ["--residual-clip", *map(str, args.residual_clip)]
@@ -145,9 +141,7 @@ def main() -> None:
             cmd.append("--summary-only")
         print(f"[eval] iter {iteration}: groups={groups}", flush=True)
         with (args.eval_out_dir / f"{label}.driver.log").open("w") as log:
-            result = subprocess.run(
-                cmd, cwd=str(ROOT), env=env, stdout=log, stderr=subprocess.STDOUT
-            )
+            result = subprocess.run(cmd, cwd=str(ROOT), env=env, stdout=log, stderr=subprocess.STDOUT)
         print(f"[eval] iter {iteration} done rc={result.returncode}", flush=True)
 
 

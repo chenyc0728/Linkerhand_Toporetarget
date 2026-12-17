@@ -12,7 +12,6 @@ from toporetarget.solver.coupling import JointCoupling
 from toporetarget.solver.hand import HandSpec
 from toporetarget.solver.selfcol import distal_mesh_pairs
 
-
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output/linkerhand_l20_poc"
 
@@ -54,7 +53,9 @@ def summarize(path: Path, hand: HandSpec) -> dict:
             "tip_error_mean_mm": float(tips.mean()),
             "tip_error_p95_mm": float(np.percentile(tips, 95)),
             "tip_error_max_mm": float(tips.max()),
-            "tip_error_by_finger_mm": dict(zip((f.name for f in hand.fingers), tips.mean(axis=0).tolist(), strict=True)),
+            "tip_error_by_finger_mm": dict(
+                zip((f.name for f in hand.fingers), tips.mean(axis=0).tolist(), strict=True)
+            ),
             "contact_frames_fraction": float(data["contact_frames_frac"][0]),
             "contact_links_frames": hits,
             "hand_object_penetration_max_mm": float(data["hand_object_penetration_mm"].max()),
@@ -78,7 +79,9 @@ def summarize(path: Path, hand: HandSpec) -> dict:
                 mujoco.mj_forward(model, state)
                 frame_min = np.inf
                 for geom_a, geom_b in pairs:
-                    key = tuple(sorted((model.body(model.geom_bodyid[geom_a]).name, model.body(model.geom_bodyid[geom_b]).name)))
+                    key = tuple(
+                        sorted((model.body(model.geom_bodyid[geom_a]).name, model.body(model.geom_bodyid[geom_b]).name))
+                    )
                     distance = float(mujoco.mj_geomDistance(model, state, geom_a, geom_b, 0.2, np.zeros(6)))
                     minima[key] = min(minima.get(key, np.inf), distance)
                     frame_min = min(frame_min, distance)
